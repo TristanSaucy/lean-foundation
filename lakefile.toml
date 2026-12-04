@@ -1,0 +1,28 @@
+name = "physics-tree"
+version = "0.1.0"
+keywords = ["math", "physics", "noncommutative-geometry", "spectral-triple"]
+defaultTargets = ["Foundation", "foundation-report"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Foundation"
+
+[[lean_lib]]
+name = "PhysicsTree"
+
+[[lean_exe]]
+name = "foundation-report"
+root = "FoundationMain"
+
+[[lean_exe]]
+name = "physics-report"
+root = "ReportCli"

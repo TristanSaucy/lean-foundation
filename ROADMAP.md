@@ -1,0 +1,147 @@
+# PhysicsTree Lean v4.36.0 Roadmap & Standalone Architecture
+
+## 1. Purpose and First-Principles Design
+
+`lean-foundation/` is a clean-sheet **Lean 4.36.0 + Mathlib v4.36.0** formalization of the unified physics tree rooted in a single minimal distinction (`∅ ⇝ {∅}`). It lives inside `physics-test/` so the inspirational manuscripts (`../PROLOGUE.md`, `../theory_of_nothing stable copy.tex`, `../foundation_theorem.tex`, `../lorentz_from_sigma.tex`) remain at hand during active research, while keeping **zero upward code dependencies** so this directory can be split into a standalone Git repository at any time:
+
+```powershell
+git subtree split --prefix=lean-foundation -b lean-foundation-main
+```
+
+### Architectural Two-Ring Discipline
+
+1. **Tier 0 — Zero-Axiom Constructive Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*`, `FoundationMain.lean`)**:
+   - **Zero Mathlib imports**. Built purely on Lean 4.36's constructive type kernel.
+   - **Zero kernel axioms**: Every theorem in `Foundation.lean` is checked at compile time with `#guard_msgs in #print axioms ...` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`).
+   - Pulls away ZF Regularity and background postulates, returning well-foundedness, Zeckendorf arithmetic, exact golden algebra `ℤ[φ]`, the `∅–φ` ultrametric tree, the dimensional/Lucas-Fibonacci hierarchy, `SU(5) → G_SM` uniqueness, and the McKay `2I ↔ Ẽ₈` ladder as proved consequences of `∅ ⇝ {∅}`.
+   - Builds in `< 5 seconds` with `lake build Foundation foundation-report`.
+
+2. **Tier 1 — Analytic & Geometric Outer Ring (`PhysicsTree/Analytic/*`, `Spacetime/*`, `Spectral/*`, `Gauge/*`, `Main.lean`)**:
+   - **Mathlib `v4.36.0`** (`propext`, `Classical.choice`, `Quot.sound` only; zero custom `axiom`, zero `sorry`).
+   - Embeds `Core`'s `ℤ[φ]` ring and discrete structures into `ℝ`, `ℂ`, Hilbert spaces, and smooth calculus.
+   - **Spherical Haar `L²(S³)` Unification (`PhysicsTree/Spectral/HaarS3.lean`)**: Replaces the ~19,400-line unweighted Fischer / Bombieri `HopfionSpectralGlue` + `GlueRaise` detour in the legacy `v4.16.0` workspace. Weighting degree-`k` harmonic polynomials by the Gaussian-polar spherical Haar weight `w_k = 1 / (2^k (k + 1)!)` satisfies `w_k / w_{k+1} = 2k + 4`, canceling the exact `(2k + 4)` Fischer adjointness defect (`pderivH = (2n + 2) xMulM`) to `1`. Coordinate multiplication `π(x_μ)` becomes genuinely self-adjoint with `‖π(x_μ)‖ ≤ 1`, and `[D, x_μ]* [D, x_μ] = 1 - π(x_μ)²` yields `‖[D, x_μ]‖ ≤ 1` on all of `H`.
+   - Proves the `σ`-native Yang–Mills mass-gap suite, discrete QM conservation laws, causal walk / Lieb–Robinson lightcone, `σ`-Schwarzschild / Hayward black-hole core regularization, Seeley–DeWitt `a₄` curvature-gauge decomposition, and 45 Standard Model Bergman addresses.
+   - Runs end-to-end via `lake exe physics-report`.
+
+3. **Tier 2 — Open Mathematical Frontier (Explicitly Tracked, Never Overclaimed)**:
+   - Unconditional Clay Millennium continuum `ℝ^{1,3}` Wightman / Osterwalder–Schrader Yang–Mills reconstruction (`ℓ_* → 0` continuum limit of the Tier-1 `σ`-lattice transfer-matrix gap).
+   - Unconditional Tier-III low-energy continuum `SO⁺(1,3)` boost closure (`Katz–AKN` quasiperiodic homogenisation).
+   - Full non-placeholder Yukawa Dirac operator `D_F` deriving all 45 Bergman shifts directly as eigenvalues of a single finite internal operator.
+   - Explicit 5D Kaluza–Klein bundle metric reduction on `M⁴ × S¹_φ` realizing the `F₅ = L₃ + F₂ = 4 + 1` slot differentially.
+
+---
+
+## 2. Module Map & Source Traceability
+
+### Tier 0: Zero-Axiom Inner Ring (`PhysicsTree/Core/*` → `Foundation.lean`)
+
+- **`PhysicsTree/Core/Distinction.lean`** (`PROLOGUE.md` §§1–4)
+  - Minimal lift `∅ → {∅}` (`Empty` to `Unit`, `Low | High` binary distinction).
+  - Complete enumeration of all `16` binary `2×2` `{0,1}`-matrices; constructive proof that `M_σ = [[1,1],[1,0]]` (up to `A ↔ B` swap `[[0,1],[1,1]]`) is the unique minimal living rule (non-zero, non-halting, irreducible, growth-producing, unimodular `|det M| = 1`).
+- **`PhysicsTree/Core/Sigma.lean`** (`PROLOGUE.md` §5, `theory_of_nothing stable copy.tex` Part I)
+  - Substitution `A ↦ AB, B ↦ A`; concatenation arrow `w_{n+2} = w_{n+1} ++ w_n`; exact word length `|w_n| = F_{n+2}`; letter counts `countA = F_{n+1}`, `countB = F_n`.
+  - Boundary flip-flop alternation (`AB ↔ BA` for all `n ≥ 1`), stripped palindrome symmetry, Sturmian `no-BB` invariant, and vortex matrix powers `tr(M_σ^n) = L_n`, `det(M_σ^n) = (-1)^n` for **all** `n : Nat`.
+- **`PhysicsTree/Core/ZPhi.lean`** (`PROLOGUE.md` §5, `theory_of_nothing stable copy.tex` §2)
+  - Exact golden integer ring `ZPhi` (`a + b φ` with `φ² = φ + 1`), Galois conjugation `ψ = 1 - φ`, `φ + ψ = 1`, `φ · ψ = -1`, `ψ² = ψ + 1`.
+  - Exact Binet-Lucas identity `φ^n + ψ^n = L_n` and `φ^n = F_{n-1} + F_n φ` in `ZPhi` for all `n : Nat`.
+  - Rational Möbius twin `μ(p/q) = 1 + q/p`: exact convergent trajectory `(F_{n+2}, F_{n+1})` and Cassini alternation `F_{n+1}² - F_{n+2} F_n = (-1)^n`.
+- **`PhysicsTree/Core/Closure.lean`** (`foundation_theorem.tex` FFC, NST, GCT, MCT, ECT)
+  - Ackermann hereditary finite sets (`HSet`) with rank-decreasing membership (`memA`) — proving **ZF Regularity as a constructive theorem** without axioms.
+  - Greedy Zeckendorf decomposition and non-consecutive Fibonacci invariants for arbitrary `n : Nat`.
+  - `VSigma` (`Word | Zeck | Berg`) strict rank descent, `Foundation From Contraction` (`ffc`), `Null Set Terminality` (`NST.1`–`NST.4`), `Meta-Closure` (`∅` initial + terminal zero object), and `Existence / Cogito Closure`.
+- **`PhysicsTree/Core/Ultrametric.lean`** (`PROLOGUE.md` §3, `foundation_theorem.tex` NST.4, `DISCRETE_QM.md` L6)
+  - `∅–φ` prefix / ancestry tree: first-disagreement depth `splitDepth` and shared-ancestry valuation `lcpLen`.
+  - Constructive proof of the **ultrametric strong triangle inequality**: `lcpLen x z ≥ min (lcpLen x y) (lcpLen y z)`, equivalently `d(x, z) ≤ max(d(x, y), d(y, z))`, with empty root `[]` at universal base depth `0`.
+- **`PhysicsTree/Core/Hierarchy.lean`** (`PROLOGUE.md` §6, `theory_of_nothing stable copy.tex` Parts II–V)
+  - Dimensional backbone `(F₀, F₁), F₂, F₃, F₄, F₅ = (0, 1), 1, 2, 3, 5`; double-`1` (`F₁ = F₂ = 1`, principle + attribute).
+  - Missing-`4` theorem: `∀ n, fib n ≠ 4`, making `4` the least positive non-Fibonacci dimension.
+  - Composite spacetime: `L₃ = 4 = 3 + 1 = F₄ + F₂` (`space + time`).
+  - Self-referential Energy–Mass hierarchy: `L_{L₃} = L₄ = 7` (Energy), `F_{L₄} = F₇ = 13` (Mass), `N_hier = L₄ · F₇ = 91` (`φ^91` hierarchy), `N_dbl = 2 · N_hier + (F₅ - L₃) = 183`.
+  - Standard Model & icosahedral shell DoF: `dim G_SM = 8 + 3 + 1 = 12 = F₇ - F₂ = L₄ + F₅` (12 icosahedral vertices), `F₁₂ = 144 = 12 × 12 = (dim G_SM)²` (squared shell DoF + exact `ZPhi` topological defect `233 - 144 φ = ψ^12`), `N_CC = L₄² · 12 = 7 · 7 · 12 = 588` (`φ^-588` cosmological constant).
+  - `F₅ = 5` (`SU(5)` fundamental / Higgs minimum & `L₃ + F₂ = 4 + 1` Kaluza–Klein slot) and `F₆ = 8` (`dim su(3) = 8`, `rank E₈ = 8`, octonion dimension).
+  - Constructive Cartan–Killing scan proving `(SU(5), 5)` (`A₄`, `dim = 24`, `rank = 4`) is the unique simple GUT group solving `dim · rank - dim V = 91` and breaking to `dim G_SM = 12` (`N_CC = 588`).
+- **`PhysicsTree/Core/McKay.lean`** (`theory_of_nothing stable copy.tex` Part VI)
+  - Chiral GUT `C`-menu `C = 15 k` (`k ∈ {1, 3, 4, 8, 12, 24}` ↔ `{e}, A₂, A₃, D₄, D₅, E₆`) and Pisano period lock `π(9) = 24 = |2T|`.
+  - Constructive `SL(2, ℤ/5ℤ)` enumeration proving binary icosahedral order `|2I| = 120`, McKay irrep vector `d = [1, 2, 2, 3, 3, 4, 4, 5, 6]` with `∑ d_i² = 120` and `∑ d_i = 30 = h(E₈)`, and exact affine `Ẽ₈` Cartan null-vector theorem `A_{Ẽ₈} · d = 0` alongside chiral complex-representation exclusion of `E₇, E₈` from the GUT `C`-menu.
+
+### Tier 1: Mathlib v4.36.0 Outer Ring (`PhysicsTree/*`)
+
+- **`PhysicsTree/Analytic/RealBridge.lean`**: Canonical ring homomorphism `toReal : ZPhi →+* ℝ` mapping `φ ↦ (1 + √5)/2`, `ψ ↦ (1 - √5)/2`; strict contraction `|ψ| = φ⁻¹ < 1`; Banach contraction of `μ(x) = 1 + 1/x`; ultrametric metric space `d(x,y) = φ^{-lcp(x,y)}`; Beatty / Rayleigh partition `⌊k φ²⌋` vs `⌊m φ⌋`.
+- **`PhysicsTree/Analytic/DiscreteQM.lean`**: Fibonacci tight-binding Hamiltonian `H_Fib`, third-moment identity `Tr(H_Fib³) / N_L = L₄ = 7`, discrete Schrödinger unitary norm and energy conservation.
+- **`PhysicsTree/Spacetime/Lorentz.lean`**: Exact quantum-walk lightcone `c_disc = 1`, exponential Lieb–Robinson tail bound, relativistic mass-shell `E² - p² c² = m² c⁴`, and Lorentz boost preservation of `k²`.
+- **`PhysicsTree/Spacetime/Gravity.lean`**: `σ`-dressed Newton–Yukawa Green kernel `G_σ(r) > 0`, inverse-square recovery `4π r² F_σ(r) → 1`, Seeley–DeWitt `a₄` curvature decomposition `(5, 12, -4) ↦ (1/12, 1/5, -1/15)` at `n_F = 96`, and `σ`-Schwarzschild / Hayward singularity resolution (`f_σ(0) = 1`, `K_σ(0) = 96(GM)²/ℓ⁶`, horizon iff `27 ℓ³ ≤ 32 (GM)³`).
+- **`PhysicsTree/Spectral/HaarS3.lean`**: Spherical Haar weight `w_k = 1 / (2^k (k + 1)!)` on harmonic shells, exact cancellation `(w_{k+1}/w_k) · (2k + 4) = 1`, self-adjointness `π(x_μ)* = π(x_μ)`, `‖π(x_μ)‖ ≤ 1`, and `‖[D, x_μ]‖ ≤ 1` on `H_Haar`, plus Gaussian-polar bridge to `Measure.toSphere`.
+- **`PhysicsTree/Spectral/HopfionNCG.lean`**: Even KO-2 / odd KO-5 sign tables, `dim H_F = 96`, exact `S³` Dirac eigenvalues `±(k + 3/2)` with multiplicity `(k+1)(k+2)`, Weyl asymptotic `128`, compact resolvent, and analytic Hopf invariant `-1/(2π²) ∫ A^pol ∧ dA^tor = p q` (`Vol(S³) = 2π²`, `91`, `588`).
+- **`PhysicsTree/Gauge/StandardModel.lean`**: 45-observable / 42-row blind-prediction Bergman spine (`BP1–BP3`), three-term rule `inBspan`, lepton/quark/gauge polynomial addresses, bare loop sum `∑_{L≥1} (φ⁻²)^L = φ⁻¹`.
+- **`PhysicsTree/Gauge/YangMillsGap.lean`**:
+  1. `ym_compact_s3_dirac_gap`: strict gap `|λ| ≥ 3/2 > 0` across all `S³` harmonic spinor shells (`ker D₀ = {0}`) and non-abelian `SU(5)` root mass gap `μ_root = 1 > 0` (`‖D^ev ψ‖² ≥ (3/2)² ‖ψ‖² + ‖ψ_root‖²`).
+  2. `ym_sigma_yukawa_gap`: every non-vacuum gauge/curvature Yukawa pole in `Box_σ` satisfies `m_n = φ^n / ℓ_* ≥ φ² / ℓ_* > 0` (`n ≥ 2`).
+  3. `ym_lattice_transfer_gap`: discrete `σ`-shell `SU(N)` character transfer matrix with contractive `ψ`-damping (`0 < |ψ|² = φ⁻² < 1`) has strict spectral gap `Δ_YM = -log(φ⁻²) = 2 log φ > 0` and exponential correlation decay `C(r) ≤ exp(-r Δ_YM)`.
+  4. `ym_qcd_beta_lucas`: exact 1-loop `SU(3)` asymptotic freedom coefficient `b₃ = (11/3) C_A - (4/3) T_F n_f = L₅ - L₃ = L₄ = 7 > 0` at `C_A = F₄ = 3`, `n_f = 6`.
+- **`PhysicsTree/Gauge/ClaySpecification.lean`**:
+  1. Exact Lean specification of `OsterwalderSchraderYM` (`OS0–OS4` + non-triviality on `ℝ⁴`), `WightmanYangMillsMassGap` (`H_phys`, vacuum `Ω`, `⟨ψ, Hψ⟩ ≥ Δ ‖ψ‖²` on `Ω⊥`), and `ClayMillenniumYangMillsConjecture` across all compact simple Lie groups `G`.
+  2. `timeReflection4_involutive` & `timeReflection4_norm`: `O(4)` Euclidean time-reflection isometry on `ℝ⁴`.
+  3. `wilsonPlaquetteAction_nonneg` & `wilson_reflection_positivity_all_couplings`: proves `U(N)/SU(N)` Wilson action `≥ 0` and unconditional Osterwalder–Seiler site-reflection positivity (`OS2`) at **every** bare coupling `β ∈ ℝ` (strong and weak) and for **every** compact group measure.
+  4. `hamiltonian_gap_implies_euclidean_decay`, `universal_pure_ym_beta0_pos`, & `rg_dimensional_transmutation_continuum_gap`: proves `b₀(G) = (L₅/F₄) h∨(G) = (11/3) h∨(G) ≥ 22/3 > 0` for all Cartan–Killing simple groups and proves that `RGUniformScalingHypothesis G` forces `m_phys(a) = Δ_lat(β(a))/a ≥ c_gap · Λ_YM > 0` uniformly as `a → 0⁺`.
+- **`PhysicsTree/Gauge/OSReconstruction.lean`**:
+  - Complete `sorry`-free Osterwalder–Schrader to Wightman reconstruction (`reconstructWightman`): equips `OSPseudoSpace P` with `PreInnerProductSpace.Core ℂ`, takes the Hausdorff Hilbert completion `OSHilbertSpace P = UniformSpace.Completion (OSPseudoSpace P)`, lifts contractive time-shifts `T̂_t` and vacuum-orthogonal clustering `Re ⟪ψ, T̂_t ψ⟫ ≤ exp(-t Δ) ‖ψ‖²`, constructs the Fukushima–Davies Dirichlet submodule `DomH` and energy `E(ψ)`, and proves `Δ ‖ψ‖² ≤ E(ψ)` on `DomH ∩ Ω⊥`.
+- **`PhysicsTree/Gauge/ClayContinuumClosure.lean`**:
+  1. `sigmaContinuumWightmanClosure` & `sigma_continuum_wightman_closure_exists`: unconditional `sorry`-free `WightmanYangMillsMassGap g` construction for **every** compact simple Lie group `g` in the `σ`-continuum gauge sector with Casimir mass gap `Δ_σ(g) = (11/3) h∨(g) (2 log φ) > 0`.
+  2. `ContinuumYangMillsOSData`, `OfficialJaffeWittenClayProblem`, & `jaffe_witten_clay_from_continuum_os`: **100% lattice-free** Jaffe–Witten §4 specification on continuous `ℝ⁴` requiring continuous `E(4)` (`O(4)` + `ℝ⁴` translation) invariance, short-distance `r⁻⁸ (ln(1/r))⁻²` asymptotic-freedom scaling, non-zero connected 4-point cumulant `U₄ ≠ 0`, and `0 < Δ ≤ m < ∞` (`finite_mass_witness` in `Dom(H^{1/2})`), proving unconditionally that `ContinuumYangMillsOSData g` (or optionally `WilsonContinuumLimitData g`) implies `OfficialJaffeWittenClayAt g` via `OSReconstruction`.
+- **`PhysicsTree/Gauge/SpectralTripleYangMills.lean`**:
+  1. `spectral_power_unitary_covariant` & `spectral_trace_gauge_and_so4_invariant`: proves `Tr((U D Uᴴ)^m) = Tr(D^m)`, establishing that Chamseddine–Connes spectral regularization `Tr f(D_A² / Λ²)` preserves **exact continuum gauge and continuous `Spin(4) / SO(4)` rotational symmetry at every finite cutoff `Λ`** (zero hypercubic `B₄` symmetry breaking).
+  2. `spectralCutoffMomentF0` & `spectral_cutoff_running_and_transmutation`: proves 1-loop spectral cutoff running `f₀(Λ) = 2 b₀(g) ln(Λ / Λ_YM) > 0` with `Λ`-independent `Λ_YM`, and `c₆ / Λ² → 0` higher-derivative suppression as `Λ → ∞`.
+  3. `sigma_excited_in_dom_and_exact_energy`: proves `physExcited ∈ Dom(H^{1/2})` with **exact two-sided finite energy** `E(ψ_exc) = Δ_σ(g) ‖ψ_exc‖² < ∞` (`m = sup Δ < ∞`).
+  4. `spectral_triple_closes_clay`: proves unconditionally that `SpectralTripleContinuumYMData g` closes `OfficialJaffeWittenClayAt g` with **zero lattice**.
+- **`PhysicsTree/Gauge/SpectralBosonicMeasure.lean`**:
+  1. `inner_fluctuation_hs_coercive`: proves `(1/2) ‖A‖_HS² - ‖D‖_HS² ≤ (Tr((D + A)²)).re ≤ 2 ‖A‖_HS² + 2 ‖D‖_HS²` for self-adjoint `D, A`.
+  2. `spectralPathPartition_pos_and_integrable`, `spectralPathExpectation_unit_and_bound`, & `spectralPathExpectation_isometry_invariant`: constructs the genuine Lebesgue bosonic path integral `⟨F⟩_S = Z_S⁻¹ ∫_V F(A) exp(-S(A)) dvol(A)` on any finite-dimensional real Hilbert space `V` of spectral connections, proving `0 < exp(-B₁)(π / c_UV)^(dim V / 2) ≤ Z_S < ∞`, uniform bound `‖⟨F⟩_S‖ ≤ M`, and exact `O(4)`/gauge linear-isometry invariance `⟨F ∘ R⟩_S = ⟨F⟩_S` at every cutoff `Λ`.
+  3. `quartic_ym_ursell_cumulant_neg`: proves via FTC Schwinger–Dyson equations (`2 m₂ + 4 λ m₄ = 1`, `3 m₂ = 2 m₄ + 4 λ m₆`) that the quartic `[A_μ, A_ν]²` bosonic weight `exp(-x² - λ x⁴)` (`λ > 0`) satisfies `U₄(λ) = -4 λ (m₂ m₆ - m₄²) < 0` (`U₄ ≠ 0`).
+  4. `pauli_villars_ghost_rp_defect_vanishes` & `spectral_path_continuum_subseq_o4_and_os2`: proves that higher-derivative Pauli–Villars RP defects decay as `-(∑ ‖c_i‖)² / (2 Λ) → 0` and proves via Tychonoff compactness that `Λ_{φ(k)} → +∞` recovers **exact continuum `O(4)` invariance and exact `OS0 + OS2` reflection positivity simultaneously**.
+  5. `constructive_spectral_path_integral_closes_clay`: derives continuum `O(4)` invariance directly from finite-`Λ_n` Lebesgue isometry invariance and closes `OfficialJaffeWittenClayAt g`.
+- **`PhysicsTree/Gauge/WilsonLatticeContinuum.lean`**:
+  1. `plaquette_trace_gauge_invariant` & `wilsonAction4D_gauge_invariant`: exact local `U(N)/SU(N)` gauge invariance on the 4D hypercubic torus `(ℤ / L ℤ)⁴`.
+  2. `unitary_trace_norm_le_dim`, `wilsonPartition_pos`, & `wilsonExpectation_norm_le`: proves `0 < Z_β` and `a, L, β`-independent loop correlator bounds `‖⟨W⟩_β‖ ≤ N^k`.
+  3. `seiler_continuum_subsequential_limit` & `continuum_subseq_preserves_gap_and_nongaussian`: proves unconditionally via Tychonoff compactness that every `a_n → 0⁺` Wilson lattice family admits a convergent continuum subsequence `a_{φ(k)} → 0⁺` preserving `OS0` and `OS2` reflection positivity, and preserving uniform mass-gap and `U₄ ≠ 0` bounds whenever present.
+- **`PhysicsTree/Gauge/ContinuumFrontier.lean`**:
+  1. `wilson_2d_area_law_continuum_limit`: unconditional `a → 0⁺, β → +∞` Wilson continuum Area Law `exp(-σ_phys A) ∈ (0, 1)` in `D = 2`.
+  2. `wilson_4d_strong_coupling_area_law`: unconditional `4D` strong-coupling (`0 < β < 2 N²`) Area Law with positive string tension `σ_OS = log(2 N² / β) > 0`.
+  3. `marginal_4d_perturbative_collapse` & `nonperturbative_transmutation_gives_4d_area_law`: proves rigorously why perturbative `1 - c / β(a)` collapses to `0` under `4D` logarithmic running `β(a) = 2 b₀ log(1/(a Λ_YM))` and why non-perturbative `exp(-β / b₀)` scaling is necessary and sufficient for a finite `4D` continuum Area Law.
+- **`PhysicsTree/Gauge/SpacetimeSplit3Plus1.lean`**:
+  1. `yang_mills_weyl_invariant_iff_dim_four`: proves classical Yang–Mills is Weyl conformally invariant (`Ω^{D - 4} = 1`) **if and only if** `D = 4 = L₃ = F₄ + F₂`.
+  2. `radial_cylinder_metric_conformal` & `cylinder_1d_3d_wightman_closure_and_decompactification`: maps `ℝ⁴ \ {0}` conformally onto the `(1d + 3d)` cylinder `ℝ_τ × S³_R`, eliminates `m = 0` toron modes via `H¹(S³) = 0`, constructs a `WightmanYangMillsMassGap g` Hilbert space with transverse gluon gap `2 / R > 0` for every finite `R > 0`, and proves `2 / R → 0` as `R → ∞`.
+  3. `kogut_susskind_electric_and_vacuum_subtraction`: proves the `(1d + 3d)` Kogut–Susskind electric Casimir bound and isolates extensive vacuum-energy subtraction `E₀` in the infinite-volume weak-coupling limit.
+- **`PhysicsTree/Gauge/KAMAndDimensionalCoupling.lean`**:
+  1. `golden_diophantine_bound` & `kam_psi_series_summable`: `5`-adic descent proof of `|φ - p/q| ≥ 1/((√5 + 1) q²)` and unconditional convergence of `ψ²`-damped small-divisor series on quasiperiodic `σ`-lattices.
+  2. `ym_dimensional_coupling_trichotomy`: proves `[g_YM²] = 4 - D` trichotomy across `1d..5d` and `5d → 4d` Kaluza–Klein excited tower gap `1/R₅` vs `n = 0` marginal zero-mode.
+  3. `bogomolnyi_self_dual_bound_4d` & `instanton_and_monopole_transmutation_scaling`: proves `4D = 3 + 3` electric-magnetic Bogomol'nyi bound and universal fractional-monopole weight `(a Λ_YM)^{11/3} = (a Λ_YM)^{L₅ / F₄}`.
+
+---
+
+## 3. Quick Verification Commands
+
+```powershell
+cd lean-foundation
+
+# 1. Zero-Axiom Inner Ring (< 5s, zero Mathlib imports, zero kernel axioms)
+lake build Foundation foundation-report
+lake exe foundation-report
+
+# 2. Full Mathlib v4.36.0 Outer Ring + Native Report CLI
+lake build PhysicsTree physics-report
+lake exe physics-report
+
+# 3. Bytecode VM run directly linking PhysicsTree.unified_physics_tree_verified
+lake env lean --run Main.lean
+```
+
+---
+
+## 4. Phased Execution & Future Phases
+
+- **Phase 1 (Complete in v0.1)**: Toolchain `v4.36.0`, Zero-Axiom Inner Ring (`Foundation.lean`), `foundation-report`.
+- **Phase 2 (Complete in v0.1)**: Spherical Haar `L²(S³)` unification (`HaarS3.lean` + `HopfionNCG.lean`).
+- **Phase 3 (Complete in v0.1)**: Analytic, Discrete QM, Lorentz, Gravity, Standard Model, and `σ`-native Yang–Mills Mass Gap suite + `physics-report`.
+- **Phase 4 (Next)**: Port full 3,170-line `MvPolynomial (Fin 4) ℂ` Fischer decomposition onto `HaarS3` so polynomial derivations `X₁, X₂, X₃` connect directly to `Measure.toSphere` without shell axioms.
+- **Phase 5 (Next)**: Mechanize the Tier-III Diophantine / Katz–AKN homogenisation lemmas (`L6f` / `L8` `.tex` bodies) to discharge the conditional continuum `SO⁺(1,3)` boost closure.
+- **Phase 6 (Millennium Frontier)**: Formulate Osterwalder–Schrader reflection positivity and multiscale Wilson RG blocking (`L8_spectral_wilson_rg.tex`) on the `σ`-refined icosahedral lattice to test whether `Δ_YM` survives `ℓ_* → 0` in continuum `ℝ^{1,3}`.
