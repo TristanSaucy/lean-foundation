@@ -8,7 +8,7 @@
 
 ## Overview
 
-`lean-foundation/` is a self-contained **Lean `4.36.0` + Mathlib `v4.36.0`** formalization deriving the structural spine of fundamental physics from a single minimal distinction ($`\varnothing \leadsquigarrow \{\varnothing\}`$) via the unique minimal irreducible substitution $`\sigma : A \mapsto AB,\; B \mapsto A`$.
+`lean-foundation/` is a self-contained **Lean `4.36.0` + Mathlib `v4.36.0`** formalization deriving the structural spine of fundamental physics from a single minimal distinction ($`\varnothing \leadsto \{\varnothing\}`$) via the unique minimal irreducible substitution $`\sigma : A \mapsto AB,\; B \mapsto A`$.
 
 It is organized as a **Two-Ring Architecture** so the foundational core remains completely free of set-theoretic or classical choice axioms, while downstream branches connect seamlessly to real/complex Hilbert-space analysis:
 

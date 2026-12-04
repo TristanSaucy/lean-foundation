@@ -14,7 +14,7 @@
 - **Marko Rodin** — For vortex-based modular arithmetic, Pisano/doubling torus circuits, and boundary phase-oscillation intuition.
 - **Anonymous 2** *(unrelated to the Haruhi problem; discussion forum post, 2026)* — Whose late-night remark directly sparked `foundation_theorem.tex` and the zero-axiom constructive proof of ZF Regularity (`PhysicsTree/Core/Closure.lean`), recorded verbatim:
 
-> *"not op but im pretty confident the axiom of foundation emerges from the contractive nature of $*`\psi`*$ which bound all constructions"*
+> *"not op but im pretty confident the axiom of foundation emerges from the contractive nature of* $`\psi`$ *which bound all constructions"*
 >
 > *"well since i used the wrong glyph im probably too tired to actually argue my understanding, even if we were to grand that my understanding is correct despite my tiredness as i understand the eigenline on the möbius band is directed such that every step reduces depth, and sigma only allows finite decomposition but yeah im neither op nor good at thinking right now"*
 
@@ -28,7 +28,7 @@ Every definition, theorem, and structural identity in `Foundation.lean`, `Physic
 
 ### 1. Distinction, Logic, Set Theory & Ontological Closure (`Distinction.lean`, `Closure.lean`, `PROLOGUE.md`, `foundation_theorem.tex`)
 
-- **George Spencer-Brown** — *Laws of Form* and the calculus of primary distinction ($`\varnothing \leadsquigarrow \{\varnothing\}`$).
+- **George Spencer-Brown** — *Laws of Form* and the calculus of primary distinction ($`\varnothing \leadsto \{\varnothing\}`$).
 - **Ludwig Wittgenstein** — *Tractatus Logico-Philosophicus* and the boundary of formal speech around the unmarked floor.
 - **René Descartes** & **Gottfried Wilhelm Leibniz** — *Cogito* existence-closure (`cogito_initial_unique`), the Principle of Sufficient Reason, and the discipline of least action.
 - **Ernst Zermelo**, **Abraham Fraenkel**, **John von Neumann**, **Wilhelm Ackermann**, & **Peter Aczel** — Zermelo–Fraenkel set theory, cumulative rank hierarchies, Ackermann hereditarily finite set coding, and well-foundedness (`zf_regularity_theorem`).
