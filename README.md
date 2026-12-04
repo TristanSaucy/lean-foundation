@@ -1,5 +1,7 @@
 # PhysicsTree — Zero-Axiom Lean 4.36.0 Foundation & Unified Physics Recovery
 
+[![Lean 4.36.0 Verification & Paranoid Kernel Check](https://github.com/TristanSaucy/lean-foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/TristanSaucy/lean-foundation/actions/workflows/ci.yml)
+
 **Authors:** Tristan Stevens *et al.*
 
 **[Read the Canonical Natural-Language Proof (Backed by Lean 4.36.0) →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits, Lineage & Inspirations →](./CREDITS.md)** | **[Architecture & Frontier Roadmap →](./ROADMAP.md)**

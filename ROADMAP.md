@@ -4,26 +4,27 @@
 
 ## 1. Purpose and First-Principles Design
 
-`lean-foundation/` is a clean-sheet **Lean 4.36.0 + Mathlib v4.36.0** formalization of the unified physics tree rooted in a single minimal distinction (`∅ ⇝ {∅}`). It lives inside `physics-test/` so the inspirational manuscripts (`../PROLOGUE.md`, `../theory_of_nothing stable copy.tex`, `../foundation_theorem.tex`, `../lorentz_from_sigma.tex`) remain at hand during active research, while keeping **zero upward code dependencies** so this directory can be split into a standalone Git repository at any time:
+`lean-foundation/` is a clean-sheet **Lean 4.36.0 + Mathlib v4.36.0** formalization of the unified physics tree rooted in a single minimal distinction (`∅ ⇝ {∅}`), published standalone at [`TristanSaucy/lean-foundation`](https://github.com/TristanSaucy/lean-foundation). Inside the research workspace `physics-test/`, it sits alongside the companion manuscripts (`../PROLOGUE.md`, `../theory_of_nothing stable copy.tex`, `../foundation_theorem.tex`, `../blind_prediction_pipeline.tex`, `../lorentz_from_sigma.tex`) while keeping **zero upward code dependencies** so it builds and verifies completely on its own:
 
 ```powershell
 git subtree split --prefix=lean-foundation -b lean-foundation-main
 ```
 
-### Architectural Two-Ring Discipline
+### Architectural Two-Ring Discipline (Plus Tracked Open Frontier)
 
 1. **Tier 0 — Zero-Axiom Constructive Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*`, `FoundationMain.lean`)**:
-   - **Zero Mathlib imports**. Built purely on Lean 4.36's constructive type kernel.
-   - **Zero kernel axioms**: Every theorem in `Foundation.lean` is checked at compile time with `#guard_msgs in #print axioms ...` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`).
-   - Pulls away ZF Regularity and background postulates, returning well-foundedness, Zeckendorf arithmetic, exact golden algebra `ℤ[φ]`, the `∅–φ` ultrametric tree, the dimensional/Lucas-Fibonacci hierarchy, `SU(5) → G_SM` uniqueness, and the McKay `2I ↔ Ẽ₈` ladder as proved consequences of `∅ ⇝ {∅}`.
-   - Builds in `< 5 seconds` with `lake build Foundation foundation-report`.
+   - **Zero Mathlib imports**. Built purely on Lean 4.36.0's constructive type kernel.
+   - **Zero kernel axioms**: `Foundation.foundation_pulls_away_all_axioms` is checked at compile time with `#guard_msgs in #print axioms` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`).
+   - **Paranoid Multi-Kernel Verified (`lake check --paranoid`)**: Independently accepted by all 6 bundled checkers (`leanchecker`, `leanchecker-paranoid` mimalloc-hardened, `lean4lean`, `nanoda`, formally proven-consistent `con-leche --verified`, and Aeneas-verified Rust `con-ron --verified`).
+   - Pulls away ZF Regularity (`Acc memH`) and background postulates, proving `M_σ` uniqueness, Pirillo palindrome + flip-flop, exact golden algebra `ℤ[φ]`, Zeckendorf arithmetic, `FFC/NST/MCT/ECT` closure, the `∅–φ` ultrametric tree, the missing-`4` / `L₃ = 3 + 1` dimensional & `91 / 144 / 588` hierarchy, `SU(5) → G_SM` uniqueness, the McKay `2I ↔ Ẽ₈` ladder, and **blind-prediction certification of all `42 + 3 = 45` Standard Model & cosmology observables (`BlindParticles.lean`, `0.046%` RMS)** as zero-axiom consequences of `∅ ⇝ {∅}`.
+   - Builds from cold source in `< 5 seconds` with `lake build Foundation foundation-report`.
 
-2. **Tier 1 — Analytic & Geometric Outer Ring (`PhysicsTree/Analytic/*`, `Spacetime/*`, `Spectral/*`, `Gauge/*`, `Main.lean`)**:
-   - **Mathlib `v4.36.0`** (`propext`, `Classical.choice`, `Quot.sound` only; zero custom `axiom`, zero `sorry`).
-   - Embeds `Core`'s `ℤ[φ]` ring and discrete structures into `ℝ`, `ℂ`, Hilbert spaces, and smooth calculus.
-   - **Spherical Haar `L²(S³)` Unification (`PhysicsTree/Spectral/HaarS3.lean`)**: Replaces the ~19,400-line unweighted Fischer / Bombieri `HopfionSpectralGlue` + `GlueRaise` detour in the legacy `v4.16.0` workspace. Weighting degree-`k` harmonic polynomials by the Gaussian-polar spherical Haar weight `w_k = 1 / (2^k (k + 1)!)` satisfies `w_k / w_{k+1} = 2k + 4`, canceling the exact `(2k + 4)` Fischer adjointness defect (`pderivH = (2n + 2) xMulM`) to `1`. Coordinate multiplication `π(x_μ)` becomes genuinely self-adjoint with `‖π(x_μ)‖ ≤ 1`, and `[D, x_μ]* [D, x_μ] = 1 - π(x_μ)²` yields `‖[D, x_μ]‖ ≤ 1` on all of `H`.
-   - Proves the 16-theorem Yang–Mills, Goodhart-proof Schwartz Clay specification (`FaithfulClayClosure.lean`), constructive spectral bosonic measure (`SpectralBosonicMeasure.lean`), Osterwalder–Schrader to Wightman reconstruction (`OSReconstruction.lean`), and continuum criticality dichotomy suite (`YM-1..YM-16`), alongside discrete QM conservation laws, causal walk / Lieb–Robinson lightcone, `σ`-Schwarzschild / Hayward black-hole core regularization, Seeley–DeWitt `a₄` curvature-gauge decomposition, and 45 Standard Model / Cosmology Bergman observables (`0.046%` RMS).
-   - Runs end-to-end via `lake exe physics-report`.
+2. **Tier 1 — Analytic, Spectral, Gravitational & Gauge Outer Ring (`PhysicsTree.lean`, `PhysicsTree/{Analytic,Spacetime,Spectral,Gauge}/*`, `Main.lean`, `ReportCli.lean`)**:
+   - **Mathlib `v4.36.0`** (`propext`, `Classical.choice`, `Quot.sound` only; zero custom `axiom`, zero `sorry`, enforced at compile time on `PhysicsTree.unified_physics_tree_verified` via `#guard_msgs in #print axioms`).
+   - Embeds `Core`'s `ℤ[φ]` ring, ultrametric tree, and 45 certified Bergman addresses into `ℝ`, `ℂ`, Hilbert spaces, Schwartz distributions `𝓢(ℝ⁴, ℂ)`, and Lebesgue/Bochner measure theory (`RealBridge.lean`, `StandardModel.lean`).
+   - **Spherical Haar `L²(S³)` Spectral Triple (`HaarS3.lean`, `HopfionNCG.lean`)**: Replaces the ~19,400-line unweighted Fischer / Bombieri `HopfionSpectralGlue` + `GlueRaise` detour in the legacy `v4.16.0` workspace. Weighting degree-`k` harmonic spinor shells by `w_k = 1 / (2^k (k + 1)!)` satisfies `w_{k+1} (2k + 4) = w_k`, canceling the `(2k + 4)` Fischer adjointness defect to `1` so `π(x_μ)` is self-adjoint with `‖π(x_μ)‖ ≤ 1` and `‖[D, x_μ]‖ ≤ 1` on all of `H`, alongside KO-2 real structure `J`, Order-Zero/One, inner fluctuations `J D_A = D_A J`, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and analytic Hopf linking `pq` (`91`, `588`).
+   - Proves Discrete QM (`Tr(H_Fib³) = 7 N_L` & unitary conservation), Causal Walk & Lieb–Robinson Lightcone + Lorentz Boosts, `σ`-Schwarzschild / Hayward Black-Hole Singularity Resolution & Seeley–DeWitt `a₄`, and the **16-theorem Yang–Mills, Goodhart-proof Schwartz Clay specification (`FaithfulClayClosure.lean`: `OS0–OS4` on `𝓢(ℝ⁴, ℂ)`, OS Lemma 4.1 dyadic contraction, Wick Gaussian barrier, `O(3)` unitaries), constructive Lebesgue spectral bosonic measure (`SpectralBosonicMeasure.lean`), Osterwalder–Schrader to Wightman reconstruction (`OSReconstruction.lean`), physical `ℓ_* > 0` Wightman closure, and continuum criticality/triviality/Gribov dichotomy suite (`YM-1..YM-16`)**.
+   - Runs end-to-end via `lake exe physics-report` and `lake env lean --run Main.lean`.
 
 3. **Tier 2 — Open Mathematical Frontier (Explicitly Tracked, Never Overclaimed)**:
    - Unregularized pure-math `ℓ_* → 0⁺` (`Λ_n → ∞`) Continuum `ℝ⁴` Clay Millennium Pinning (`FaithfulClayMillenniumProblem`): proving non-perturbative 4D multiscale UV/IR control across the `g²(μ) ~ O(1)` confinement crossover with critical slowing down `ρ_n → 1⁻` (`m_n ≥ c_gap Λ_YM > 0`) and uniform Ursell cumulant pinning `U_{4,n} ≤ -c₄ < 0` so as to inhabit `FaithfulJaffeWittenYMData g` on infinite `ℝ⁴` (whereas at any physical golden Planck/Bergman UV scale `ℓ_* > 0`, `sigma_physical_uv_scale_wightman_closure` is already unconditionally proved in Tier 1).
@@ -143,6 +144,10 @@ lake exe physics-report
 
 # 3. Bytecode VM run directly linking PhysicsTree.unified_physics_tree_verified
 lake env lean --run Main.lean
+
+# 4. Paranoid 6-Kernel Verification (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
+#    (On Linux with bubblewrap installed, omit --inadvisably-no-sandbox)
+lake check --paranoid --inadvisably-no-sandbox
 ```
 
 ---

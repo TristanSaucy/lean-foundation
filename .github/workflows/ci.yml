@@ -1,0 +1,75 @@
+name: Lean 4.36.0 Verification & Paranoid Kernel Check
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  tier0-paranoid-kernels:
+    name: Tier 0 Zero-Axiom & 6-Kernel Paranoid Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install bubblewrap sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install elan & Lean 4.36.0 toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Build Zero-Axiom Foundation & Run Tier 0 Report
+        run: |
+          lake build Foundation foundation-report
+          lake exe foundation-report
+
+      - name: 6-Kernel Paranoid Verification (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
+        run: |
+          export PATH="$HOME/.elan/bin:$(lean --print-prefix)/bin:$PATH"
+          if bwrap --ro-bind / / true 2>/dev/null; then
+            echo "Running lake check --paranoid inside bubblewrap sandbox..."
+            lake check --paranoid
+          else
+            echo "Runner host restricts nested userns; running lake check --paranoid in isolated CI VM..."
+            lake check --paranoid --inadvisably-no-sandbox
+          fi
+
+  tier1-physicstree:
+    name: Tier 1 PhysicsTree (Mathlib v4.36.0 & Kernel Replay)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Lean 4.36.0 & Fetch Mathlib Cache
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: "true"
+          build: "true"
+          test: "false"
+          lint: "false"
+          leanchecker: "false"
+
+      - name: Build Full Tier 1 PhysicsTree & Run Verification Reports
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build Foundation PhysicsTree foundation-report physics-report
+          lake exe foundation-report
+          lake exe physics-report
+          lake env lean Main.lean
+
+      - name: Standalone Kernel Replay on Foundation & PhysicsTree
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          export PATH="$HOME/.elan/bin:$(lean --print-prefix)/bin:$PATH"
+          lake env leanchecker Foundation PhysicsTree
