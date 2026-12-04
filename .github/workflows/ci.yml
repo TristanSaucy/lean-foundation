@@ -67,9 +67,13 @@ jobs:
           lake exe physics-report
           lake env lean Main.lean
 
-      - name: Standalone Kernel Replay on Foundation & PhysicsTree
-        env:
-          LEAN_NUM_THREADS: "1"
+      - name: Export & Multi-Kernel Paranoid Replay of PhysicsTree.unified_physics_tree_verified
         run: |
-          export PATH="$HOME/.elan/bin:$(lean --print-prefix)/bin:$PATH"
-          lake env leanchecker Foundation PhysicsTree
+          TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
+          export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
+          ulimit -s unlimited || true
+          lake env leanexport PhysicsTree -- PhysicsTree.unified_physics_tree_verified > physicstree.ndjson
+          ls -lh physicstree.ndjson
+          "$TOOLCHAIN_BIN/leanchecker-paranoid" --from-export physicstree.ndjson
+          "$TOOLCHAIN_BIN/con-leche" --verified physicstree.ndjson
+          "$TOOLCHAIN_BIN/con-ron" --verified physicstree.ndjson
