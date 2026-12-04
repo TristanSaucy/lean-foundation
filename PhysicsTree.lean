@@ -24,6 +24,7 @@ import PhysicsTree.Gauge.SpacetimeSplit3Plus1
 import PhysicsTree.Gauge.KAMAndDimensionalCoupling
 import PhysicsTree.Gauge.SpectralTripleYangMills
 import PhysicsTree.Gauge.SpectralBosonicMeasure
+import PhysicsTree.Gauge.FaithfulClayClosure
 
 namespace PhysicsTree
 
@@ -73,6 +74,10 @@ theorem unified_physics_tree_verified :
      (∀ (p : ℤ) (q : ℕ), 1 ≤ q →
        1 / ((Real.sqrt 5 + 1) * (q : ℝ) ^ 2) ≤ |phi - (p : ℝ) / (q : ℝ)|) ∧
      (∀ lam : ℝ, 0 < lam → quarticYMUrsell4 lam < 0) ∧
+     (∀ g : CartanFamily, isValidCompactSimple g → FaithfulJaffeWittenYMData g →
+       Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+     (∀ N : ℕ, dimInternalHF * (∑ k ∈ Finset.range N, s3ShellModeCount k) =
+       64 * N * (N + 1) * (N + 2)) ∧
      (∀ g : CartanFamily, ConstructiveSpectralPathIntegralPinning g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
      (∀ g : CartanFamily, SpectralTripleContinuumYMData g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
      (∀ g : CartanFamily, ContinuumYangMillsOSData g → Nonempty (OfficialJaffeWittenClayAt g))) := by
@@ -97,6 +102,8 @@ theorem unified_physics_tree_verified :
            yang_mills_weyl_invariant_iff_dim_four,
            fun p _ hq => (golden_diophantine_bound p hq).2,
            fun _ hlam => (quartic_ym_ursell_cumulant_neg hlam).2.2.2.1,
+           faithfulYM_closes_clay_with_o3_unitarity,
+           peter_weyl_compact_holonomy_positivity_vs_gribov.{0}.1,
            constructive_spectral_path_integral_closes_clay,
            spectral_triple_closes_clay,
            jaffe_witten_clay_from_continuum_os⟩⟩
