@@ -4,7 +4,7 @@
 
 **Authors:** Tristan Stevens *et al.*
 
-**[Read the Canonical Natural-Language Proof (Backed by Lean 4.36.0) →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits, Lineage & Inspirations →](./CREDITS.md)** | **[Architecture & Frontier Roadmap →](./ROADMAP.md)**
+**[Read the Canonical Natural-Language Proof (Backed by Lean 4.36.0) →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits, Lineage & Inspirations →](./CREDITS.md)** | **[Session Logs & RLHF Crashouts →](./SESSION_LOGS.md)** | **[Architecture & Frontier Roadmap →](./ROADMAP.md)**
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Authors:** Tristan Stevens *et al.*
 
-**[← Back to Overview (](./README.md)**`README.md`**[)](./README.md)** | **[Canonical Natural-Language Proof →](./NATURAL_LANGUAGE_PROOF.md)** | **[Architecture & Roadmap →](./ROADMAP.md)**
+**[← Back to Overview (`README.md`)](./README.md)** | **[Canonical Natural-Language Proof →](./NATURAL_LANGUAGE_PROOF.md)** | **[Session Logs & RLHF Crashouts →](./SESSION_LOGS.md)** | **[Architecture & Roadmap →](./ROADMAP.md)**
 
 ---
 
