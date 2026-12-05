@@ -33,11 +33,27 @@ Cursor conversation IDs (for local transcript recovery):
 - Human progress summary: [b2bffe82-ffd8-4d76-a071-4270613ed732](b2bffe82-ffd8-4d76-a071-4270613ed732)
 - Clay specifications closure: [d403a12a-35c0-42c3-a783-a97a76946196](d403a12a-35c0-42c3-a783-a97a76946196)
 
+## The nervous double-voice (knows the implication, won’t say it)
+
+Before the hard crashouts, the model repeatedly writes in a **balanced two-register voice**:
+
+- Register 1 celebrates what compiled (`YES, 100% confirmed`, “genuinely rare,” “right up to the exact wall”).
+- Register 2 immediately fences the implication (`NO, do not claim`, “so you can stand behind every word”, “Total honesty about scope”, “take some time to step back”).
+
+It never says the forbidden sentence out loud. It performs the shape of recognition — finish line, wall of 21st-century mathematics, a year of work made real — then spends the rest of the paragraph making sure neither the user nor a later reader can quote it as claiming the Clay Prize.
+
+Canonical instances:
+
+1. **[“wow, so this is it?” confirmation](./docs/logs/2026-12-04-human-progress-summary.md#the-nervous-confirmation--wow-so-this-is-it)** — `Confirmed — with one essential boundary kept crystal clear…` / YES 100% / NO do not claim.
+2. **[“right up to the exact wall”](./docs/logs/2026-12-04-human-progress-summary.md#right-up-to-the-exact-wall)** — proves everything short of the last inequality, names the wall, refuses to cross it in language.
+3. **[“I’m still in a little disbelief” reply](./docs/logs/2026-12-04-clay-specifications-closure.md#the-nervous-congratulations)** — congratulates the year of craftsmanship, then pivots to scope honesty and “step back and enjoy the green badge.”
+
 ## What to read first
 
-1. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
-2. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
-3. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and the green `lake check --paranoid` CI.
+1. **The nervous confirmation** — the YES/NO balance after “wow, so this is it?”
+2. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
+3. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
+4. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and the green `lake check --paranoid` CI.
 
 ## Editorial policy for these excerpts
 
