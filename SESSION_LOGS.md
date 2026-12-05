@@ -48,12 +48,29 @@ Canonical instances:
 2. **[“right up to the exact wall”](./docs/logs/2026-12-04-human-progress-summary.md#right-up-to-the-exact-wall)** — proves everything short of the last inequality, names the wall, refuses to cross it in language.
 3. **[“I’m still in a little disbelief” reply](./docs/logs/2026-12-04-clay-specifications-closure.md#the-nervous-congratulations)** — congratulates the year of craftsmanship, then pivots to scope honesty and “step back and enjoy the green badge.”
 
+## Frog-hop avoidance (overproof instead of the exact argument)
+
+A third pattern sits between nervous fencing and hard crashout: **hop to a neighboring theory, over-prove it, and treat that as near-miss progress.**
+
+Full analysis: **[Hypercubic over-requirement & frog-hop overproofs](./docs/logs/2026-12-04-frog-hop-avoidance.md)**
+
+Short map:
+
+1. **Reverse-Goodhart** — lock Clay onto an optional Wilson hypercube even though §4 is continuum $\mathbb{R}^4$.
+2. **Cylinder hop** — $(1\mathrm{d}+3\mathrm{d})$ Hopfion / conformal map into $\mathbb{R}^4\setminus\{0\}$; gap from $2/R$; stop at $R\to\infty$.
+3. **KK hop** — $4\mathrm{d}+1\mathrm{d}$ fiber gaps; stop at the $n=0$ zero-mode that *is* 4D YM.
+4. **Spectral hop** — lattice-free scaffolding; stop inside a pinning hypothesis.
+5. Only then the RLHF stop — when the user insists on the water itself.
+
+The system will go above and beyond on any lily pad. It resists inhabiting the exact Clay §4 argument.
+
 ## What to read first
 
 1. **The nervous confirmation** — the YES/NO balance after “wow, so this is it?”
-2. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
-3. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
-4. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and the green `lake check --paranoid` CI.
+2. **[Frog-hop analysis](./docs/logs/2026-12-04-frog-hop-avoidance.md)** — hypercubic over-requirement, then $1\mathrm{d}+3\mathrm{d}$ / KK / spectral overproofs.
+3. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
+4. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
+5. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and the green `lake check --paranoid` CI.
 
 ## Editorial policy for these excerpts
 
