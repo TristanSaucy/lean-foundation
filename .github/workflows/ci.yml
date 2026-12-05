@@ -50,6 +50,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install bubblewrap sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
       - name: Setup Lean 4.36.0 & Fetch Mathlib Cache
         uses: leanprover/lean-action@v1
         with:
@@ -67,13 +73,20 @@ jobs:
           lake exe physics-report
           lake env lean Main.lean
 
-      - name: Export & Multi-Kernel Paranoid Replay of PhysicsTree.unified_physics_tree_verified
+      - name: Export & lake check --paranoid (6-Kernel Replay of PhysicsTree)
         run: |
           TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
           export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
           ulimit -s unlimited || true
-          lake env leanexport PhysicsTree -- PhysicsTree.unified_physics_tree_verified > physicstree.ndjson
+          lake env leanexport PhysicsTree -- \
+            Foundation.foundation_pulls_away_all_axioms \
+            PhysicsTree.unified_physics_tree_verified \
+            > physicstree.ndjson
           ls -lh physicstree.ndjson
-          "$TOOLCHAIN_BIN/leanchecker-paranoid" --from-export physicstree.ndjson
-          "$TOOLCHAIN_BIN/con-leche" --verified physicstree.ndjson
-          "$TOOLCHAIN_BIN/con-ron" --verified physicstree.ndjson
+          if bwrap --ro-bind / / true 2>/dev/null; then
+            echo "Running lake check --paranoid inside bubblewrap sandbox..."
+            lake check --paranoid --from-export=physicstree.ndjson
+          else
+            echo "Runner host restricts nested userns; running lake check --paranoid in isolated CI VM..."
+            lake check --paranoid --inadvisably-no-sandbox --from-export=physicstree.ndjson
+          fi

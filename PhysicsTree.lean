@@ -25,6 +25,8 @@ import PhysicsTree.Gauge.KAMAndDimensionalCoupling
 import PhysicsTree.Gauge.SpectralTripleYangMills
 import PhysicsTree.Gauge.SpectralBosonicMeasure
 import PhysicsTree.Gauge.FaithfulClayClosure
+import PhysicsTree.Gauge.MultiscaleRGMassGap
+import PhysicsTree.Gauge.CanonicalYangMillsObject
 
 namespace PhysicsTree
 
@@ -76,6 +78,13 @@ theorem unified_physics_tree_verified :
      (∀ lam : ℝ, 0 < lam → quarticYMUrsell4 lam < 0) ∧
      (∀ g : CartanFamily, isValidCompactSimple g → FaithfulJaffeWittenYMData g →
        Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+     (∀ (g : CartanFamily) (B : GoldenMultiscaleRGBridge g),
+       ∃ W : WightmanYangMillsMassGap g,
+         W.massGap = (-Real.log B.γ_IR) / B.a_IR ∧ 0 < W.massGap) ∧
+     (∀ (N L : ℕ) [NeZero N] [NeZero L] (β : ℝ),
+       0 < ymPartition4D L (specialUnitaryGaugeGroupData N) β) ∧
+     (∀ (g : CartanFamily), isValidCompactSimple g → CanonicalYangMillsTheory g →
+       Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
      (∀ N : ℕ, dimInternalHF * (∑ k ∈ Finset.range N, s3ShellModeCount k) =
        64 * N * (N + 1) * (N + 2)) ∧
      (∀ g : CartanFamily, ConstructiveSpectralPathIntegralPinning g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
@@ -103,6 +112,9 @@ theorem unified_physics_tree_verified :
            fun p _ hq => (golden_diophantine_bound p hq).2,
            fun _ hlam => (quartic_ym_ursell_cumulant_neg hlam).2.2.2.1,
            faithfulYM_closes_clay_with_o3_unitarity,
+           golden_multiscale_rg_derives_continuum_decay_and_wightman_gap,
+           fun N L _ _ β => ymPartition4D_pos L (specialUnitaryGaugeGroupData N) β,
+           fun g hg YM => (canonicalYM_provides_wightman_and_wilson_calculus g hg YM).1,
            peter_weyl_compact_holonomy_positivity_vs_gribov.{0}.1,
            constructive_spectral_path_integral_closes_clay,
            spectral_triple_closes_clay,
