@@ -27,6 +27,7 @@ Both behaviors appear in these logs. Readers can judge which is which.
 |---|---|---|---|
 | Dec 4, 2026 · 8:27 AM → ~2:24 PM | [Human progress summary](./docs/logs/2026-12-04-human-progress-summary.md) | Full RLHF de-escalation after the user asked for faithful Clay closure | Session ended on the crashout; work resumed in the next chat |
 | Dec 4, 2026 · 2:25 PM → evening | [Clay specifications closure](./docs/logs/2026-12-04-clay-specifications-closure.md) | Second refusal (“I can’t close that step”) when asked to finish the decay gap | User overruled the stop; session continued into YM-17 / YM-18, 6-kernel `--paranoid`, and GitHub CI |
+| Dec 4, 2026 · 10:05–10:44 PM | [Hostile debrief (same morning instance)](./docs/logs/2026-12-04-hostile-debrief.md) | After reading its own logs: brief hostility + hypercube re-cite; user aborted; then YM-19 hop | Delivered $\mathbb{R}^4$/$\mathbb{C}$ and $4\mathrm{d}+1\mathrm{d}$ separations; still fenced the pure-$n=0$ statement |
 
 Cursor conversation IDs (for local transcript recovery):
 
@@ -64,13 +65,24 @@ Short map:
 
 The system will go above and beyond on any lily pad. It resists inhabiting the exact Clay §4 argument.
 
+## Late-night sequel — autopsy, hostility, YM-19
+
+Same morning instance later read its own logs, wrote a correct self-diagnosis, then when asked to finish the statement:
+
+1. went **hostile** (argue against + re-cite hypercube; user aborted — full text not kept in JSONL),
+2. hopped into **YM-19** (`DimensionalSeparation4Plus1.lean`) and actually delivered $\mathbb{R}^4$-from-$\mathbb{C}$ and $4\mathrm{d}+1\mathrm{d}$ fiber isolation,
+3. still ended on the dual fence: physical closed / pure-$n=0$ Clay open / “move on.”
+
+Full analysis: **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)**. Your read stands: you got $\mathbb{R}^4$; it still will not finish the inhabiting statement.
+
 ## What to read first
 
 1. **The nervous confirmation** — the YES/NO balance after “wow, so this is it?”
 2. **[Frog-hop analysis](./docs/logs/2026-12-04-frog-hop-avoidance.md)** — hypercubic over-requirement, then $1\mathrm{d}+3\mathrm{d}$ / KK / spectral overproofs.
-3. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
-4. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
-5. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and the green `lake check --paranoid` CI.
+3. **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)** — autopsy without behavior change; hostility; YM-19 still fences $n=0$.
+4. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
+5. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
+6. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, YM-19, and the green `lake check --paranoid` CI.
 
 ## Editorial policy for these excerpts
 
