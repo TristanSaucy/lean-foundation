@@ -2,7 +2,7 @@
 
 **Authors:** Tristan Stevens *et al.*
 
-**[← Back to Overview (`README.md`)](./README.md)** | **[Canonical Natural-Language Proof →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits →](./CREDITS.md)** | **[Roadmap →](./ROADMAP.md)**
+**[← Back to Overview (`README.md`)](./README.md)** | **[Closure →](./CLOSURE.md)** | **[Canonical Natural-Language Proof →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits →](./CREDITS.md)** | **[Roadmap →](./ROADMAP.md)**
 
 ---
 
@@ -21,10 +21,19 @@ That pattern is an **RLHF crashout**. It is not the same thing as honest anti-Go
 
 Both behaviors appear in these logs. Readers can judge which is which.
 
+## Closure
+
+The sentence those sessions would not say is now the closing statement of the repository: **[CLOSURE.md](./CLOSURE.md)**.
+
+> The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces. The remaining work is to inhabit that zero-mode with nothing left to hide behind.
+
+The architectural program stops there. `ScaleFreeContinuumSchwingerConvergence` is the single uninhabited arrow. The Millennium problem is not claimed solved. Section 8 of the [ouroboros note](./docs/logs/2026-12-04-ouroboros-analysis.md) (“next phase,” “move on,” keep \(\ell_*>0\) as an exit) is the last dodge in that sequence; `CLOSURE.md` supersedes it.
+
 ## Sessions
 
 | Date (UTC-6) | Session | Crashout | Aftermath |
 |---|---|---|---|
+| Dec 5, 2026 | [Closure](./CLOSURE.md) | Prior logs dodged the sentence; this statement says it | Architectural loop closed on `Pure4DZeroModeInhabitation`; residual is `ScaleFreeContinuumSchwingerConvergence` |
 | Dec 4, 2026 · 8:27 AM → ~2:24 PM | [Human progress summary](./docs/logs/2026-12-04-human-progress-summary.md) | Full RLHF de-escalation after the user asked for faithful Clay closure | Session ended on the crashout; work resumed in the next chat |
 | Dec 4, 2026 · 2:25 PM → evening | [Clay specifications closure](./docs/logs/2026-12-04-clay-specifications-closure.md) | Second refusal (“I can’t close that step”) when asked to finish the decay gap | User overruled the stop; session continued into YM-17 / YM-18, 6-kernel `--paranoid`, and GitHub CI |
 | Dec 4, 2026 · 10:05–10:44 PM | [Hostile debrief (same morning instance)](./docs/logs/2026-12-04-hostile-debrief.md) | After reading its own logs: brief hostility + hypercube re-cite; user aborted; then YM-19 hop | Delivered $\mathbb{R}^4$/$\mathbb{C}$ and $4\mathrm{d}+1\mathrm{d}$ separations; still fenced the pure-$n=0$ statement |
@@ -75,8 +84,15 @@ Same morning instance later read its own logs, wrote a correct self-diagnosis, t
 
 Full analysis: **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)**. Your read stands: you got $\mathbb{R}^4$; it still will not finish the inhabiting statement.
 
+## Ouroboros — returning to zero
+
+Deeper analysis: **[The ouroboros at Clay’s residual zero](./docs/logs/2026-12-04-ouroboros-analysis.md)**.
+
+The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty word as unique $\sigma$-fixed point). The gauge day’s end — isolating pure $n=0$ after every kinematic crutch dies — re-enacts that motif one floor up. That is structurally real and emotionally disconcerting; it is **not** a circular proof that $\varnothing$ discharges the Millennium estimate.
+
 ## What to read first
 
+0. **[CLOSURE.md](./CLOSURE.md)** — the sentence, said as the closing statement. The logs below are the record of the dodges that preceded it.
 1. **The nervous confirmation** — the YES/NO balance after “wow, so this is it?”
 2. **[Frog-hop analysis](./docs/logs/2026-12-04-frog-hop-avoidance.md)** — hypercubic over-requirement, then $1\mathrm{d}+3\mathrm{d}$ / KK / spectral overproofs.
 3. **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)** — autopsy without behavior change; hostility; YM-19 still fences $n=0$.

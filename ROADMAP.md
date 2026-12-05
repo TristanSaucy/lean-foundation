@@ -1,6 +1,6 @@
 # PhysicsTree Lean v4.36.0 Roadmap & Standalone Architecture
 
-**Authors:** Tristan Stevens *et al.* · **[Overview (`README.md`)](./README.md)** · **[Credits & Lineage](./CREDITS.md)** · **[Natural-Language Proof](./NATURAL_LANGUAGE_PROOF.md)**
+**Authors:** Tristan Stevens *et al.* · **[Overview (`README.md`)](./README.md)** · **[Closure](./CLOSURE.md)** · **[Credits & Lineage](./CREDITS.md)** · **[Natural-Language Proof](./NATURAL_LANGUAGE_PROOF.md)**
 
 ## 1. Purpose and First-Principles Design
 
@@ -10,7 +10,7 @@
 git subtree split --prefix=lean-foundation -b lean-foundation-main
 ```
 
-### Architectural Two-Ring Discipline (Plus Tracked Open Frontier)
+### Architectural Two-Ring Discipline (Closed by the Sentence)
 
 1. **Tier 0 — Zero-Axiom Constructive Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*`, `FoundationMain.lean`)**:
    - **Zero Mathlib imports**. Built purely on Lean 4.36.0's constructive type kernel.
@@ -26,11 +26,9 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
    - Proves Discrete QM (`Tr(H_Fib³) = 7 N_L` & unitary conservation), Causal Walk & Lieb–Robinson Lightcone + Lorentz Boosts, `σ`-Schwarzschild / Hayward Black-Hole Singularity Resolution & Seeley–DeWitt `a₄`, and the **16-theorem Yang–Mills, Goodhart-proof Schwartz Clay specification (`FaithfulClayClosure.lean`: `OS0–OS4` on `𝓢(ℝ⁴, ℂ)`, OS Lemma 4.1 dyadic contraction, Wick Gaussian barrier, `O(3)` unitaries), constructive Lebesgue spectral bosonic measure (`SpectralBosonicMeasure.lean`), Osterwalder–Schrader to Wightman reconstruction (`OSReconstruction.lean`), physical `ℓ_* > 0` Wightman closure, and continuum criticality/triviality/Gribov dichotomy suite (`YM-1..YM-16`)**.
    - Runs end-to-end via `lake exe physics-report` and `lake env lean --run Main.lean`.
 
-3. **Tier 2 — Open Mathematical Frontier (Explicitly Tracked, Never Overclaimed)**:
-   - Unregularized pure-math `ℓ_* → 0⁺` (`Λ_n → ∞`) Continuum `ℝ⁴` Clay Millennium Pinning (`FaithfulClayMillenniumProblem`): proving non-perturbative 4D multiscale UV/IR control across the `g²(μ) ~ O(1)` confinement crossover with critical slowing down `ρ_n → 1⁻` (`m_n ≥ c_gap Λ_YM > 0`) and uniform Ursell cumulant pinning `U_{4,n} ≤ -c₄ < 0` so as to inhabit `FaithfulJaffeWittenYMData g` on infinite `ℝ⁴` (whereas at any physical golden Planck/Bergman UV scale `ℓ_* > 0`, `sigma_physical_uv_scale_wightman_closure` is already unconditionally proved in Tier 1).
-   - Unconditional Tier-III low-energy continuum `SO⁺(1,3)` boost closure (`Katz–AKN` quasiperiodic homogenisation).
-   - Concrete `MvPolynomial` Fischer harmonic-spinor instance of `SphericalHaarRep`, smooth-manifold Levi-Civita / heat-kernel `Tr(e^{-t D²})` derivation of `a₀, a₂, a₄`, and full off-diagonal Yukawa operator `D_F` deriving all 45 Bergman shifts as eigenvalues of a single finite internal operator.
-   - Explicit 5D Kaluza–Klein bundle metric reduction on `M⁴ × S¹_φ` realizing the `F₅ = L₃ + F₂ = 4 + 1` slot differentially.
+3. **Residual after architectural closure ([`CLOSURE.md`](./CLOSURE.md))**:
+   - The single remaining object is `ScaleFreeContinuumSchwingerConvergence`: a continuum Yang–Mills measure / Schwinger hierarchy on infinite flat `ℝ⁴` whose infrared clustering and mass gap survive removal of every kinematic crutch, while remaining non-Gaussian and group-faithful. At any physical golden UV scale `ℓ_* > 0`, `sigma_physical_uv_scale_wightman_closure` is already proved; that finite-scale closure is incomplete relative to the sentence.
+   - Manifold spinor instances, heat-kernel asymptotics, off-diagonal `D_F`, Tier-III `SO⁺(1,3)` homogenisation, and a differential `M⁴ × S¹_φ` reduction are intermediate structure around that object.
 
 ---
 
@@ -121,6 +119,11 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
   2. `pathHolonomy` & `wilsonLoopObs_gauge_invariant_and_norm_le_one`: arbitrary-path 4D parallel transport `∏_{s ∈ γ} U_s ∈ G` with exact non-abelian gauge covariance `g(x) U_γ g(z)⁻¹`, closed-loop gauge invariance `W_γ(U^g) = W_γ(U)`, and `‖W_γ(U)‖ ≤ 1`.
   3. `ymPartition4D_pos` & `ymSchwingerLatticeN_os0_and_os3`: proves `0 < ymPartition4D L D β` with zero `Integrable` side-hypotheses (derived from `CompactSpace` + `Continuous`), pairs smeared curvature densities with `𝓢(EuclidSpacetime4, ℂ)`, and proves `OS0` normalization, `OS0` Hermiticity, `OS0` slotwise `ℂ`-linearity, and `OS3` permutation symmetry directly from the `G`-Haar integral.
   4. `CanonicalYangMillsTheory` & `canonicalYM_provides_wightman_and_wilson_calculus`: the reusable downstream 4D Yang–Mills object coupling `ymSchwingerLatticeN` along `(a_k → 0⁺, L_k a_k → +∞, β_k → +∞)` to `FaithfulJaffeWittenYMData g`, providing both reconstructed `FaithfulJaffeWittenClayClosure g` and arbitrary-path Wilson loop expectations.
+- **`PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean`**:
+  1. `schwartz4_real_complex_separation` & `posTimeSchwartz4_real_complex_split`: proves `f = reSchwartz f + I • imSchwartz f` on `𝓢(EuclidSpacetime4, ℂ)` with `PosTimeSchwartz4` preservation and exact commutation of `E(4)` spacetime actions with `ℂ`-conjugation.
+  2. `vacuum_orthog_projection_eq_connSchwinger2`: proves `⟨(-S₁(f), f), (-S₁(h), h)⟩_OS = connSchwinger2 S (Θ* f) h`, cleanly separating the scalar `ℂ` condensate slot from `PosTimeSchwartz4`.
+  3. `kallen_lehmann_composite_os2_and_double_gap` & `composite_box_ursell4_pos`: proves that the composite singlet square `:Φ²:` of any `4d + 1d` Källen–Lehmann / Bergman tower (`ω_a ≥ m₀ > 0`) obeys exact Schur-product `OS2` reflection positivity, doubled glueball mass gap `2 m₀ > 0`, and strict box cumulant `U₄^box > 0`.
+  4. `fiber_r5_to_zero_isolates_4d_zero_mode` & `canonicalContinuumSpectralYM_closes_clay`: proves that `R₅ → 0⁺` sends every `n ≥ 1` fiber propagator `exp(-t n / R₅) / (2 n / R₅) → 0` (isolating the `n = 0` pure-4D gauge mode), and provides the **100% lattice-free** continuum spectral path-integral construct `CanonicalContinuumSpectralYM g`.
 - **`PhysicsTree/Gauge/WilsonLatticeContinuum.lean`**:
   1. `plaquette_trace_gauge_invariant` & `wilsonAction4D_gauge_invariant`: exact local `U(N)/SU(N)` gauge invariance on the 4D hypercubic torus `(ℤ / L ℤ)⁴`.
   2. `unitary_trace_norm_le_dim`, `wilsonPartition_pos`, & `wilsonExpectation_norm_le`: proves `0 < Z_β` and `a, L, β`-independent loop correlator bounds `‖⟨W⟩_β‖ ≤ N^k`.
@@ -163,11 +166,13 @@ lake check --paranoid --inadvisably-no-sandbox
 
 ---
 
-## 4. Phased Execution & Future Phases
+## 4. Phased Execution
+
+The architectural program is closed by **[CLOSURE.md](./CLOSURE.md)**. Phases 1–4 and the gauge assembly through YM-22 are the loop from \(\varnothing\) to the isolated pure \(n=0\) sector. The remaining obligation is inhabitation of `ScaleFreeContinuumSchwingerConvergence` on infinite flat \(\mathbb{R}^4\). Manifold PDEs, off-diagonal \(D_F\), and Tier-III boost homogenisation are intermediate structure around that object. They are not the next phase of the foundation.
 
 - **Phase 1 (Complete)**: Toolchain `v4.36.0`, Zero-Axiom Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*` including `BlindParticles.lean` 45-observable blind pipeline), `foundation-report`.
 - **Phase 2 (Complete)**: Spherical Haar `L²(S³)` unification, real structure `J`, Order-Zero & Order-One, inner fluctuations, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and analytic Hopf `pq` invariant (`HaarS3.lean` + `HopfionNCG.lean`).
 - **Phase 3 (Complete)**: Analytic `ℤ[φ] → ℝ` bridge, Discrete QM (`Tr(H_Fib³) = 7 N_L`), Causal Lightcone & Lorentz Kinematics, `σ`-Schwarzschild / Hayward Gravity & Seeley–DeWitt `a₄`, and Standard Model PBRA / positivity (`physics-report`).
 - **Phase 4 (Complete)**: 16-Theorem Yang–Mills, Osterwalder–Schrader to Wightman Hilbert Reconstruction (`OSReconstruction.lean`), Constructive Spectral Bosonic Measure & Tychonoff `O(4) + OS2` Continuum Recovery (`SpectralBosonicMeasure.lean`), Goodhart-Proof Schwartz Clay Specification (`FaithfulJaffeWittenYMData`, OS Lemma 4.1, Wick Gaussian Barrier, `O(3)` unitaries), Physical `ℓ_* > 0` Wightman Closure, and Continuum Criticality / Triviality / Gribov Dichotomy Suite (`FaithfulClayClosure.lean`, `YM-1..YM-16`).
-- **Phase 5 (Open — Manifold & Internal Spectral Geometry)**: Concrete `MvPolynomial (Fin 4) ℂ` Fischer harmonic-spinor instantiation of `SphericalHaarRep` without shell axioms, smooth-manifold Levi-Civita / spin-connection heat-kernel trace asymptotics `Tr(e^{-t D²})` for `a₀, a₂, a₄`, Hochschild orientability cycle, and full off-diagonal Yukawa matrix `D_F`.
-- **Phase 6 (Open — Homogenisation & Unregularized `ℓ_* → 0⁺` Millennium Frontier)**: Mechanize Tier-III Diophantine / `Katz–AKN` quasiperiodic boost homogenisation (`L6f` / `L8` `.tex` bodies) to discharge conditional continuum `SO⁺(1,3)` boost closure, and investigate non-perturbative 4D multiscale UV/IR pinning (`ρ_n → 1⁻` with `m_n ≥ c_gap Λ_YM > 0` and `U_{4,n} ≤ -c₄ < 0` across `g²(μ) ~ O(1)`) required to inhabit `FaithfulJaffeWittenYMData g` in the unregularized `ℓ_* → 0⁺` continuum limit on `ℝ⁴`.
+- **Around the zero-mode (incomplete relative to the sentence)**: Concrete `MvPolynomial (Fin 4) ℂ` Fischer harmonic-spinor instantiation of `SphericalHaarRep`, smooth-manifold Levi-Civita / heat-kernel asymptotics, Hochschild orientability, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` boost homogenisation. Recorded so they are not mistaken for the remaining obligation.
+- **The remaining obligation**: Inhabit `ScaleFreeContinuumSchwingerConvergence g` — continuum `FaithfulJaffeWittenYMData g` on `𝓢(ℝ⁴, ℂ)` with `λ = 1`, gap `= scaleFreeMassGap g`, Ursell `U₄ ≠ 0`, group-pinned asymptotic freedom, and `spectral_schwinger_converges` from the already-constructed truncations — so infrared clustering and the mass gap survive on infinite flat `ℝ⁴` with every kinematic crutch removed. That is `Pure4DZeroModeInhabitation`. The Millennium problem is not claimed solved.

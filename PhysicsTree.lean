@@ -27,6 +27,11 @@ import PhysicsTree.Gauge.SpectralBosonicMeasure
 import PhysicsTree.Gauge.FaithfulClayClosure
 import PhysicsTree.Gauge.MultiscaleRGMassGap
 import PhysicsTree.Gauge.CanonicalYangMillsObject
+import PhysicsTree.Gauge.DimensionalSeparation4Plus1
+import PhysicsTree.Gauge.AssembledClayRoutes
+import PhysicsTree.Gauge.ScaleFreeContinuumInhabitation
+import PhysicsTree.Gauge.ScaleFreeContinuumSchwinger
+import PhysicsTree.Gauge.ScaleFreeQuarticZeroMode
 
 namespace PhysicsTree
 
@@ -85,11 +90,32 @@ theorem unified_physics_tree_verified :
        0 < ymPartition4D L (specialUnitaryGaugeGroupData N) β) ∧
      (∀ (g : CartanFamily), isValidCompactSimple g → CanonicalYangMillsTheory g →
        Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+     (∀ (g : CartanFamily), isValidCompactSimple g → CanonicalContinuumSpectralYM g →
+       Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+     (dimKaluzaKlein = dimSpacetime + fib 2 ∧
+       ∀ f : PosTimeSchwartz4, reSchwartz f.1 + Complex.I • imSchwartz f.1 = f.1 ∧
+         reSchwartz f.1 ∈ PosTimeSchwartz4 ∧ imSchwartz f.1 ∈ PosTimeSchwartz4) ∧
+     (∀ g : CartanFamily, isValidCompactSimple g →
+       (∀ F : FaithfulJaffeWittenYMData g, Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+       (∀ A : AssembledContinuumYM g, Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+       (Pure4DZeroModeInhabitation g → Nonempty (FaithfulJaffeWittenClayClosure g))) ∧
+     (∀ g : CartanFamily, isValidCompactSimple g →
+       Nonempty (ScaleFreeContinuumSpine g) ∧
+       (Nonempty (ScaleFreeContinuumSchwingerLimit g) → Pure4DZeroModeInhabitation g)) ∧
+     (∀ g : CartanFamily, isValidCompactSimple g →
+       Nonempty (ScaleFreeSpectralTruncationSequence g) ∧
+       (Nonempty (ScaleFreeContinuumSchwingerConvergence g) → Pure4DZeroModeInhabitation g)) ∧
      (∀ N : ℕ, dimInternalHF * (∑ k ∈ Finset.range N, s3ShellModeCount k) =
        64 * N * (N + 1) * (N + 2)) ∧
      (∀ g : CartanFamily, ConstructiveSpectralPathIntegralPinning g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
      (∀ g : CartanFamily, SpectralTripleContinuumYMData g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
-     (∀ g : CartanFamily, ContinuumYangMillsOSData g → Nonempty (OfficialJaffeWittenClayAt g))) := by
+     (∀ g : CartanFamily, ContinuumYangMillsOSData g → Nonempty (OfficialJaffeWittenClayAt g)) ∧
+     (∀ g : CartanFamily, isValidCompactSimple g → ∀ K : ℕ,
+       scaleFreeQuarticCoupling = 1 ∧
+       0 < scaleFreeQuarticPartition g K ∧
+       scaleFreeQuarticPartition g K < spectralPathPartition (scaleFreeActionAt g K) ∧
+       spectralPathExpectation (scaleFreeQuarticActionAt g K) (fun _ => (1 : ℂ)) = 1 ∧
+       quarticYMUrsell4 scaleFreeQuarticCoupling < 0)) := by
   refine ⟨⟨phi_add_psi, phi_mul_psi, psi_strict_contraction.2.1⟩,
           wordTreeDist_strong_triangle,
           fibHamiltonian_trace_cube_rings.1,
@@ -115,10 +141,26 @@ theorem unified_physics_tree_verified :
            golden_multiscale_rg_derives_continuum_decay_and_wightman_gap,
            fun N L _ _ β => ymPartition4D_pos L (specialUnitaryGaugeGroupData N) β,
            fun g hg YM => (canonicalYM_provides_wightman_and_wilson_calculus g hg YM).1,
+           fun g hg SYM => (canonicalContinuumSpectralYM_closes_clay g hg SYM).1,
+           ⟨fiber_r5_to_zero_isolates_4d_zero_mode.1, fun f =>
+             ⟨(schwartz4_real_complex_separation f.1 (.refl ℝ EuclidSpacetime4) 0).1,
+              (posTimeSchwartz4_real_complex_split f).1,
+              (posTimeSchwartz4_real_complex_split f).2⟩⟩,
+           fun g hg =>
+             ⟨fun F => assembled_faithful_data_closes_clay g hg F,
+              fun A => assembled_continuum_closes_faithful_clay g hg A,
+              fun h => pure4d_zero_mode_inhabitation_closes_clay g hg h⟩,
+           fun g hg =>
+             ⟨scale_free_spine_exists g hg,
+              (scale_free_inhabitation_factorization g).1⟩,
+           fun g hg =>
+             ⟨scale_free_truncation_exists g hg,
+              fun ⟨C⟩ => scale_free_convergence_inhabits_pure4d g C⟩,
            peter_weyl_compact_holonomy_positivity_vs_gribov.{0}.1,
            constructive_spectral_path_integral_closes_clay,
            spectral_triple_closes_clay,
-           jaffe_witten_clay_from_continuum_os⟩⟩
+           jaffe_witten_clay_from_continuum_os,
+           fun g hg K => scale_free_quartic_zero_mode g hg K⟩⟩
   have hgh := sigmaLapse_golden_horizons 1 zero_lt_one
   have hphi1 : sigmaLapse 1 1 phi = 0 := by simpa using hgh.2.2
   exact ⟨sigmaLapse_center_one 1 1 one_ne_zero, hgh.2.1, hphi1⟩
