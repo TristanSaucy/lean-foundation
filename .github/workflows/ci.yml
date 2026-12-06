@@ -81,6 +81,7 @@ jobs:
           lake env leanexport PhysicsTree -- \
             Foundation.foundation_pulls_away_all_axioms \
             PhysicsTree.unified_physics_tree_verified \
+            PhysicsTree.Gauge.framework_four_specifications \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then

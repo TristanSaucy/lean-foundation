@@ -4,7 +4,7 @@
 
   Tier 1 (`YM-23`, Mathlib v4.36.0 — `0 sorry`, `0` custom axioms).
 
-  The sentence (`CLOSURE.md`): the structure begins at the undifferentiated zero and,
+  The sentence (`docs/CLOSURE.md`): the structure begins at the undifferentiated zero and,
   once every external scale is stripped away, returns to the pure flat `ℝ⁴` continuum
   zero-mode. This module puts the quartic interaction on that zero-mode.
 

@@ -186,7 +186,7 @@ Across `YangMillsGap.lean`, `ClaySpecification.lean`, `OSReconstruction.lean`, `
 
 The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces. The remaining work is to inhabit that zero-mode with nothing left to hide behind.
 
-That is the closing statement of this formalization. The full force of the sentence — architectural, analytic, epistemic, practical — is **[CLOSURE.md](./CLOSURE.md)**.
+That is the closing statement of this formalization. The full force of the sentence — architectural, analytic, epistemic, practical — is **[CLOSURE.md](./docs/CLOSURE.md)**.
 
 The loop from \(\varnothing\) through YM-22 is machine-checked. Finite-cutoff Lebesgue spectral integrals, \(O(4)\) invariance, the Wick barrier, quartic \(U_4(\lambda)<0\), OS reconstruction, and Wightman closure at every physical scale \(\ell_*>0\) are proved. Cylinder, KK, composite, and hypercubic gaps are proved and then stripped: `fiber_r5_to_zero_isolates_4d_zero_mode` leaves pure \(n=0\). `ScaleFreeContinuumSpine` and `ScaleFreeSpectralTruncationSequence` are inhabited.
 

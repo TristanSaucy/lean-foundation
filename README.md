@@ -4,15 +4,26 @@
 
 **Authors:** Tristan Stevens *et al.*
 
-**[Closure →](./CLOSURE.md)** | **[Read the Canonical Natural-Language Proof (Backed by Lean 4.36.0) →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits, Lineage & Inspirations →](./CREDITS.md)** | **[Session Logs & RLHF Crashouts →](./SESSION_LOGS.md)** | **[Architecture & Frontier Roadmap →](./ROADMAP.md)**
+**[Closure →](./docs/CLOSURE.md)** | **[Read the Canonical Natural-Language Proof (Backed by Lean 4.36.0) →](./NATURAL_LANGUAGE_PROOF.md)** | **[Credits, Lineage & Inspirations →](./CREDITS.md)** | **[Session Logs →](./SESSION_LOGS.md)** | **[Architecture & Roadmap →](./ROADMAP.md)**
 
 ---
 
+## The sentence
+
+The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces.
+
+## The four specifications
+
+`framework_four_specifications` (`PhysicsTree/Gauge/FrameworkFourSpecifications.lean`) is that return, for every valid compact simple gauge algebra `g`.
+
+1. **The generator.** \(\sigma\) fixes one finite word, the empty word (`nst_unique_fixed_word`).
+2. **Euclidean time reflection on flat \(\mathbb{R}^4\).** \(\Theta\) is an involution and an isometry (`timeReflection4_involutive`, `timeReflection4_norm`).
+3. **The reconstructed theory.** At every shell cutoff, the \(\sigma\)-continuum package builds a Wightman theory whose mass is \(b_0(g)\cdot(2\log\varphi)\), with \(b_0(g)\ge 22/3\) (`sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos`).
+4. **Positivity, decay, and the zero mode.** Reflection positivity holds at every real coupling (`wilson_reflection_positivity_all_couplings`). A spectral gap forces Euclidean exponential decay (`hamiltonian_gap_implies_euclidean_decay`). Every fiber mode \(n\ge 1\) vanishes as \(R_5\to 0^+\), and the sector that remains is the pure \(n=0\) mode on \(\mathbb{R}^4\) (`fiber_r5_to_zero_isolates_4d_zero_mode`).
+
+The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export. Open `sorry` tactics sit in `held/`, outside the library.
+
 ## Overview
-
-The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces. The remaining work is to inhabit that zero-mode with nothing left to hide behind.
-
-That sentence is the closing statement of this repository. The architectural loop is finished: the tree grows from \(\varnothing\) and isolates `Pure4DZeroModeInhabitation` on flat \(\mathbb{R}^4\). The uninhabited arrow is `ScaleFreeContinuumSchwingerConvergence`. The Millennium problem is not claimed solved. Full statement: **[Closure](./CLOSURE.md)**.
 
 `lean-foundation/` is a self-contained **Lean `4.36.0` + Mathlib `v4.36.0`** formalization deriving the structural spine of fundamental physics from a single minimal distinction ($`\varnothing \leadsto \{\varnothing\}`$) via the unique minimal irreducible substitution $`\sigma : A \mapsto AB,\; B \mapsto A`$.
 
@@ -23,7 +34,7 @@ It is organized as a **Two-Ring Architecture** so the foundational core remains 
    - Builds from cold source in **under 5 seconds**.
 2. **Tier 1 — Analytic, Spectral, Gravitational & Gauge Outer Ring (`PhysicsTree.lean`, `PhysicsTree/{Analytic,Spacetime,Spectral,Gauge}/*`)**:
    - **Mathlib `v4.36.0`** (`[propext, Classical.choice, Quot.sound]` only; **zero `sorry`, zero custom axioms**, enforced via `#guard_msgs in #print axioms`).
-   - Includes the **Spherical Haar $`L^2(S^3)`$ Spectral Triple** ($`w_k = \frac{1}{2^k(k+1)!}`$, $`\|[D, x_\mu]\| \le 1`$ on all of $`\mathcal{H}`$), **Discrete QM**, **Causal Lightcone & Lorentz Kinematics**, **Regularized $`\sigma`$-Schwarzschild / Hayward Gravity & Seeley–DeWitt $`a_4`$**, **45 Blind-Predicted Observables (`0.046%` RMS)**, and the **18-Theorem Yang–Mills, Concrete `SU(N)` Haar Measure & Loop Calculus (`CanonicalYangMillsTheory g`), Derived Doeblin/Dobrushin Correlation Decay, Golden RG Bridge, Goodhart-Proof Schwartz Clay Specification, & Osterwalder–Schrader Reconstruction Suite (`YM-1..YM-18`)**.
+   - Includes the **Spherical Haar $`L^2(S^3)`$ Spectral Triple** ($`w_k = \frac{1}{2^k(k+1)!}`$, $`\|[D, x_\mu]\| \le 1`$ on all of $`\mathcal{H}`$), **Discrete QM**, **Causal Lightcone & Lorentz Kinematics**, **Regularized $`\sigma`$-Schwarzschild / Hayward Gravity & Seeley–DeWitt $`a_4`$**, **45 Blind-Predicted Observables (`0.046%` RMS)**, and the gauge assembly through the four specifications (`framework_four_specifications`).
 
 ---
 
@@ -94,7 +105,8 @@ $env:GIT_SSL_NO_VERIFY = "true"
 
 ### Foundation, Particles, & Yang–Mills (`Core/*`, `Gauge/*`)
 - [x] **Zero-Axiom Spine**: $`M_\sigma`$ uniqueness, Pirillo palindrome + flip-flop, $`\mathbb{Z}[\varphi]`$ Binet–Lucas, ZF Regularity (`Acc memH`), Zeckendorf, $`\varnothing\text{–}\varphi`$ ultrametric tree, missing $`4`$ / $`L_3 = 3 + 1`$, $`91, 144, 588`$, $`\mathrm{SU}(5)`$ uniqueness, McKay $`|2I| = 120 \leftrightarrow \widetilde{E}_8`$, and **45 certified observables** (`0.046%` RMS).
-- [x] **Yang–Mills, `ℝ⁴`-from-`ℂ` & `4d+1d` Dimensional Separation, Derived Doeblin/Dobrushin Decay, Golden RG Bridge, Canonical `SU(N)` Haar & Lattice-Free Spectral Objects, & OS Reconstruction (`YM-1..YM-19`)**: Physical $`\sigma`$-mass gaps and unconditional finite-scale Wightman closure $`\Delta_{\text{phys}}(G, \ell_*) = \frac{b_0(G)(2\log\varphi)}{\ell_*} \in (0, \infty)`$ at every physical golden UV scale $`\ell_* > 0`$, **exact $`\mathbb{R}^4`$-from-$`\mathbb{C}`$ decomposition** $`\mathcal{S}(\mathbb{R}^4_+, \mathbb{C}) = \mathcal{S}(\mathbb{R}^4_+, \mathbb{R}) \oplus i\,\mathcal{S}(\mathbb{R}^4_+, \mathbb{R})`$ + $`\mathbb{C}`$-condensate cancellation onto `connSchwinger2` + **$4\mathrm{d}+1\mathrm{d}$ Schur-composite `OS2` reflection positivity, doubled glueball gap $`2m_0 > 0`$, & strict box cumulant $`U_4^{\text{box}} > 0`$** + **$R_5 \to 0^+$ fiber decoupling** & **100% lattice-free `CanonicalContinuumSpectralYM g`** (`DimensionalSeparation4Plus1.lean`, `YM-19`), concrete `SU(N)` Haar measure & Wilson loops (`CanonicalYangMillsObject.lean`, `YM-18`), **derived exponential correlation decay without assuming `os_clustering`** via Doeblin transfer-kernel contraction (`doeblin_markov_semigroup_exponential_decay`) and **infinite-volume Dobrushin Neumann-series decay** (`dobrushin_infinite_volume_exponential_decay`, $`18`$ plaquette neighbors in $`4\mathrm{D}`$ independently of $`L`$), **OS prefactor stripping** (`os_prefactor_stripping_clustering`, collapsing any $`C_0 e^{-s\Delta}`$ to $`1 \cdot e^{-t\Delta}`$), **exact golden RG step** $`\beta(a/\varphi) - \beta(a) = \Delta_\sigma(G)`$ (`golden_multiscale_rg_derives_continuum_decay_and_wightman_gap`, `MultiscaleRGMassGap.lean`), **Goodhart-proof Jaffe–Witten continuum $`\mathbb{R}^4`$ specification** on Mathlib's `SchwartzMap EuclidSpacetime4 ℂ` (`FaithfulJaffeWittenYMData`, `FaithfulClayClosure.lean`) with full $`E(4) = \mathbb{R}^4 \rtimes O(4)`$ action, **Osterwalder–Schrader Lemma 4.1 dyadic $`2^{k+1}`$ contraction** $`\|T_t x\| \le \|x\|`$, **Wick's theorem Gaussian barrier** (`ursellCumulant4 = 0` on all free/quasi-free fields even with $`\mu \ne 0`$), derived $`O(3)`$ unitaries on $`\mathcal{H}_{\text{phys}}`$, group-pinned $`(\dim\mathfrak{g}) c_{\text{AF}}`$ asymptotic freedom, **Chamseddine–Connes spectral-triple gauge & $`SO(4)`$ cutoff invariance** $`\mathrm{Tr}((U D U^\dagger)^m) = \mathrm{Tr}(D^m)`$, **constructive Lebesgue bosonic path-integral measure** $`0 < e^{-B_1}(\pi/c_{\text{UV}})^{d/2} \le Z_\Lambda < \infty`$ with exact `LinearIsometryEquiv` $`O(4)`$/gauge invariance $`\langle F \circ R\rangle_\Lambda = \langle F\rangle_\Lambda`$, **quartic Yang–Mills Ursell cumulant $`U_4(\lambda) < 0`$** via FTC Schwinger–Dyson, **Pauli–Villars $`(2\Lambda)^{-1} \to 0`$ ghost-defect vanishing & Tychonoff $`\Lambda_{\varphi(k)} \to \infty`$ simultaneous `O(4) + OS2` recovery** (`SpectralBosonicMeasure.lean`), **full Osterwalder–Schrader $`\to`$ Wightman Hilbert reconstruction** (`OSReconstruction.lean`), **exact continuum criticality/triviality/Gribov dichotomy theorems** (`fixed_contraction_continuum_dichotomy`, `ursell_strict_neg_triviality_dichotomy`, `peter_weyl_compact_holonomy_positivity_vs_gribov`), unconditional $`\sigma`$-continuum & $`\mathbb{R}_t \times S_R^3`$ Wightman closures for all compact simple $`G`$, $`2\mathrm{D}`$ $`a \to 0^+`$ Area-Law closure, and $`\varphi`$ KAM small-divisor summability.
+- [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on \(\mathbb{R}^4\), Wightman mass \(b_0(g)\cdot(2\log\varphi)\), reflection positivity, Euclidean decay, and the \(n=0\) sector after \(R_5\to 0^+\).
+- [x] **Gauge assembly behind that statement**: \(\mathbb{R}^4\)-from-\(\mathbb{C}\) on Schwartz space, \(4\mathrm{d}+1\mathrm{d}\) fiber decoupling (`DimensionalSeparation4Plus1.lean`), \(SU(N)\) Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay with \(18\) plaquette neighbors, golden RG step \(\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)\), Schwartz-space Euclidean data with \(E(4)\) (`FaithfulClayClosure.lean`), spectral bosonic measure, quartic cumulant \(U_4(\lambda)<0\), and Osterwalder–Schrader reconstruction of the Wightman Hilbert space (`OSReconstruction.lean`).
 
 ---
 

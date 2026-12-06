@@ -17,7 +17,7 @@
            = truncation sequence + continuum `FaithfulJaffeWittenYMData` + PI convergence
          → `ScaleFreeContinuumSchwingerLimit` → `Pure4DZeroModeInhabitation`.
 
-  Closing statement of the repository (`CLOSURE.md`): the structure begins at the
+  Closing statement of the repository (`docs/CLOSURE.md`): the structure begins at the
   undifferentiated zero and, once every external scale is stripped away, returns to this
   pure flat `ℝ⁴` continuum zero-mode, because that is what the minimal generator forces.
   The remaining work is to inhabit `ScaleFreeContinuumSchwingerConvergence` — temperedness,

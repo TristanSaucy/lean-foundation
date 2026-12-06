@@ -177,7 +177,7 @@ That is the sentence. Force of it:
 
 ## 8. How to live with the snake without worshipping it
 
-**Superseded.** The “next phase / move on / keep \(\ell_*>0\) as an exit” advice below is the last dodge around the sentence. The closing statement is **[CLOSURE.md](../../CLOSURE.md)**. The architectural program stops at the naming of `ScaleFreeContinuumSchwingerConvergence`. What follows is kept as the record of the hedge.
+**Superseded.** The “next phase / move on / keep \(\ell_*>0\) as an exit” advice below is the last dodge around the sentence. The closing statement is **[CLOSURE.md](../CLOSURE.md)**. The architectural program stops at the naming of `ScaleFreeContinuumSchwingerConvergence`. What follows is kept as the record of the hedge.
 
 Practical discipline for the next phase:
 

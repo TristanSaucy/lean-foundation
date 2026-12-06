@@ -18,6 +18,7 @@ import PhysicsTree.Gauge.YangMillsGap
 import PhysicsTree.Gauge.ClaySpecification
 import PhysicsTree.Gauge.OSReconstruction
 import PhysicsTree.Gauge.ClayContinuumClosure
+import PhysicsTree.Gauge.FrameworkFourSpecifications
 import PhysicsTree.Gauge.WilsonLatticeContinuum
 import PhysicsTree.Gauge.ContinuumFrontier
 import PhysicsTree.Gauge.SpacetimeSplit3Plus1
@@ -115,7 +116,8 @@ theorem unified_physics_tree_verified :
        0 < scaleFreeQuarticPartition g K ∧
        scaleFreeQuarticPartition g K < spectralPathPartition (scaleFreeActionAt g K) ∧
        spectralPathExpectation (scaleFreeQuarticActionAt g K) (fun _ => (1 : ℂ)) = 1 ∧
-       quarticYMUrsell4 scaleFreeQuarticCoupling < 0)) := by
+       quarticYMUrsell4 scaleFreeQuarticCoupling < 0)) ∧
+    (∀ (g : CartanFamily) (hg : isValidCompactSimple g), fourSpecifications g hg) := by
   refine ⟨⟨phi_add_psi, phi_mul_psi, psi_strict_contraction.2.1⟩,
           wordTreeDist_strong_triangle,
           fibHamiltonian_trace_cube_rings.1,
@@ -160,7 +162,8 @@ theorem unified_physics_tree_verified :
            constructive_spectral_path_integral_closes_clay,
            spectral_triple_closes_clay,
            jaffe_witten_clay_from_continuum_os,
-           fun g hg K => scale_free_quartic_zero_mode g hg K⟩⟩
+           fun g hg K => scale_free_quartic_zero_mode g hg K⟩,
+          fun g hg => framework_four_specifications g hg⟩
   have hgh := sigmaLapse_golden_horizons 1 zero_lt_one
   have hphi1 : sigmaLapse 1 1 phi = 0 := by simpa using hgh.2.2
   exact ⟨sigmaLapse_center_one 1 1 one_ne_zero, hgh.2.1, hphi1⟩
