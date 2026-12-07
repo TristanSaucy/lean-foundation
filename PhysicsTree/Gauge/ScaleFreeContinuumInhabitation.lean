@@ -21,11 +21,10 @@
        approximating sequence **is** a term of `CanonicalContinuumSpectralYM g`, hence
        inhabits `Pure4DZeroModeInhabitation g` and closes Clay via YM-19/YM-20.
 
-  What remains as the named residual estimate (not discharged here, not Goodharted away):
-    `ScaleFreeContinuumSchwingerLimit g` — existence of `FaithfulJaffeWittenYMData g` on
-    `𝓢(ℝ⁴, ℂ)` with `λ = 1`, gap `= m_phys(g)`, Ursell `U₄ ≠ 0`, group-pinned AF, together
-    with `spectral_schwinger_converges` from finite spectral truncations. That is exactly the
-    analytic content of unregulated flat-`ℝ⁴` Clay once the scale-free spine is fixed.
+  The finite spectral truncation is constructed in `ScaleFreeContinuumSchwinger.lean`.
+  The uninhabited residual is `ScaleFreeContinuumSchwingerLimit`: that truncation, plus a
+  continuum `FaithfulJaffeWittenYMData g` pinned to this spine, plus convergence of the
+  truncation's path integrals to it. The truncation fields are not part of the residual.
 -/
 
 import PhysicsTree.Gauge.AssembledClayRoutes
@@ -309,83 +308,10 @@ theorem scaleFreeContinuumSpine
   cutoff_to_top := (scale_free_golden_uv_continuum g hg).2.2.2
   volume_to_top := scaleFree_phys_volume_fast_tendsto_top g hg
 
-/-- **Named residual continuum Schwinger limit** matching the scale-free spine.
-    This is the single analytic obligation left after the spine is fixed: a faithful
-    continuum YM Schwinger measure on `𝓢(ℝ⁴, ℂ)` with spine-pinned gap/scale, plus a
-    lattice-free spectral approximating sequence converging to it. -/
-structure ScaleFreeContinuumSchwingerLimit (g : CartanFamily) where
-  spine : ScaleFreeContinuumSpine g
-  gaugeGroup : CompactGaugeGroupData
-  repDim_matches_cartan : gaugeGroup.repDim = lieMinRepDim g
-  continuumSchwinger : FaithfulJaffeWittenYMData g
-  /-- Scale-free unit pinning. -/
-  lambda_unit : continuumSchwinger.lambdaYM = scaleFreeLambdaYM
-  /-- Gap matches the first-principles Dobrushin/AF mass formula. -/
-  gap_matches_spine : continuumSchwinger.gap = scaleFreeMassGap g
-  /-- Gap lower constant compatible with `cGap * Λ_YM ≤ gap`. -/
-  cGap_spine : continuumSchwinger.cGap ≤ scaleFreeMassGap g
-  cutoffSeq : ℕ → ℝ
-  cutoff_tendsto_top : Filter.Tendsto cutoffSeq Filter.atTop Filter.atTop
-  dimConn : ℕ → ℕ
-  actionAt : (k : ℕ) → EuclideanSpace ℝ (Fin (dimConn k)) → ℝ
-  rotConnAt : (k : ℕ) → (EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4) →
-    (EuclideanSpace ℝ (Fin (dimConn k)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (dimConn k)))
-  action_o4_invariant : ∀ (k : ℕ) (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4)
-    (A : EuclideanSpace ℝ (Fin (dimConn k))),
-    actionAt k (rotConnAt k R A) = actionAt k A
-  schwartzObsAt : (k : ℕ) → (n : ℕ) → (Fin n → 𝓢(EuclidSpacetime4, ℂ)) →
-    (EuclideanSpace ℝ (Fin (dimConn k)) → ℂ)
-  /-- Lattice-free spectral path integrals converge to the continuum Schwinger data. -/
-  spectral_schwinger_converges : ∀ (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
-    Filter.Tendsto
-      (fun k : ℕ => spectralPathExpectation (actionAt k) (schwartzObsAt k n f))
-      Filter.atTop
-      (nhds (continuumSchwinger.schwingerN n f))
-
-/-- Package a scale-free continuum Schwinger limit as the lattice-free Clay object. -/
-noncomputable def ScaleFreeContinuumSchwingerLimit.toCanonical
-    {g : CartanFamily} (L : ScaleFreeContinuumSchwingerLimit g) :
-    CanonicalContinuumSpectralYM g where
-  gaugeGroup := L.gaugeGroup
-  repDim_matches_cartan := L.repDim_matches_cartan
-  cutoffSeq := L.cutoffSeq
-  cutoff_tendsto_top := L.cutoff_tendsto_top
-  dimConn := L.dimConn
-  actionAt := L.actionAt
-  rotConnAt := L.rotConnAt
-  action_o4_invariant := L.action_o4_invariant
-  schwartzObsAt := L.schwartzObsAt
-  continuumSchwinger := L.continuumSchwinger
-  spectral_schwinger_converges := L.spectral_schwinger_converges
-
-/-- **YM-21 Assembly — Scale-free continuum limit inhabits `Pure4DZeroModeInhabitation`.** -/
-theorem scale_free_continuum_limit_inhabits_pure4d
-    (g : CartanFamily) (L : ScaleFreeContinuumSchwingerLimit g) :
-    Pure4DZeroModeInhabitation g :=
-  ⟨L.toCanonical⟩
-
-/-- **YM-21 Master — Spine + residual limit ⇒ faithful Clay closure.** -/
-theorem scale_free_continuum_limit_closes_clay
-    (g : CartanFamily) (hg : isValidCompactSimple g)
-    (L : ScaleFreeContinuumSchwingerLimit g) :
-    Nonempty (FaithfulJaffeWittenClayClosure g) :=
-  pure4d_zero_mode_inhabitation_closes_clay g hg
-    (scale_free_continuum_limit_inhabits_pure4d g L)
-
 /-- **Spine existence is unconditional** for every valid compact simple group. -/
 theorem scale_free_spine_exists
     (g : CartanFamily) (hg : isValidCompactSimple g) :
     Nonempty (ScaleFreeContinuumSpine g) :=
   ⟨scaleFreeContinuumSpine g hg⟩
-
-/-- Catalog glue: scale-free inhabitation path factors through the named residual limit. -/
-theorem scale_free_inhabitation_factorization
-    (g : CartanFamily) :
-    (Nonempty (ScaleFreeContinuumSchwingerLimit g) → Pure4DZeroModeInhabitation g) ∧
-    (∀ L : ScaleFreeContinuumSchwingerLimit g,
-      L.continuumSchwinger.lambdaYM = scaleFreeLambdaYM ∧
-      L.continuumSchwinger.gap = scaleFreeMassGap g) :=
-  ⟨fun ⟨L⟩ => scale_free_continuum_limit_inhabits_pure4d g L,
-   fun L => ⟨L.lambda_unit, L.gap_matches_spine⟩⟩
 
 end PhysicsTree.Gauge

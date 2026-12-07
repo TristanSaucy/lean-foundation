@@ -12,10 +12,9 @@
        `spectralCutoffMomentF0` at `Λ_K = 1/a_K`, O(4)-invariant quadratic spectral action).
     2. Finite-cutoff OS0 unit, partition positivity, and exact O(4) action invariance.
     3. Unconditional inhabitation of `ScaleFreeSpectralTruncationSequence g`.
-    4. Honest residual factorization:
-         `ScaleFreeContinuumSchwingerConvergence`
-           = truncation sequence + continuum `FaithfulJaffeWittenYMData` + PI convergence
-         → `ScaleFreeContinuumSchwingerLimit` → `Pure4DZeroModeInhabitation`.
+    4. `ScaleFreeContinuumSchwingerLimit` is that truncation plus the continuum datum.
+       It does not ask again for `cutoffSeq`, `actionAt`, `rotConnAt`, or `schwartzObsAt`.
+       `ScaleFreeContinuumSchwingerConvergence` packages the same residual and maps to the limit.
 
   Closing statement of the repository (`docs/CLOSURE.md`): the structure begins at the
   undifferentiated zero and, once every external scale is stripped away, returns to this
@@ -289,12 +288,67 @@ theorem scale_free_truncation_exists
     Nonempty (ScaleFreeSpectralTruncationSequence g) :=
   ⟨scaleFreeSpectralTruncationSequence g hg⟩
 
+/-- Continuum datum on top of a truncation that is already a term.
+    The cutoff, action, rotation, and observable are the fields of `truncation`.
+    They are not reconstructed here. No term of this structure is built in the library. -/
+structure ScaleFreeContinuumSchwingerLimit (g : CartanFamily) where
+  truncation : ScaleFreeSpectralTruncationSequence g
+  continuumSchwinger : FaithfulJaffeWittenYMData g
+  lambda_unit : continuumSchwinger.lambdaYM = scaleFreeLambdaYM
+  gap_matches_spine : continuumSchwinger.gap = scaleFreeMassGap g
+  cGap_spine : continuumSchwinger.cGap ≤ scaleFreeMassGap g
+  spectral_schwinger_converges : ∀ (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
+    Filter.Tendsto
+      (fun k : ℕ =>
+        spectralPathExpectation (truncation.actionAt k) (truncation.schwartzObsAt k n f))
+      Filter.atTop
+      (nhds (continuumSchwinger.schwingerN n f))
+
+/-- Read the limit as the lattice-free spectral object. -/
+noncomputable def ScaleFreeContinuumSchwingerLimit.toCanonical
+    {g : CartanFamily} (L : ScaleFreeContinuumSchwingerLimit g) :
+    CanonicalContinuumSpectralYM g where
+  gaugeGroup := L.truncation.gaugeGroup
+  repDim_matches_cartan := L.truncation.repDim_matches_cartan
+  cutoffSeq := L.truncation.cutoffSeq
+  cutoff_tendsto_top := L.truncation.cutoff_tendsto_top
+  dimConn := L.truncation.dimConn
+  actionAt := L.truncation.actionAt
+  rotConnAt := L.truncation.rotConnAt
+  action_o4_invariant := L.truncation.action_o4_invariant
+  schwartzObsAt := L.truncation.schwartzObsAt
+  continuumSchwinger := L.continuumSchwinger
+  spectral_schwinger_converges := L.spectral_schwinger_converges
+
+theorem scale_free_continuum_limit_inhabits_pure4d
+    (g : CartanFamily) (L : ScaleFreeContinuumSchwingerLimit g) :
+    Pure4DZeroModeInhabitation g :=
+  ⟨L.toCanonical⟩
+
+theorem scale_free_continuum_limit_closes_clay
+    (g : CartanFamily) (hg : isValidCompactSimple g)
+    (L : ScaleFreeContinuumSchwingerLimit g) :
+    Nonempty (FaithfulJaffeWittenClayClosure g) :=
+  pure4d_zero_mode_inhabitation_closes_clay g hg
+    (scale_free_continuum_limit_inhabits_pure4d g L)
+
+/-- A limit pins the continuum coupling and the gap to the spine. -/
+theorem scale_free_inhabitation_factorization
+    (g : CartanFamily) :
+    (Nonempty (ScaleFreeContinuumSchwingerLimit g) → Pure4DZeroModeInhabitation g) ∧
+    (∀ L : ScaleFreeContinuumSchwingerLimit g,
+      L.continuumSchwinger.lambdaYM = scaleFreeLambdaYM ∧
+      L.continuumSchwinger.gap = scaleFreeMassGap g) :=
+  ⟨fun ⟨L⟩ => scale_free_continuum_limit_inhabits_pure4d g L,
+   fun L => ⟨L.lambda_unit, L.gap_matches_spine⟩⟩
+
 -- =====================================================================
--- 5.  Residual factorization (truncation ✓ + continuum convergence ✗)
+-- 5.  Same residual, packaged from the extended truncation
 -- =====================================================================
 
-/-- **Named residual after YM-22**: truncation is discharged; the remaining fields are
-    continuum `FaithfulJaffeWittenYMData` matching the spine and spectral path-integral convergence. -/
+/-- Truncation plus the continuum datum. The continuum fields are
+    `FaithfulJaffeWittenYMData` pinned to the spine, and convergence of the
+    truncation's path integrals onto that datum. -/
 structure ScaleFreeContinuumSchwingerConvergence (g : CartanFamily)
     extends ScaleFreeSpectralTruncationSequence g where
   continuumSchwinger : FaithfulJaffeWittenYMData g
@@ -307,24 +361,15 @@ structure ScaleFreeContinuumSchwingerConvergence (g : CartanFamily)
       Filter.atTop
       (nhds (continuumSchwinger.schwingerN n f))
 
-/-- Package residual convergence data into the YM-21 named limit object. -/
+/-- Package residual convergence data into the named limit. -/
 noncomputable def ScaleFreeContinuumSchwingerConvergence.toLimit
     {g : CartanFamily} (C : ScaleFreeContinuumSchwingerConvergence g) :
     ScaleFreeContinuumSchwingerLimit g where
-  spine := C.spine
-  gaugeGroup := C.gaugeGroup
-  repDim_matches_cartan := C.repDim_matches_cartan
+  truncation := C.toScaleFreeSpectralTruncationSequence
   continuumSchwinger := C.continuumSchwinger
   lambda_unit := C.lambda_unit
   gap_matches_spine := C.gap_matches_spine
   cGap_spine := C.cGap_spine
-  cutoffSeq := C.cutoffSeq
-  cutoff_tendsto_top := C.cutoff_tendsto_top
-  dimConn := C.dimConn
-  actionAt := C.actionAt
-  rotConnAt := C.rotConnAt
-  action_o4_invariant := C.action_o4_invariant
-  schwartzObsAt := C.schwartzObsAt
   spectral_schwinger_converges := C.spectral_schwinger_converges
 
 /-- **YM-22 Assembly — Residual convergence ⇒ pure-4D inhabitation ⇒ Clay.** -/

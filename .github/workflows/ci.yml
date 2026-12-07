@@ -87,6 +87,8 @@ jobs:
             PhysicsTree.Spectral.productDirac_third_trace \
             PhysicsTree.Spectral.binomial_cubic_slot_fibonacci \
             PhysicsTree.Spectral.product_dirac_generates_dynamics \
+            PhysicsTree.Gauge.scale_free_inhabitation_factorization \
+            PhysicsTree.Gauge.scale_free_continuum_limit_inhabits_pure4d \
             PhysicsTree.Core.icoshell_golden_axis \
             PhysicsTree.Core.gauge_mirror_three_factors \
             PhysicsTree.Core.residual_algebra_address_anchor \
