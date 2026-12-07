@@ -89,12 +89,14 @@ $env:GIT_SSL_NO_VERIFY = "true"
 
 ## Feature Checklist: Spectral Triple, Gravity, Gauge & Hierarchy
 
-### Spectral Triple (`PhysicsTree/Spectral/HaarS3.lean`, `HopfionNCG.lean`)
+### Spectral Triple (`PhysicsTree/Spectral/HaarS3.lean`, `HopfionNCG.lean`, `CycleFluctuation.lean`, `ProductDiracBinomial.lean`)
 - [x] **Spherical Haar Weight Unification**: $w_k = \frac{1}{2^k(k+1)!}$ cancels the `(2k + 4)` Fischer adjoint defect (`haar_raise_eq_adjoint_lower`) and matches `Measure.toSphere` via $\Gamma(k+2)$ (`haarMeasureS3_ne_zero`, `gaussian_polar_radial_moment`).
 - [x] **Bounded First-Order Commutators & Coordinate Norm $\le 1$**: $\|\pi(x_\mu)\psi\| \le \|\psi\|$, $\|[D, x_\mu]\psi\| \le \|\psi\|$, and Connes metric trace $\sum_{\mu=0}^3 \|[D, x_\mu]\psi\|^2 = 3\|\psi\|^2$ on all of $\mathcal{H}$ (`haar_pi_norm_le_one`, `haar_cliff_norm_le_one`, `haar_cliff_sum_sq_eq_three`).
 - [x] **Real Structure $J$, Grading $\gamma$, Order-Zero, & Order-One**: $J^2 = -1$, $[\pi(a), J\pi(b^*)J^{-1}] = 0$, $[[D, \pi(a)], J\pi(b^*)J^{-1}] = 0$ (`connes_real_order_zero_and_one`), and even KO-$2$ doubling signs (`ko2_pauli_doubling_identities`).
 - [x] **Inner Fluctuations**: $D_A = D + A + J A J^{-1}$ preserves real structure $J D_A = D_A J$ (`connes_inner_fluctuation_commutes_J`).
 - [x] **Compact Resolvent, $p$-Summability, Weyl Law `128`, & Hopf Invariant `pq`**: $(k + 3/2)^{-1} \to 0$ (`s3_resolvent_compact_decay`), $\sum_k \mathrm{mult}_k |\lambda_k|^{-4} \le 4 < \infty$ (`s3_dirac_zeta_four_summable`), $\dim \mathcal{H}_F = 96$ & Weyl `128` (`weyl_even_doubled_96_eq_128`), $\mathrm{Vol}(S^3) = 2\pi^2$ & $-\frac{1}{2\pi^2}\int A_p^{\text{pol}}\wedge dA_q^{\text{tor}} = pq$ (`hopf_mixed_invariant_eq_mul`).
+- [x] **Cycle fluctuation**: $D_V = T + \mathrm{diag}(V)$ and $\mathrm{Tr}(D_V^3) = 7 N_L$ on the Fibonacci rings (`cycleFluctuation_trace_fib_rings`).
+- [x] **Product Dirac binomial**: the legs of $D = H \otimes 1 + 1 \otimes D_{\mathrm{adj}}$ commute, so $\mathrm{Tr}(D^n) = \sum_m \binom{n}{m} \mathrm{Tr}(H^m) \mathrm{Tr}(D_{\mathrm{adj}}^{n-m})$ (`productDirac_trace_binomial`). On $\mathfrak{su}(5)$ the adjoint split has trace $24$ at power $0$ and $20$ after that, and $\mathrm{Tr}(D^3) = 24\,\mathrm{Tr}(H^3) + 60\,\mathrm{Tr}(H^2) + 60\,\mathrm{Tr}(H) + 20 N$ (`productDirac_third_trace`). The $m = 3$ slot of $a_2$ is $80\,\mathrm{Tr}(H^3)$. On both Fibonacci rings that cubic slot normalizes to $L_4 = 7$, and $7^2 \times 12 = 588$ (`binomial_cubic_slot_fibonacci`).
 - [ ] *Open Phase 5*: Joining concrete `MvPolynomial` harmonic spinors directly as an instance of `SphericalHaarRep`, twisted $a \ne 0$ Peter–Weyl manifold spin-connection identification, Hochschild orientability cycle, and full off-diagonal Yukawa matrix $D_F$.
 
 ### Gravity (`PhysicsTree/Spacetime/Gravity.lean`)

@@ -82,6 +82,10 @@ jobs:
             Foundation.foundation_pulls_away_all_axioms \
             PhysicsTree.unified_physics_tree_verified \
             PhysicsTree.Gauge.framework_four_specifications \
+            PhysicsTree.Core.reflection_symmetry_from_break \
+            PhysicsTree.Spectral.productDirac_trace_binomial \
+            PhysicsTree.Spectral.productDirac_third_trace \
+            PhysicsTree.Spectral.binomial_cubic_slot_fibonacci \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then

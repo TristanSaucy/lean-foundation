@@ -382,6 +382,37 @@ theorem centralPal_isPalindrome (n : Nat) : revWord (centralPal n) = centralPal 
             rw [← list_append_assoc]
         _ = centralPal (k + 2) := (centralPal_comm k).symm
 
+/-- Reversal fixes the body and moves only the two-letter break.
+    The break sits on the right as `flipFlopPair n` and, after reversal,
+    on the left as `flipFlopPair (n + 1)`. The body is the same word
+    from either end. The tail itself oscillates: `rev(AB) = BA` and
+    `rev(BA) = AB`, with period 2. -/
+theorem reflection_symmetry_from_break (n : Nat) :
+    wOrbit (n + 1) = centralPal n ++ flipFlopPair n ∧
+    revWord (centralPal n) = centralPal n ∧
+    revWord (flipFlopPair n) = flipFlopPair (n + 1) ∧
+    revWord (wOrbit (n + 1)) = flipFlopPair (n + 1) ++ centralPal n := by
+  refine ⟨wOrbit_pal_flipFlop n, centralPal_isPalindrome n, revWord_flipFlopPair n, ?_⟩
+  rw [wOrbit_pal_flipFlop, revWord_append, revWord_flipFlopPair, centralPal_isPalindrome]
+
+/-- The first splits, written body/tail:
+    `A`, `AB`, `A/BA`, `ABA/AB`, `ABAABA/BA`. -/
+theorem orbit_split_prefix :
+    (wOrbit 0 = [Letter.A]) ∧
+    (centralPal 0 = [] ∧ flipFlopPair 0 = [Letter.A, Letter.B]) ∧
+    (centralPal 1 = [Letter.A] ∧ flipFlopPair 1 = [Letter.B, Letter.A]) ∧
+    (centralPal 2 = [Letter.A, Letter.B, Letter.A] ∧
+      flipFlopPair 2 = [Letter.A, Letter.B]) ∧
+    (centralPal 3 = [Letter.A, Letter.B, Letter.A, Letter.A, Letter.B, Letter.A] ∧
+      flipFlopPair 3 = [Letter.B, Letter.A]) := by
+  refine ⟨rfl, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ?_, ?_⟩
+  · constructor
+    · rfl
+    · rfl
+  · constructor
+    · rfl
+    · rfl
+
 -- =====================================================================
 -- 4.  Vortex Matrix `M_σ = [[1,1],[1,0]]` & Pure-Nat Cassini Identity
 -- =====================================================================

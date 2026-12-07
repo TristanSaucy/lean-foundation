@@ -13,6 +13,8 @@ import PhysicsTree.Spacetime.Lorentz
 import PhysicsTree.Spacetime.Gravity
 import PhysicsTree.Spectral.HaarS3
 import PhysicsTree.Spectral.HopfionNCG
+import PhysicsTree.Spectral.CycleFluctuation
+import PhysicsTree.Spectral.ProductDiracBinomial
 import PhysicsTree.Gauge.StandardModel
 import PhysicsTree.Gauge.YangMillsGap
 import PhysicsTree.Gauge.ClaySpecification
