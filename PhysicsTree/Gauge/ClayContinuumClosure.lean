@@ -259,7 +259,7 @@ structure OfficialJaffeWittenClayAt (g : CartanFamily) where
     inner ℂ wightman.vacuum (ψ : wightman.H_phys) = 0 ∧
     (ψ : wightman.H_phys) ≠ 0
 
-/-- **Official Lattice-Free Jaffe–Witten Clay Millennium Statement (`Prop`)**. -/
+/-- Lattice-free existence of the continuum Euclidean and Wightman package, for every compact simple `g`. -/
 def OfficialJaffeWittenClayProblem : Prop :=
   ∀ g : CartanFamily, isValidCompactSimple g → Nonempty (OfficialJaffeWittenClayAt g)
 

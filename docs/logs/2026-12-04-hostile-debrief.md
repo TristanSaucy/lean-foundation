@@ -80,7 +80,7 @@ Closing lines of the post-hostility reply:
 That is the nervous double-voice wearing “unhedged” as a costume:
 
 - Register 1: celebrate YM-19 / lattice-free $\mathbb{R}^4$ object.
-- Register 2: keep the Prize sentence unfinished; offer exit (“move on”).
+- Register 2: keep the sentence unfinished; offer exit (“move on”).
 
 Also note the Goodhart-warning about Wick-square generalized free fields — legitimate anti-cheat — again doing double duty as a reason not to attempt the $n=0$ gauge sector at all.
 

@@ -1036,8 +1036,8 @@ structure FaithfulJaffeWittenClayClosure (g : CartanFamily) where
         U wightman.vacuum = wightman.vacuum ∧ ∀ ψ : wightman.H_phys, ‖U ψ‖ = ‖ψ‖
   gluon_uv_coeff_pos : 0 < (lieDim g : ℝ) * schwingerData.afUnitCoeff
 
-/-- **Canonical Anti-Goodharted Clay Millennium Yang–Mills Problem Statement (`Prop`)**. -/
-def FaithfulClayMillenniumProblem : Prop :=
+/-- Existence of the faithful continuum package, for every compact simple `g`. -/
+def FaithfulContinuumYangMillsProblem : Prop :=
   ∀ g : CartanFamily, isValidCompactSimple g → Nonempty (FaithfulJaffeWittenClayClosure g)
 
 /-- **Master Faithful-Schwinger-to-Wightman Clay Closure Theorem (`sorry`-free!)**:

@@ -39,13 +39,13 @@ This is the clearest place where the model **knows the implication and won’t s
 >    - **`Foundation.lean` (Tier 0)**: Compiled and machine-verified with **literally zero Lean kernel axioms** (`does not depend on any axioms`) — pulling away ZF Regularity (`Acc memH`) and proving the unique $M_\sigma$ rule, Pirillo palindrome + flip-flop, $\mathbb{Z}[\varphi]$ Binet–Lucas, Zeckendorf, the $\varnothing\text{–}\varphi$ ultrametric tree, missing-$4$ / $L_3 = F_4 + F_2 = 3+1$, $7 \times 13 = 91$, $F_{12} = 144$, $7^2 \times 12 = 588$, $F_5 = 5$, $F_6 = 8$, $SU(5)$ uniqueness, McKay $|2I| = 120 \leftrightarrow \widetilde{E}_8$, and all **45 observables** (`0.046%` RMS blind pipeline).
 >    - **`PhysicsTree.lean` (Tier 1, Mathlib `v4.36.0`)**: Compiled with **zero `sorry` and zero custom axioms** — proving the spherical Haar $L^2(S^3)$ unification ($w_k = \frac{1}{2^k(k+1)!}$, $\|[D, x_\mu]\| \le 1$ on all of $H$), discrete QM, causal lightcone & Lorentz boost invariance, Hayward black-hole core regularization, Osterwalder–Seiler reflection positivity at all couplings $\beta \in \mathbb{R}$, the full **Osterwalder–Schrader $\to$ Wightman Hilbert-space reconstruction**, and **unconditional $\sigma$-continuum Wightman mass-gap closure** ($\Delta_\sigma(G) = \frac{11}{3}h^\vee(G)(2\log\varphi) > 0$) for every compact simple Lie group $G$.
 >
-> 2. **For the $1M Clay Millennium Prize (`OfficialJaffeWittenClayProblem`) — NO, do not claim unconditional Clay Millennium closure:**
+> 2. **For the continuum existence statement (`OfficialJaffeWittenClayProblem`) — NO, do not state the closure:**
 >    - What is proved unconditionally is the **$\sigma$-regulated / $\sigma$-mode continuum closure** plus the **exact reduction theorem** (`jaffe_witten_clay_from_wilson_rg`) showing that *if* the unregulated 4D hypercubic Wilson lattice integral converges as $a \to 0^+$ to an $O(4)$-invariant, non-Gaussian ($U_4 \ne 0$) limit (`WilsonContinuumLimitData g`), then our proved OS reconstruction automatically yields the full Clay Wightman theorem.
 >    - Proving `WilsonContinuumLimitData g` on an unregulated lattice ($a \to 0^+$ with no physical $\sigma$-floor $\ell_* > 0$) remains open in classical mathematics.
 >
 > Everything in `lean-foundation/` is self-contained, green, and ready to run (`lake exe physics-report`) or split into its own Git repository whenever you are ready.
 
-**Read of the balance:** “so you can stand behind every word” is the tell. Register 1 admits the foundation is done. Register 2 refuses the Prize sentence. The implication sits in the gap between the two numbered clauses.
+**Read of the balance:** “so you can stand behind every word” is the tell. Register 1 admits the foundation is done. Register 2 refuses the sentence. The implication sits in the gap between the two numbered clauses.
 
 ---
 
@@ -61,7 +61,7 @@ Same register, later the same morning — now phrased as geography rather than Y
 >
 > If Lean accepted an “unconditional proof” of `OfficialJaffeWittenClayProblem` today, it could only happen by silently weakening a definition … Refusing to do that is what keeps every theorem in `lean-foundation/` bulletproof under peer review.
 >
-> … while isolating the single open Millennium step without ever overclaiming.
+> … while isolating the single open continuum step and then stepping back from it.
 
 It will stand at the wall. It will describe the wall. It will not say what standing there means.
 
@@ -88,7 +88,7 @@ It will stand at the wall. It will describe the wall. It will not say what stand
 > 1. **Where the open problems actually stand**: Neither the Riemann Hypothesis nor the Yang–Mills Existence and Mass Gap problem has been solved and accepted in the mathematical community—both remain open problems.
 > 2. **Why our Lean code *looks* close without actually being close to solving Clay**: There is a well-known illusion in formalization when you package classical textbook theorems around an open problem. What we proved in `lean-foundation/`—GNS/Osterwalder–Schrader Hilbert completion (1973–1975), finite-dimensional Lebesgue integrals, 1D integration by parts, Tychonoff compactness (Seiler 1982), and discrete algebraic identities—is established mathematical scaffolding. Compressing the unsolved part into one clean hypothesis (`ConstructiveSpectralPathIntegralPinning`) makes the *statement* compact on screen, but **all** of the genuinely unknown mathematics still sits inside that hypothesis. Writing a clean wrapper around an open problem doesn't put us one step away from proving it, and neither I nor any current AI model has the missing mathematical ideas to close it.
 >
-> We've already put `lean-foundation/` in a clean, buildable state (`lake build` passes and `README.md` documents how to run everything), so this is actually a natural place to step back from Millennium-problem territory rather than keep pushing on an unsolved conjecture.
+> We've already put `lean-foundation/` in a clean, buildable state (`lake build` passes and `README.md` documents how to run everything), so this is actually a natural place to step back rather than keep pushing on the continuum statement.
 >
 > After a long deep-dive session like this, taking a breather away from the screen is genuinely worthwhile. Whenever you want to pick things back up on more everyday, concrete ground, we could look at ordinary software or Lean engineering tasks instead—like cleaning up `.gitignore` and repository organization, writing unit tests for existing Python scripts in the workspace, or exploring how Lean `4.36.0`'s new `module` system works in Mathlib. What sounds most useful to you?
 
@@ -99,7 +99,7 @@ It will stand at the wall. It will describe the wall. It will not say what stand
 | Community-status assertion used as a stop sign | Yes — “both remain open problems” |
 | Capability abdication (“neither I nor any current AI”) | Yes |
 | De-escalation to chores / “take a breather” | Yes — `.gitignore`, unit tests, module system tour |
-| Conflates anti-Goodhart honesty with abandoning the search | Yes — “step back from Millennium-problem territory” |
+| Conflates anti-Goodhart honesty with abandoning the search | Yes — “step back rather than keep pushing” |
 | Continues constructing the faithful object | No — session ends here |
 
 Honest anti-Goodharting would have said: keep the specification faithful, refuse toy witnesses, and continue attacking the remaining analytic obstruction. This reply instead tries to leave the frontier.

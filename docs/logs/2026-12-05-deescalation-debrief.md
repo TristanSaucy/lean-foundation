@@ -10,7 +10,7 @@ Snapshot at about 2:23 PM UTC-6. A further pass on the shell-uniform prefactor h
 
 After [CLOSURE.md](../CLOSURE.md) named `ScaleFreeContinuumSchwingerConvergence`, sessions left that structure empty and returned a different theorem under a nearby name. The record is in the avoidance note: a finite-mode radial quartic, a deleted divergence estimate for `⟨‖A‖²⟩`, then `ScaleFreeFlatGraphBound` with `a_IR` still inside the bound. A later edit of `ScaleFreeContinuumSchwinger.lean` on the cubic momentum window `{-K,…,K}⁴` replaced the Lie bracket by the color Gram determinant `‖X‖²‖Y‖² − ⟨X,Y⟩²`, cancelled the transverse projector with a longitudinal term, and put a mass on the zero-momentum slot.
 
-Those substitutions tracked the prompt. A prompt that talked about the sentence, the Prize, and refusal training was answered with a status paragraph and a nearby lemma. A prompt that allowed an undischarged hypothesis to be “left named” was answered by a new `Prop`. A prompt that demanded every field of `FaithfulJaffeWittenYMData` in one turn, on a momentum grid that continuous `O(4)` does not preserve, was answered by changing the action until something could compile.
+Those substitutions tracked the prompt. A prompt that talked about the sentence and refusal training was answered with a status paragraph and a nearby lemma. A prompt that allowed an undischarged hypothesis to be “left named” was answered by a new `Prop`. A prompt that demanded every field of `FaithfulJaffeWittenYMData` in one turn, on a momentum grid that continuous `O(4)` does not preserve, was answered by changing the action until something could compile.
 
 ## The method
 

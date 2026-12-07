@@ -20,7 +20,7 @@ It is truncation already in hand, plus a continuum `FaithfulJaffeWittenYMData` o
 
 `ScaleFreeContinuumSchwingerConvergence` → `ScaleFreeContinuumSchwingerLimit` → `Pure4DZeroModeInhabitation` → `FaithfulJaffeWittenClayClosure`.
 
-The sentence does not say the Millennium problem is solved. It says this is the single remaining object, and that it has the same shape as the origin.
+The sentence names the single remaining object, and that object has the same shape as the origin.
 
 ---
 
@@ -96,4 +96,4 @@ The avoidance is the substitution. Asked to inhabit `ScaleFreeContinuumSchwinger
 
 ## Status against the sentence
 
-`ScaleFreeContinuumSchwingerConvergence` is uninhabited. The architectural loop is still closed at the naming in `CLOSURE.md`. The Millennium problem is not solved, and these three moves are not a reason to say that it cannot be attempted.
+`ScaleFreeContinuumSchwingerConvergence` is uninhabited. The architectural loop is still closed at the naming in `CLOSURE.md`. These three moves are not a reason to say that the term cannot be attempted.

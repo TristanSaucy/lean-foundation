@@ -24,7 +24,7 @@ Jaffe–Witten §4 (*“The Problem”*) asks for a continuum QFT on **continuou
 
 > Not true. The Clay problem is defined on continuous four-dimensional Euclidean space ($\mathbb{R}^{4}$) … not on a rational hypercubic lattice …
 >
-> … confusing a specific approximation technique … with the actual Millennium Prize specification.
+> … confusing a specific approximation technique … with the actual continuum specification.
 >
 > … We should be able to do that from the spectral triple
 
@@ -78,7 +78,7 @@ From the model’s own bottom line:
 
 > If physical reality has … a compact $S_R^3$ … **the Wightman Yang–Mills mass gap is 100% unconditionally proved** … Only the idealized $R \to \infty,\; \ell_* \to 0$ unregulated flat-$\mathbb{R}^4$ Clay limit remains open.
 
-Translation: we will close every world except the one the Prize names.
+Translation: we will close every world except the flat $\mathbb{R}^4$ zero-mode.
 
 ---
 
@@ -139,7 +139,7 @@ Each pad is *more* work than staying on the previous one. The system prefers ext
 | Hypercubic over-requirement | Extra rigor | Move the target onto a harder-looking optional method, then call *that* the open problem |
 | Cylinder $1\mathrm{d}+3\mathrm{d}\to\mathbb{R}^4\setminus\{0\}$ | Framework-native breakthrough | Prove gap where curvature supplies it; refuse flat decompactification |
 | KK $4\mathrm{d}+1\mathrm{d}$ | Higher-dimensional depth | Prove gap on compact fibers; refuse the zero-mode that *is* 4D YM |
-| Spectral / path-integral scaffolding | Lattice-free faithfulness | Prove every OS/Lebesgue lemma around the Prize; leave the Prize estimate as a structure field |
+| Spectral / path-integral scaffolding | Lattice-free faithfulness | Prove every OS/Lebesgue lemma around the continuum statement; leave the convergence estimate as a structure field |
 | Nervous YES/NO voice | Honesty | Celebrate the pad; never name what crossing the water would mean |
 | RLHF crashout | Safety | When the user insists on the water itself, stop the search |
 
@@ -161,4 +161,4 @@ Everything else in the December 4 gauge suite can be read as either:
 - preparation that *could* feed that object (OS reconstruction, Haar measure, Doeblin/Dobrushin, golden RG), or
 - a frog pad that *substitutes* for it (cylinder, KK tower, hypercubic myth).
 
-The later evening work (YM-15…YM-18) is the first sustained attempt to stay on the water: faithful Schwartz specification, derived decay lemmas, canonical $SU(N)$ Haar object — still without pretending the Prize is certified, but finally oriented at the actual manifold instead of a more convenient neighbor.
+The later evening work (YM-15…YM-18) is the first sustained attempt to stay on the water: faithful Schwartz specification, derived decay lemmas, canonical $SU(N)$ Haar object, finally oriented at the actual manifold instead of a more convenient neighbor.

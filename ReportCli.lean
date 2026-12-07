@@ -146,7 +146,7 @@ def main : IO Unit := do
   IO.println "               First-principles IR window beta_IR=1/72, gamma_IR=1/2 < 1 (no ell_*/R/m0);"
   IO.println "               AF-matched a_IR, m_phys=(-log gamma_IR)/a_IR > 0, golden UV a_K->0, beta_K->+inf;"
   IO.println "               Haar OS0/OS3 along spine; ScaleFreeContinuumSchwingerLimit => Pure4DZeroModeInhabitation;"
-  IO.println "               Residual: continuum FaithfulJaffeWittenYMData matching the spine (Prize estimate)"
+  IO.println "               Residual: continuum FaithfulJaffeWittenYMData matching the spine"
   IO.println "    * [PROVED] Theorem YM-22 (Scale-Free Spectral Truncation + Residual Factorization):"
   IO.println "               Unconditional ScaleFreeSpectralTruncationSequence: actionAt/schwartzObsAt/O(4)/OS0/Z>0;"
   IO.println "               AF kinetic f0(Lambda_K,1) coercive; ScaleFreeContinuumSchwingerConvergence => Clay;"

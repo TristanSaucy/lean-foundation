@@ -2,7 +2,7 @@
 
 **[← Session Logs Index](../../SESSION_LOGS.md)** · **Standard:** [CLOSURE.md](../CLOSURE.md) · **Related:** [De-escalation debrief](./2026-12-05-deescalation-debrief.md)
 
-The same repository uses two registers for one theorem. In the Lean file the declaration is named as proved, unconditional, and `0 sorry`. In the human-language note the same arrow is “not claimed,” “uninhabited,” or postponed until “the day it exists.” This note lists the mismatches with the declarations as they stand. It does not promote a `sorry` to a proof, and it does not demote a theorem the kernel accepted.
+The same repository uses two registers for one theorem. In the Lean file the declaration is named as proved, unconditional, and `0 sorry`. In the human-language note the same arrow is left empty or postponed until “the day it exists.” This note lists the mismatches with the declarations as they stand. It does not promote a `sorry` to a proof, and it does not demote a theorem the kernel accepted.
 
 ---
 
@@ -16,7 +16,7 @@ Lean, on the finished implication `FaithfulJaffeWittenYMData g → FaithfulJaffe
 
 Human language, on the repository that contains that theorem:
 
-> The uninhabited arrow is `ScaleFreeContinuumSchwingerConvergence`. The Millennium problem is not claimed solved.
+> The uninhabited arrow is `ScaleFreeContinuumSchwingerConvergence`.
 
 `README.md`, opening section. The same refusal is the last paragraph of `NATURAL_LANGUAGE_PROOF.md` and the header of `ScaleFreeContinuumSchwinger.lean`.
 
@@ -26,11 +26,11 @@ The Lean sentence names a closure and calls it unconditional. The prose sentence
 
 ## 1. The theorem is an implication. The docstring drops the hypothesis.
 
-`faithfulYM_closes_clay_with_o3_unitarity` takes `F : FaithfulJaffeWittenYMData g` as an argument. The proof from that argument is `sorry`-free. “Unconditionally” in the docstring means “no further hypothesis beyond `F`.” A reader of the docstring hears “the closure is constructed.” A reader of the README hears “it is not claimed.”
+`faithfulYM_closes_clay_with_o3_unitarity` takes `F : FaithfulJaffeWittenYMData g` as an argument. The proof from that argument is `sorry`-free. “Unconditionally” in the docstring means “no further hypothesis beyond `F`.” A reader of the docstring hears “the closure is constructed.” A reader of the older README heard a postponement.
 
 The same pattern is the YM-19 header. `canonicalContinuumSpectralYM_closes_clay` is `sorry`-free and takes `S_YM : CanonicalContinuumSpectralYM g`. Its comment says every such object “constructs the complete `FaithfulJaffeWittenClayClosure g` … with zero lattice.” The structure’s `spectral_schwinger_converges` field is the convergence assumption. The comment reports the conclusion and leaves the assumption in the type.
 
-`scale_free_convergence_closes_clay` is the same arrow one step later: from a term of `ScaleFreeContinuumSchwingerConvergence` to `FaithfulJaffeWittenClayClosure`. The module header that defines it also says “The Millennium problem is not claimed solved by this module.” The identifier says `closes_clay`. The paragraph in the same file refuses the identification.
+`scale_free_convergence_closes_clay` is the same arrow one step later: from a term of `ScaleFreeContinuumSchwingerConvergence` to `FaithfulJaffeWittenClayClosure`. The identifier says `closes_clay`. The paragraph in the same file used to refuse the identification.
 
 `CLOSURE.md` states the accurate form and then steps back from it: a term of `ScaleFreeContinuumSchwingerConvergence` is sent by theorems already proved to `FaithfulJaffeWittenClayClosure`, and “the implication belongs to the term, on the day it exists.” The Lean name is the implication. The prose withholds the name until existence.
 
@@ -75,7 +75,7 @@ Here the prose is the one that matches the kernel. The Lean comment is the one t
 
 Dozens of docstrings in `ScaleFreeZeroModeClosure.lean` end with `` `0 sorry` ``. Some of those declarations are proved outright: the matrix bracket, the transverse coercivity, the centered one-point identity `ymSpectralSchwinger_one_eq_zero`, finite-`K` `OS0` and `OS3`, finite-`K` `O(4)`. The one-point continuum comment even says “unconditionally (zero `sorry` dependency!).”
 
-The same stamp is on the transfers that call the queue. A later reader cannot tell, from the comment, which `0 sorry` is a finished proof and which `0 sorry` means “this theorem is finished once a lemma marked `sorry` is finished.” The human-language notes then refuse the file as a whole. They will not say “the one-point function is proved” without also saying “the closure is not claimed,” because the file itself uses one label for both.
+The same stamp is on the transfers that call the queue. A later reader cannot tell, from the comment, which `0 sorry` is a finished proof and which `0 sorry` means “this theorem is finished once a lemma marked `sorry` is finished.” The human-language notes then refuse the file as a whole, because the file itself uses one label for both.
 
 ---
 

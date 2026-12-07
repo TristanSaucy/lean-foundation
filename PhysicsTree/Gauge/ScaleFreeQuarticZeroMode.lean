@@ -25,8 +25,7 @@
 
   This does not inhabit `ScaleFreeContinuumSchwingerConvergence`. The continuum
   Schwinger hierarchy on infinite flat `ℝ⁴`, with infrared clustering and a mass gap
-  after every kinematic crutch is gone, is still the remaining object. The Millennium
-  problem is not claimed solved.
+  after every kinematic crutch is gone, is still the remaining object.
 -/
 
 import PhysicsTree.Gauge.ScaleFreeContinuumSchwinger

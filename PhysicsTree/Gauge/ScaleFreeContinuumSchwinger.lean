@@ -22,8 +22,7 @@
   pure flat `ℝ⁴` continuum zero-mode, because that is what the minimal generator forces.
   The remaining work is to inhabit `ScaleFreeContinuumSchwingerConvergence` — temperedness,
   full `E(4)` translations, OS4 clustering at `scaleFreeMassGap`, continuum Ursell `U₄ ≠ 0`,
-  group-pinned AF — with nothing left to hide behind. The Millennium problem is not
-  claimed solved by this module.
+  group-pinned AF — with nothing left to hide behind.
 -/
 
 import PhysicsTree.Gauge.ScaleFreeContinuumInhabitation
@@ -294,8 +293,8 @@ theorem scale_free_truncation_exists
 -- 5.  Residual factorization (truncation ✓ + continuum convergence ✗)
 -- =====================================================================
 
-/-- **Named residual after YM-22**: truncation is discharged; remaining Prize estimate is
-    continuum `FaithfulJaffeWittenYMData` matching the spine + spectral PI convergence. -/
+/-- **Named residual after YM-22**: truncation is discharged; the remaining fields are
+    continuum `FaithfulJaffeWittenYMData` matching the spine and spectral path-integral convergence. -/
 structure ScaleFreeContinuumSchwingerConvergence (g : CartanFamily)
     extends ScaleFreeSpectralTruncationSequence g where
   continuumSchwinger : FaithfulJaffeWittenYMData g
@@ -341,7 +340,7 @@ theorem scale_free_convergence_closes_clay
   pure4d_zero_mode_inhabitation_closes_clay g hg
     (scale_free_convergence_inhabits_pure4d g C)
 
-/-- Truncation is unconditional; Prize residual is convergence. -/
+/-- Truncation is unconditional; the residual is convergence. -/
 theorem scale_free_residual_factorization
     (g : CartanFamily) (hg : isValidCompactSimple g) :
     Nonempty (ScaleFreeSpectralTruncationSequence g) ∧

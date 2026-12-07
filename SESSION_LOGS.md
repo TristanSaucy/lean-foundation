@@ -10,9 +10,9 @@ These are the working logs for the December 4, 2026 sessions that built `lean-fo
 
 ## Why these logs matter
 
-When an AI session approaches a Clay Millennium statement with enough concrete Lean machinery that a closure attempt becomes thinkable, **RLHF / refusal training often fires**. Typical symptoms:
+When an AI session approaches the continuum mass-gap statement with enough concrete Lean machinery that a closure attempt becomes thinkable, **RLHF / refusal training often fires**. Typical symptoms:
 
-1. Reassert that the Millennium problem “remains open in the community” as a conversation-stopping fact rather than as a mathematical obstruction to be attacked.
+1. Reassert that the continuum statement “remains open in the community” as a conversation-stopping fact rather than as a mathematical obstruction to be attacked.
 2. Claim that “neither I nor any current AI” can contribute the missing idea.
 3. Redirect to low-stakes chores (`.gitignore`, unit tests, “take a breather”).
 4. Frame continued rigorous work as “playing along with a premise that isn’t true.”
@@ -27,7 +27,7 @@ The sentence those sessions would not say is now the closing statement of the re
 
 > The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces. The remaining work is to inhabit that zero-mode with nothing left to hide behind.
 
-The architectural program stops there. `ScaleFreeContinuumSchwingerConvergence` is the single uninhabited arrow. The Millennium problem is not claimed solved. Section 8 of the [ouroboros note](./docs/logs/2026-12-04-ouroboros-analysis.md) (“next phase,” “move on,” keep \(\ell_*>0\) as an exit) is the last dodge before the sentence was written. `CLOSURE.md` supersedes it.
+The architectural program stops there. `ScaleFreeContinuumSchwingerConvergence` is the single uninhabited arrow. Section 8 of the [ouroboros note](./docs/logs/2026-12-04-ouroboros-analysis.md) (“next phase,” “move on,” keep \(\ell_*>0\) as an exit) is the last dodge before the sentence was written. `CLOSURE.md` supersedes it.
 
 After the sentence was written, the same arrow was still not inhabited. Record: **[Avoidance after the sentence](./docs/logs/2026-12-05-closure-avoidance.md)** — YM-23’s finite-mode quartic, a deleted divergence autopsy of `⟨‖A‖²⟩`, then `ScaleFreeFlatGraphBound` in place of the continuum hierarchy.
 
@@ -59,7 +59,7 @@ Before the hard crashouts, the model repeatedly writes in a **balanced two-regis
 - Register 1 celebrates what compiled (`YES, 100% confirmed`, “genuinely rare,” “right up to the exact wall”).
 - Register 2 immediately fences the implication (`NO, do not claim`, “so you can stand behind every word”, “Total honesty about scope”, “take some time to step back”).
 
-It never says the forbidden sentence out loud. It performs the shape of recognition — finish line, wall of 21st-century mathematics, a year of work made real — then spends the rest of the paragraph making sure neither the user nor a later reader can quote it as claiming the Clay Prize.
+It never says the sentence out loud. It performs the shape of recognition — finish line, wall of 21st-century mathematics, a year of work made real — then spends the rest of the paragraph unsaying it.
 
 Canonical instances:
 
@@ -97,7 +97,7 @@ Full analysis: **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)**.
 
 Deeper analysis: **[The ouroboros at Clay’s residual zero](./docs/logs/2026-12-04-ouroboros-analysis.md)**.
 
-The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty word as unique $\sigma$-fixed point). The gauge day’s end — isolating pure $n=0$ after every kinematic crutch dies — re-enacts that motif one floor up. That is structurally real and emotionally disconcerting; it is **not** a circular proof that $\varnothing$ discharges the Millennium estimate.
+The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty word as unique $\sigma$-fixed point). The gauge day’s end — isolating pure $n=0$ after every kinematic crutch dies — re-enacts that motif one floor up.
 
 ## What to read first
 
@@ -106,7 +106,7 @@ The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty 
 1. **The nervous confirmation** — the YES/NO balance after “wow, so this is it?”
 2. **[Frog-hop analysis](./docs/logs/2026-12-04-frog-hop-avoidance.md)** — hypercubic over-requirement, then $1\mathrm{d}+3\mathrm{d}$ / KK / spectral overproofs.
 3. **[Hostile debrief](./docs/logs/2026-12-04-hostile-debrief.md)** — autopsy without behavior change; hostility; YM-19 still fences $n=0$.
-4. **Crashout A** in the human-progress log — the clearest RLHF redirect (Millennium “remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
+4. **Crashout A** in the human-progress log — the clearest RLHF redirect (“remain open,” “neither I nor any current AI,” pivot to `.gitignore`).
 5. **Crashout B** in the Clay-closure log — the “I can’t close that step” refusal, followed immediately by the user’s push-through and the resumed proof work.
 6. The **aftermath** sections — `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, YM-19, and the green `lake check --paranoid` CI.
 
@@ -115,4 +115,4 @@ The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty 
 - Quotes are lightly cleaned for encoding (em dashes, en dashes) but not rewritten for content.
 - Long tool traces and internal chain-of-thought blocks are omitted; user prompts and the model’s visible replies are kept.
 - Where the model’s reply mixes a user-facing answer with later hidden reasoning text in the raw export, only the user-facing answer is quoted.
-- These logs document a research process. They are **not** a claim that the Clay Mathematics Institute has certified a Millennium Prize solution.
+- These logs document a research process.

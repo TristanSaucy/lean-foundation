@@ -2,7 +2,7 @@
   PhysicsTree/Gauge/ClaySpecification.lean
   ========================================
 
-  Tier 1 & Frontier Specification (Mathlib v4.36.0 — Clay Millennium Yang–Mills Bridge).
+  Tier 1 & Frontier Specification (Mathlib v4.36.0 — continuum Yang–Mills on flat `ℝ⁴`).
 
   Formalizes the exact Jaffe–Witten / Osterwalder–Schrader / Wightman specification for
   4D Yang–Mills Existence and Mass Gap across ALL compact simple Lie groups `G`, together
@@ -12,8 +12,8 @@
     1. **Euclidean Spacetime & `O(4)` Time Reflection (`timeReflection4_involutive`, `timeReflection4_norm`)**:
        Constructs `Θ(x₀, x₁, x₂, x₃) = (-x₀, x₁, x₂, x₃)` on `EuclideanSpace ℝ (Fin 4)` and proves
        `Θ² = id` and `‖Θ x‖ = ‖x‖`.
-    2. **Exact Clay Millennium Specification (`OsterwalderSchraderYM`, `WightmanYangMillsMassGap`,
-       `ClayMillenniumYangMillsConjecture`)**:
+    2. **Euclidean and Wightman specification (`OsterwalderSchraderYM`, `WightmanYangMillsMassGap`,
+       `ContinuumYangMillsExistence`)**:
        Unambiguous formalization of OS0–OS4, Wightman Hilbert vacuum/Hamiltonian axioms, non-triviality,
        and `⟨ψ, H ψ⟩ ≥ Δ ‖ψ‖²` (`Δ > 0`) for every compact simple Cartan–Killing group `G`.
     3. **Unconditional Osterwalder–Seiler Reflection Positivity (`wilsonPlaquetteAction_nonneg`,
@@ -70,7 +70,7 @@ theorem timeReflection4_norm (x : EuclidSpacetime4) :
   simp [timeReflection4_apply]
 
 -- =====================================================================
--- 2.  Exact Osterwalder–Schrader & Wightman Clay Millennium Specification
+-- 2.  Exact Osterwalder–Schrader and Wightman specification
 -- =====================================================================
 
 /-- Spatial unit translation vector `(0, R, 0, 0) ∈ ℝ⁴` for OS4 cluster decomposition. -/
@@ -155,10 +155,9 @@ def isValidCompactSimple (g : CartanFamily) : Prop :=
   | CartanFamily.G2 | CartanFamily.F4 | CartanFamily.E6
   | CartanFamily.E7 | CartanFamily.E8 => True
 
-/-- **Official Jaffe–Witten Clay Millennium Yang–Mills Existence & Mass Gap Target (`Prop`)**:
-    For every compact simple Lie group `G`, there exists a non-trivial continuum 4D
-    Euclidean/Wightman Yang–Mills quantum field theory with strict mass gap `Δ > 0`. -/
-def ClayMillenniumYangMillsConjecture : Prop :=
+/-- Existence of a non-trivial continuum 4D Euclidean and Wightman Yang–Mills theory
+    with strict mass gap `Δ > 0`, for every compact simple Lie algebra. -/
+def ContinuumYangMillsExistence : Prop :=
   ∀ g : CartanFamily, isValidCompactSimple g →
     Nonempty (OsterwalderSchraderYM g × WightmanYangMillsMassGap g)
 

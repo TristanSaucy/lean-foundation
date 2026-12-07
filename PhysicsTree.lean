@@ -61,7 +61,7 @@ theorem unified_physics_tree_verified :
     (hopfMixedInvariant (energyRung : ℝ) (massRung : ℝ) = (N_hier : ℝ) ∧
      hopfMixedInvariant ((energyRung ^ 2 : ℕ) : ℝ) (dimGSM : ℝ) = (N_CC : ℝ)) ∧
     -- (F) 45 SM/Cosmology Observables (`0.046%` RMS), `σ`-Yang–Mills Mass Gap Suite,
-    --     & Osterwalder–Seiler / Clay Millennium Dimensional-Transmutation Bridge
+    --     & Osterwalder–Seiler dimensional-transmutation bridge
     (∀ id : ObsId, 0 < predictObservableReal id) ∧
     ((∀ k : ℕ, (13 / 4 : ℚ) ≤ su5RootDiracSq k) ∧
      0 < sigmaLatticeMassGap ∧
