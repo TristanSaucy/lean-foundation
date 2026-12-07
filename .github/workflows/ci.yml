@@ -86,6 +86,7 @@ jobs:
             PhysicsTree.Spectral.productDirac_trace_binomial \
             PhysicsTree.Spectral.productDirac_third_trace \
             PhysicsTree.Spectral.binomial_cubic_slot_fibonacci \
+            PhysicsTree.Spectral.product_dirac_generates_dynamics \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
