@@ -31,6 +31,16 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
    - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. Open `sorry` tactics live in `held/`, outside the library.
    - Manifold spinor instances, heat-kernel asymptotics, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` homogenisation are further structure around that statement.
 
+### How the shell binds ultrametric, quantum, Dirac, and the zero-mode
+
+The same integers run through all four.
+
+- **Shell.** `A₄` has dimension `24`, rank `4`, and minimal representation `5`, so `24·4 − 5 = 91 = N_hier = 7·13`. The centralizer count `3² + 2² − 1 = 12 = dim G_SM`, and the complement in the adjoint has dimension `12`, the same count as the twelve vertices `(0, ±1, ±φ)`. The binary cover is `2·12·5 = 120`. The cosmological count is `7²·12 = 588`.
+- **Ultrametric.** Words have distance `φ^{−lcp}` (`ultrametric_lcp_strong_triangle`, and `wordTreeDist_strong_triangle` on `ℝ`). Catalogue rows are leading pairs on that tree: the residual factors `(2,4)`, `(7,0)`, `(-2,4)`, and the neutrino offsets of `91`, `(-67,0)` and `(-76,1)`. `branchDistance` is `0` on one branch and `1` on a root split, and `branchDistance_strong_triangle` is the strong triangle inequality for the core `natMax`. `residual_algebra_address_anchor` packages the count.
+- **Quantum.** On a cycle of length at least `4` with `V_i³ = V_i`, `(H³)_{ii} = V_i³ + 4V_i + V_{i−1} + V_{i+1}` and `Tr(H³) = 7 ∑ V_i`. That `7` is `L₄`, the rung in the address `(7,0)`. Distance `0` is a shared leading pair. Distance `1` is the root split the joint state is read from.
+- **Local Dirac.** `D = H ⊗ 1 + 1 ⊗ D_adj` has commuting legs, so the trace splits by the binomial theorem. The `su(5)` cubic slot normalizes to `7`, and `7²·12 = 588`. Hermitian `D` generates `U(t) = exp(−i t D)`.
+- **Global object.** The heat kernel of `D²` is `K = ⟨X|exp(−T D²/Λ²)|χ⟩`, and the action is the Laplace transform of its trace. The bosonic density is `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`. The limit `R₅ → 0⁺` leaves the pure `n = 0` mode on flat `ℝ⁴`, which is the object named by `framework_four_specifications`.
+
 ---
 
 ## 2. Module Map & Source Traceability
@@ -66,7 +76,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 - **`PhysicsTree/Core/McKay.lean`** (`theory_of_nothing stable copy.tex` Part VI)
   - Chiral GUT `C`-menu `C = 15 k` (`k ∈ {1, 3, 4, 8, 12, 24}` ↔ `{e}, A₂, A₃, D₄, D₅, E₆`) and Pisano period lock `π(9) = 24 = |2T|`.
   - Constructive `SL(2, ℤ/5ℤ)` enumeration proving binary icosahedral order `|2I| = 120`, McKay irrep vector `d_2I = [1, 2, 3, 4, 5, 6, 4, 2, 3]` with `∑ d_i² = 120` and `∑ d_i = 30 = h(E₈)`, and exact affine `Ẽ₈` Cartan null-vector theorem `A_{Ẽ₈} · d_2I = 0` alongside chiral complex-representation exclusion of `E₇, E₈` from the GUT `C`-menu.
-- **`PhysicsTree/Core/IcosianShell.lean`**: Twelve icosahedron vertices in `ℤ[φ]³`, the cyclic orbit of `(0, ±1, ±φ)`. Each has squared length `2 + φ`. The golden-axis projection (sum of coordinates) is one of `±1 ± φ`. The gauge mirror `p(m) = L₄(1-m²) - F₃ m`, `q(m) = L₃ m²` on `m ∈ {-1,0,+1}` is `(2,4)`, `(7,0)`, `(-2,4)`. Fermion `(p,q)` are the generation polynomials, mixing uses `(k,-k)`, and neutrino splittings are offsets from `N_hier = 91`. Shell count `12` and binary cover `2·12·5 = 120`.
+- **`PhysicsTree/Core/IcosianShell.lean`**: Twelve icosahedron vertices in `ℤ[φ]³`, the cyclic orbit of `(0, ±1, ±φ)`. Each has squared length `2 + φ`. The golden-axis projection (sum of coordinates) is one of `±1 ± φ`. The gauge mirror `p(m) = L₄(1-m²) - F₃ m`, `q(m) = L₃ m²` on `m ∈ {-1,0,+1}` is `(2,4)`, `(7,0)`, `(-2,4)`. Fermion `(p,q)` are the generation polynomials, mixing uses `(k,-k)`, and neutrino splittings are offsets from `N_hier = 91`. Shell count `12` and binary cover `2·12·5 = 120`. For `A₄`, `24·4 - 5 = 91` and the centralizer count `3² + 2² - 1 = 12` leaves a complement of dimension `12`. Distinct leading pairs have distance `1`, and `branchDistance` satisfies the strong triangle inequality (`residual_algebra_address_anchor`).
 - **`PhysicsTree/Core/BlindParticles.lean`** (`blind_prediction_pipeline.tex` BP1–BP3)
   - Zero-axiom typed `ObsId` / `Sector` blind prediction engine. `obsAddress` is computed from the rules in `IcosianShell.lean` (fermion polynomials, gauge mirror, anti-diagonal, hierarchy anchors), certifying all `42` blind-predicted Standard Model, CKM, PMNS, neutrino, and `ΛCDM` cosmology dimensionless ratios (`0.046%` aggregate RMS) plus `3` structural CCH anchors (`m_e`, `M_Pl/m_p` at `91`, `ρ_Λ/M_Pl⁴` at `-588`) = **45 observables** via pure kernel `decide` (`blind_pipeline_45_certified`), with `≤ 3` Bergman terms in `3`-atom `B`-span.
 
@@ -177,7 +187,7 @@ lake check --paranoid --inadvisably-no-sandbox
 
 The statement is **[CLOSURE.md](./docs/CLOSURE.md)**: `framework_four_specifications`. Phases 1–4 are the loop from \(\varnothing\) to that theorem.
 
-- **Phase 1 (Complete)**: Toolchain `v4.36.0`, zero-axiom inner ring (`Foundation.lean`, `PhysicsTree/Core/*` including the 45-observable pipeline), `foundation-report`. The icosahedral shell and the catalogue addresses computed from it are in `IcosianShell.lean`.
+- **Phase 1 (Complete)**: Toolchain `v4.36.0`, zero-axiom inner ring (`Foundation.lean`, `PhysicsTree/Core/*` including the 45-observable pipeline), `foundation-report`. The icosahedral shell, the catalogue addresses, and the ultrametric on those leading pairs are in `IcosianShell.lean` (`residual_algebra_address_anchor`).
 - **Phase 2 (Complete)**: Spherical Haar `L²(S³)` unification, real structure `J`, Order-Zero and Order-One, inner fluctuations, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and the analytic Hopf `pq` invariant (`HaarS3.lean`, `HopfionNCG.lean`). The product Dirac binomial `Tr(D^n) = ∑ C(n,m) Tr(H^m) Tr(D_adj^{n-m})` and the Fibonacci normalization `7² · 12 = 588` are in `ProductDiracBinomial.lean`. The same `D` generates `U(t) = exp(-i t D)` (`CycleDynamics.lean`), and the heat trace of `D²` is the spectral action whose bosonic density is `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`.
 - **Phase 3 (Complete)**: Analytic `ℤ[φ] → ℝ` bridge, discrete QM (closed-walk diagonal `(H³)_{ii}` and `Tr(H³) = 7 ∑ V_i` for every cycle of length at least `4`), causal lightcone and Lorentz kinematics, `σ`-Schwarzschild / Hayward gravity and Seeley–DeWitt `a₄`, Standard Model positivity (`physics-report`).
 - **Phase 4 (Complete)**: Gauge assembly through Osterwalder–Schrader reconstruction, the spectral bosonic measure, the Schwartz Euclidean package, and the joint theorem `framework_four_specifications`.

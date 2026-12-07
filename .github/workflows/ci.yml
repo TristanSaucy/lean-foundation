@@ -89,6 +89,8 @@ jobs:
             PhysicsTree.Spectral.product_dirac_generates_dynamics \
             PhysicsTree.Core.icoshell_golden_axis \
             PhysicsTree.Core.gauge_mirror_three_factors \
+            PhysicsTree.Core.residual_algebra_address_anchor \
+            PhysicsTree.Core.branchDistance_strong_triangle \
             PhysicsTree.Analytic.fibHamiltonian_diagonal_cube \
             PhysicsTree.Analytic.fibHamiltonian_trace_cube_of_idempotent \
             > physicstree.ndjson

@@ -29,6 +29,10 @@ The core, `foundation_pulls_away_all_axioms`, depends on no axioms. The outer st
 | Stripping | `fiber_r5_to_zero_isolates_4d_zero_mode` sends $R_5\to 0^+$ and leaves the pure $n=0$ sector on flat $\mathbb{R}^4$ |
 | End | `fourSpecifications`, proved by `framework_four_specifications` |
 
+## The shell in that loop
+
+The integers of the icosahedral shell are the labels along the loop. `A₄` gives `24·4 − 5 = 91` and a centralizer of dimension `12`, with a complement of the same dimension as the twelve vertices. Those `12` directions carry the gauge-mirror addresses `(2,4)`, `(7,0)`, `(-2,4)`, and the neutrino rows are offsets of `91`. Leading pairs are an ultrametric: distance `0` on one branch, distance `1` on a root split (`residual_algebra_address_anchor`). The same `7` is the closed-walk trace `Tr(H³) = 7 ∑ V_i` and the cubic slot of the product Dirac `D = H ⊗ 1 + 1 ⊗ D_adj`, whose square has heat kernel `K` and bosonic density `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`. The stripping step of the loop is that heat trace with the fiber removed, leaving the pure `n = 0` mode.
+
 The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus, the Schwartz Euclidean package — are the growth of the loop. The joint theorem is the place they are read together.
 
 Open `sorry` tactics are in `held/ScaleFreeZeroModeClosure.lean`, outside the library. They are not part of this statement.

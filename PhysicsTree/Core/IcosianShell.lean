@@ -103,6 +103,107 @@ def nuSolar : Int × Int :=
 def nuRatio : Int × Int :=
   (-(Int.ofNat dimSpacetime), Int.ofNat energyRung)
 
+/-- Two leading pairs lie on one branch when both coordinates agree. -/
+def sameBranch (a b : Int × Int) : Bool :=
+  intEq a.1 b.1 && intEq a.2 b.2
+
+/-- Distance of leading pairs: `0` on one branch, `1` on a root split. -/
+def branchDistance (a b : Int × Int) : Nat :=
+  cond (sameBranch a b) 0 1
+
+theorem natBeqRefl : ∀ n : Nat, (n == n) = true
+  | 0 => rfl
+  | n + 1 => natBeqRefl n
+
+theorem intEq_refl : ∀ n : Int, intEq n n = true
+  | Int.ofNat n => natBeqRefl n
+  | Int.negSucc n => natBeqRefl n
+
+theorem intEq_eq_of_true {a b : Int} (h : intEq a b = true) : a = b := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.eq_of_beq_eq_true h)
+    | negSucc _ => nomatch h
+  | negSucc m =>
+    cases b with
+    | ofNat _ => nomatch h
+    | negSucc n => exact congrArg Int.negSucc (Nat.eq_of_beq_eq_true h)
+
+theorem sameBranch_refl (a : Int × Int) : sameBranch a a = true := by
+  unfold sameBranch
+  rw [intEq_refl a.1, intEq_refl a.2]
+  rfl
+
+theorem sameBranch_eq {a b : Int × Int} (h : sameBranch a b = true) : a = b := by
+  unfold sameBranch at h
+  have h1 : intEq a.1 b.1 = true := by
+    cases h1 : intEq a.1 b.1 with
+    | false =>
+      rw [h1] at h
+      nomatch h
+    | true => rfl
+  rw [h1] at h
+  exact Prod.ext (intEq_eq_of_true h1) (intEq_eq_of_true h)
+
+/-- Leading-pair distance is an ultrametric: a shared branch forces the
+    third leg to be no farther than the longer of the other two. -/
+theorem branchDistance_strong_triangle (a b c : Int × Int) :
+    branchDistance a c ≤ natMax (branchDistance a b) (branchDistance b c) := by
+  unfold branchDistance
+  cases hac : sameBranch a c with
+  | true =>
+    exact Nat.zero_le _
+  | false =>
+    cases hab : sameBranch a b with
+    | false =>
+      exact le_natMax_left 1 _
+    | true =>
+      cases hbc : sameBranch b c with
+      | false =>
+        exact le_natMax_right 0 1
+      | true =>
+        have : sameBranch a c = true := by
+          rw [(sameBranch_eq hab).trans (sameBranch_eq hbc), sameBranch_refl]
+        rw [this] at hac
+        nomatch hac
+
+/-- Residual count and address anchor.
+
+`A₄` has dimension `24`, rank `4`, and minimal representation `5`, so
+`24 * 4 - 5 = 91 = N_hier`. The centralizer count `3² + 2² - 1` equals
+`dim G_SM = 12`, and the complement in the adjoint has that same
+dimension, matching the icosahedral shell. The three residual factors
+carry the gauge-mirror addresses. The neutrino rows are the offsets of
+`N_hier`. Distinct leading pairs are at distance `1`, and that distance
+satisfies the strong triangle inequality. -/
+theorem residual_algebra_address_anchor :
+    lieDim (CartanFamily.A 4) = 24 ∧
+    lieRank (CartanFamily.A 4) = dimSpacetime ∧
+    lieMinRepDim (CartanFamily.A 4) = dimKaluzaKlein ∧
+    lieDim (CartanFamily.A 4) * lieRank (CartanFamily.A 4)
+      - lieMinRepDim (CartanFamily.A 4) = N_hier ∧
+    lieMinRepDim (CartanFamily.A 4) - lieRank (CartanFamily.A 4) = 1 ∧
+    (3 * 3 + 2 * 2 - 1) = dimGSM ∧
+    lieDim (CartanFamily.A 4) - dimGSM = dimGSM ∧
+    icosVertices.length = dimGSM ∧
+    gaugeMirrorAddress (-1) = (Int.ofNat (fib 3), Int.ofNat dimSpacetime) ∧
+    gaugeMirrorAddress 0 = (Int.ofNat energyRung, 0) ∧
+    gaugeMirrorAddress 1 = (-(Int.ofNat (fib 3)), Int.ofNat dimSpacetime) ∧
+    branchDistance (gaugeMirrorAddress (-1)) (gaugeMirrorAddress 0) = 1 ∧
+    branchDistance (gaugeMirrorAddress 0) (gaugeMirrorAddress 1) = 1 ∧
+    branchDistance (gaugeMirrorAddress (-1)) (gaugeMirrorAddress 1) = 1 ∧
+    nuAtmospheric = (-(Int.ofNat (N_hier - lucas 5 - massRung)), 0) ∧
+    nuSolar = (-(Int.ofNat (N_hier - energyRung - fib 6)), 1) ∧
+    nuAtmospheric = (-67, 0) ∧
+    nuSolar = (-76, 1) ∧
+    branchDistance nuAtmospheric nuSolar = 1 ∧
+    ∀ a b c : Int × Int,
+      branchDistance a c ≤ natMax (branchDistance a b) (branchDistance b c) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    branchDistance_strong_triangle⟩
+  all_goals decide
+
 theorem catalogue_addresses_from_rules :
     (downAddress 1 == (3, 1) && downAddress 2 == (6, 3) && downAddress 3 == (9, 6) &&
       leptonAddress 2 == (3, 5) && leptonAddress 3 == (4, 8) &&
