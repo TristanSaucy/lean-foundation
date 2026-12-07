@@ -87,6 +87,10 @@ jobs:
             PhysicsTree.Spectral.productDirac_third_trace \
             PhysicsTree.Spectral.binomial_cubic_slot_fibonacci \
             PhysicsTree.Spectral.product_dirac_generates_dynamics \
+            PhysicsTree.Core.icoshell_golden_axis \
+            PhysicsTree.Core.gauge_mirror_three_factors \
+            PhysicsTree.Analytic.fibHamiltonian_diagonal_cube \
+            PhysicsTree.Analytic.fibHamiltonian_trace_cube_of_idempotent \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then

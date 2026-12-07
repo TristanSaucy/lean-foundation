@@ -27,6 +27,7 @@ import PhysicsTree.Core.Closure
 import PhysicsTree.Core.Ultrametric
 import PhysicsTree.Core.Hierarchy
 import PhysicsTree.Core.McKay
+import PhysicsTree.Core.IcosianShell
 import PhysicsTree.Core.BlindParticles
 
 namespace Foundation

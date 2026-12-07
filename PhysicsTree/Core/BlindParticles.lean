@@ -15,6 +15,7 @@
 -/
 
 import PhysicsTree.Core.Hierarchy
+import PhysicsTree.Core.IcosianShell
 
 namespace PhysicsTree.Core
 
@@ -123,21 +124,52 @@ def obsSector : ObsId → Sector
   | .Omega_L | .Omega_m | .Omega_c | .Omega_b | .h_hub | .n_s
   | .sigma_8 | .tau_reio | .omega_b | .omega_c | .OmegaL_m | .OmegaL_c => .Cosmo
 
-/-- Theorem-assigned leading `ℤ[φ]` address `(p, q)` (`blind_prediction_pipeline.tex` §2.2). -/
+/-- Leading `ℤ[φ]` address `(p, q)`, computed from the spine rules:
+    fermion polynomials, the gauge mirror, the mixing anti-diagonal,
+    and the hierarchy anchors `N_hier` and `N_CC`. -/
 def obsAddress : ObsId → Int × Int
-  | .m_mu_e => (3, 5)     | .m_tau_e => (4, 8)     | .m_u_e => (3, 0)      | .m_c_e => (13, 2)
-  | .m_t_e => (7, 12)     | .m_d_e => (3, 1)       | .m_s_e => (6, 3)      | .m_b_e => (9, 6)
-  | .inv_a1 => (2, 4)     | .inv_a2 => (7, 0)      | .inv_a3 => (-2, 4)    | .inv_aem => (2, 5)
-  | .sin2_thetaW => (-3, 0)
-  | .lambda_H => (-1, -2) | .v_me => (11, 10)      | .y_t => (0, 0)        | .mZ_mW => (0, 0)
-  | .mH_mW => (1, 0)      | .mt_mW => (0, 1)
-  | .V_ud => (0, 0)       | .V_us => (5, -5)       | .V_cb => (-5, -1)     | .V_ub => (0, -7)
-  | .sin_thC => (5, -5)
-  | .sin2_12 => (4, -4)   | .sin2_23 => (2, -2)    | .sin2_13 => (13, -13)
-  | .Dm2_31 => (-67, 0)   | .Dm2_21 => (-76, 1)    | .Dm2_ratio => (-4, 7)
-  | .Omega_L => (-4, 2)   | .Omega_m => (-1, -1)   | .Omega_c => (2, -3)   | .Omega_b => (-3, -2)
-  | .h_hub => (-4, 2)     | .n_s => (0, 0)         | .sigma_8 => (-2, 1)   | .tau_reio => (-6, 0)
-  | .omega_b => (-3, -3)  | .omega_c => (-6, 1)    | .OmegaL_m => (0, 1)   | .OmegaL_c => (2, 0)
+  | .m_mu_e => leptonAddress 2
+  | .m_tau_e => leptonAddress 3
+  | .m_u_e => upAddress 1
+  | .m_c_e => upAddress 2
+  | .m_t_e => upAddress 3
+  | .m_d_e => downAddress 1
+  | .m_s_e => downAddress 2
+  | .m_b_e => downAddress 3
+  | .inv_a1 => gaugeMirrorAddress (-1)
+  | .inv_a2 => gaugeMirrorAddress 0
+  | .inv_a3 => gaugeMirrorAddress 1
+  | .inv_aem => (Int.ofNat (fib 3), Int.ofNat (fib 5))
+  | .sin2_thetaW => (-(Int.ofNat (lucas 2)), 0)
+  | .lambda_H => (-(Int.ofNat (fib 1)), -(Int.ofNat (fib 3)))
+  | .v_me => vevAddress
+  | .y_t => (0, 0)
+  | .mZ_mW => (0, 0)
+  | .mH_mW => (Int.ofNat (fib 1), 0)
+  | .mt_mW => (0, Int.ofNat (fib 1))
+  | .V_ud => (0, 0)
+  | .V_us => antiDiagonal (fib 5)
+  | .V_cb => (-(Int.ofNat (fib 5)), -(Int.ofNat (fib 1)))
+  | .V_ub => (0, -(Int.ofNat energyRung))
+  | .sin_thC => antiDiagonal (fib 5)
+  | .sin2_12 => antiDiagonal dimSpacetime
+  | .sin2_23 => antiDiagonal (fib 3)
+  | .sin2_13 => antiDiagonal massRung
+  | .Dm2_31 => nuAtmospheric
+  | .Dm2_21 => nuSolar
+  | .Dm2_ratio => nuRatio
+  | .Omega_L => (-(Int.ofNat dimSpacetime), Int.ofNat (fib 3))
+  | .Omega_m => (-(Int.ofNat (fib 1)), -(Int.ofNat (fib 1)))
+  | .Omega_c => (Int.ofNat (fib 3), -(Int.ofNat (lucas 2)))
+  | .Omega_b => (-(Int.ofNat (lucas 2)), -(Int.ofNat (fib 3)))
+  | .h_hub => (-(Int.ofNat dimSpacetime), Int.ofNat (fib 3))
+  | .n_s => (0, 0)
+  | .sigma_8 => (-(Int.ofNat (fib 3)), Int.ofNat (fib 1))
+  | .tau_reio => (-(Int.ofNat (lucas 2 + fib 4)), 0)
+  | .omega_b => (-(Int.ofNat (lucas 2)), -(Int.ofNat (lucas 2)))
+  | .omega_c => (-(Int.ofNat (lucas 2 + fib 4)), Int.ofNat (fib 1))
+  | .OmegaL_m => (0, Int.ofNat (fib 1))
+  | .OmegaL_c => (Int.ofNat (fib 3), 0)
 
 -- =====================================================================
 -- 3.  Theory-Only Blind Term Predictor (`predictObsTerms`)
