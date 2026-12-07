@@ -28,7 +28,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 
 3. **The statement ([`CLOSURE.md`](./docs/CLOSURE.md))**:
    - `framework_four_specifications` is the sentence: the empty word, time reflection on flat `ℝ⁴`, the Wightman mass `b₀(g) · (2 log φ)`, reflection positivity, Euclidean decay, and the pure `n = 0` sector after `R₅ → 0⁺`.
-   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. Open `sorry` tactics live in `held/`, outside the library.
+   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. The uninhabited flat-space residual `YMFlatAnalyticResidual` lives in `held/`, outside the library.
    - Manifold spinor instances, heat-kernel asymptotics, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` homogenisation are further structure around that statement.
 
 ### How the shell binds ultrametric, quantum, Dirac, and the zero-mode

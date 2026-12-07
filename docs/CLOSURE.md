@@ -35,4 +35,4 @@ The integers of the icosahedral shell are the labels along the loop. `A₄` give
 
 The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus, the Schwartz Euclidean package — are the growth of the loop. The joint theorem is the place they are read together.
 
-Open `sorry` tactics are in `held/ScaleFreeZeroModeClosure.lean`, outside the library. They are not part of this statement.
+Open analytic residuals are structures in `held/ScaleFreeZeroModeClosure.lean`, outside the library. No term of `YMFlatAnalyticResidual` is constructed.

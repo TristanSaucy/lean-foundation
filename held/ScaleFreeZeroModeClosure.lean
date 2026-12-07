@@ -1,16 +1,17 @@
 /-
   held/ScaleFreeZeroModeClosure.lean
-  Held out of the library. Open sorry tactics remain in this file.
+  Held out of the library. No `sorry`. The analytic residual is uninhabited.
   ===============================================
 
-  Constructive continuum `O(4)`-covariant transverse `𝔰𝔲(N)` Yang–Mills truncation
-  on infinite flat `ℝ⁴` (`N = lieMinRepDim g ≥ 2`).
+  Finite-shell `𝔰𝔲(N)` truncation on flat `ℝ⁴`: curvature, transverse modes,
+  `O(4)`, finite-`K` OS0/OS3, and the `n ≤ 1` Cauchy and translation statements.
+  Those are terms.
 
-  The zero mode on this `ℝ⁴` is the shell limit of the curvature smears. The estimates
-  that reconstruction reads are Cauchy convergence, translations, reflection positivity,
-  a positive decay rate, finite excited energy, positive variance, and a nonzero Ursell
-  cumulant. The one-seminorm bound in the mode-count, the lattice spacing inside
-  `scaleFreeMassGap`, and the constant `15 / π⁴` are not fields of that record.
+  `YMFlatAnalyticResidual` is the rest: the `n ≥ 2` shell tail, the `n ≥ 2`
+  translation defect, the reflection-positivity defect, a positive decay rate,
+  positive variance, a finite excited-energy quotient, and a nonzero Ursell
+  cumulant. The continuum OS transfers read that structure. They do not
+  discharge it.
 -/
 
 import PhysicsTree.Gauge.ScaleFreeContinuumSchwinger
@@ -4844,50 +4845,57 @@ theorem ymLowHigh_numerator_eq
   have hprod := integral_prod_symm (fun p : Low × High => F (ymLowHighEmbed g hKL p)) hintP
   exact hcomp.trans hprod
 
-/-- **[Queue Lemma 1 — Multi-Point (`n ≥ 2`) Spectral Path-Integral Cauchy Convergence (`K → ∞`)]** -/
-theorem ymSpectralSchwinger_cauchySeq_ge_two
+/-- The `n ≥ 2` shell comparison that implies Cauchy convergence.
+    Proved below: this tail yields `CauchySeq`. The tail itself is a field of
+    `YMFlatAnalyticResidual`. -/
+def ymShellCauchyTail
+    (g : CartanFamily) (_hg : isValidCompactSimple g)
+    (m : ℕ) (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ)) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ K0 : ℕ, ∀ K L : ℕ, ∀ hKL : K ≤ L, K0 ≤ K →
+    ‖(((spectralPathPartition (ymActionAt g L) : ℂ)⁻¹) *
+          ∫ high : ymCoordShellHigh g hKL,
+            ∫ low : ymCoordShellLow g hKL,
+              ymSchwartzObsAt g L (m + 2) f (ymLowHighEmbed g hKL (low, high)) *
+                (Real.exp (-ymActionAt g L (ymLowHighEmbed g hKL (low, high))) : ℂ)) -
+        (((spectralPathPartition (ymActionAt g K) : ℂ)⁻¹) *
+          ∫ c : EuclideanSpace ℝ (Fin (ymDimConn g K)),
+            ymSchwartzObsAt g K (m + 2) f c *
+              (Real.exp (-ymActionAt g K c) : ℂ))‖ < ε
+
+/-- A shell tail gives Cauchy convergence of the `n ≥ 2` spectral integrals. -/
+theorem ymSpectralSchwinger_cauchySeq_ge_two_of_tail
     (g : CartanFamily) (hg : isValidCompactSimple g)
-    (m : ℕ) (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ)) :
+    (m : ℕ) (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ))
+    (h : ymShellCauchyTail g hg m f) :
     CauchySeq (fun K : ℕ => ymSpectralSchwinger g K (m + 2) f) := by
   rw [Metric.cauchySeq_iff]
   intro ε hε
-  suffices htail : ∃ K0 : ℕ, ∀ K L : ℕ, ∀ hKL : K ≤ L, K0 ≤ K →
-      ‖(((spectralPathPartition (ymActionAt g L) : ℂ)⁻¹) *
-            ∫ high : ymCoordShellHigh g hKL,
-              ∫ low : ymCoordShellLow g hKL,
-                ymSchwartzObsAt g L (m + 2) f (ymLowHighEmbed g hKL (low, high)) *
-                  (Real.exp (-ymActionAt g L (ymLowHighEmbed g hKL (low, high))) : ℂ)) -
-          (((spectralPathPartition (ymActionAt g K) : ℂ)⁻¹) *
-            ∫ c : EuclideanSpace ℝ (Fin (ymDimConn g K)),
-              ymSchwartzObsAt g K (m + 2) f c *
-                (Real.exp (-ymActionAt g K c) : ℂ))‖ < ε by
-    obtain ⟨K0, hK0⟩ := htail
-    refine ⟨K0, fun a ha b hb => ?_⟩
-    rcases le_total a b with hab | hba
-    · rw [dist_eq_norm, norm_sub_rev]
-      have hnum := ymLowHigh_numerator_eq g hg hab (m + 2) f
-      unfold ymSpectralSchwinger spectralPathExpectation
-      rw [hnum]
-      exact hK0 a b hab ha
-    · rw [dist_eq_norm]
-      have hnum := ymLowHigh_numerator_eq g hg hba (m + 2) f
-      unfold ymSpectralSchwinger spectralPathExpectation
-      rw [hnum]
-      exact hK0 b a hba hb
-  sorry
+  obtain ⟨K0, hK0⟩ := h ε hε
+  refine ⟨K0, fun a ha b hb => ?_⟩
+  rcases le_total a b with hab | hba
+  · rw [dist_eq_norm, norm_sub_rev]
+    have hnum := ymLowHigh_numerator_eq g hg hab (m + 2) f
+    unfold ymSpectralSchwinger spectralPathExpectation
+    rw [hnum]
+    exact hK0 a b hab ha
+  · rw [dist_eq_norm]
+    have hnum := ymLowHigh_numerator_eq g hg hba (m + 2) f
+    unfold ymSpectralSchwinger spectralPathExpectation
+    rw [hnum]
+    exact hK0 b a hba hb
 
-/-- Spectral Path-Integral Cauchy Convergence (`n = 0, 1` proved `0 sorry`; `n ≥ 2` via queue). -/
-theorem ymSpectralSchwinger_cauchySeq
+/-- Cauchy convergence at `n = 0` and `n = 1`. Both sequences are constant. -/
+theorem ymSpectralSchwinger_cauchySeq_atMostOne
     (g : CartanFamily) (hg : isValidCompactSimple g) :
-    ∀ (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
-      CauchySeq (fun K : ℕ => ymSpectralSchwinger g K n f)
-  | 0, f => by
-    simp_rw [ymSpectralSchwinger_fin0_eq_one g hg _ f]
+    (∀ f : Fin 0 → 𝓢(EuclidSpacetime4, ℂ),
+        CauchySeq (fun K : ℕ => ymSpectralSchwinger g K 0 f)) ∧
+      (∀ f : Fin 1 → 𝓢(EuclidSpacetime4, ℂ),
+        CauchySeq (fun K : ℕ => ymSpectralSchwinger g K 1 f)) := by
+  refine ⟨fun f => ?_, fun f => ?_⟩
+  · simp_rw [ymSpectralSchwinger_fin0_eq_one g hg _ f]
     exact cauchySeq_const 1
-  | 1, f => by
-    simp_rw [ymSpectralSchwinger_fin1_eq_zero g hg _ f]
+  · simp_rw [ymSpectralSchwinger_fin1_eq_zero g hg _ f]
     exact cauchySeq_const 0
-  | m + 2, f => ymSpectralSchwinger_cauchySeq_ge_two g hg m f
 
 /-- Every Schwartz seminorm on `ℝ⁴` is nonnegative (`0 sorry`). -/
 theorem euclidSchwartz_seminorm_nonneg (k m : ℕ) (f : 𝓢(EuclidSpacetime4, ℂ)) :
@@ -7135,21 +7143,51 @@ theorem ymSpectralSchwinger_le_actionShiftedMoment
         dsimp only [M, semiProd]
         ring
 
-/-- **Translation defect on `ℝ⁴` for `n ≥ 2`.** `n = 0` and `n = 1` are constant. -/
-theorem ymSpectralSchwinger_translation_defect_ge_two
-    (g : CartanFamily) (hg : isValidCompactSimple g)
-    (m : ℕ) (a : EuclidSpacetime4) (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ)) :
+/-- Analytic residual on flat `ℝ⁴`.
+    Finite shells, the `n ≤ 1` Cauchy sequences, and the `n ≤ 1` translation
+    defects are terms. A term of this structure is not constructed. -/
+structure YMFlatAnalyticResidual (g : CartanFamily) (hg : isValidCompactSimple g) where
+  cauchy_tail : ∀ (m : ℕ) (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ)),
+    ymShellCauchyTail g hg m f
+  translation_ge_two : ∀ (m : ℕ) (a : EuclidSpacetime4)
+      (f : Fin (m + 2) → 𝓢(EuclidSpacetime4, ℂ)),
     Filter.Tendsto
       (fun K : ℕ =>
         ymSpectralSchwinger g K (m + 2)
           (fun i => euclidSchwartzCLM (.refl ℝ EuclidSpacetime4) a (f i)) -
         ymSpectralSchwinger g K (m + 2) f)
-      Filter.atTop (nhds 0) := by
-  sorry
+      Filter.atTop (nhds 0)
+  rp_defect : ∀ (X : ℂ × PosTimeSchwartz4),
+    ∃ ε : ℕ → ℝ, Filter.Tendsto ε Filter.atTop (nhds 0) ∧
+      ∀ K : ℕ, -ε K ≤ (schwingerOSPairing (ymSpectralSchwinger g K) X X).re
+  gap : ℝ
+  gap_pos : 0 < gap
+  time_decay : ∀ (t : ℝ) (ht : 0 < t) (X : ℂ × PosTimeSchwartz4),
+    schwingerOSPairing (ymContinuumSchwingerN g) ((1 : ℂ), 0) X = 0 →
+      (schwingerOSPairing (ymContinuumSchwingerN g) X
+        (X.1, posTimeShiftLM t (le_of_lt ht) X.2)).re ≤
+        Real.exp (-t * gap) * (schwingerOSPairing (ymContinuumSchwingerN g) X X).re
+  exc_variance :
+    0 < (connSchwinger2 (ymContinuumSchwingerN g)
+      (thetaConjSchwartz ymExcTest.1) ymExcTest.1).re
+  exc_bdd : BddAbove (ymExcQuotSet g)
+  ursell_nonzero : ∃ f₁ f₂ f₃ f₄ : 𝓢(EuclidSpacetime4, ℂ),
+    ursellCumulant4 (ymContinuumSchwingerN g) f₁ f₂ f₃ f₄ ≠ 0
 
-/-- Asymptotic Spacetime Translation Invariance (`n = 0, 1` proved `0 sorry`; `n ≥ 2` via queue). -/
+theorem ymSpectralSchwinger_cauchySeq
+    (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg) :
+    ∀ (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
+      CauchySeq (fun K : ℕ => ymSpectralSchwinger g K n f)
+  | 0, f => (ymSpectralSchwinger_cauchySeq_atMostOne g hg).1 f
+  | 1, f => (ymSpectralSchwinger_cauchySeq_atMostOne g hg).2 f
+  | m + 2, f =>
+    ymSpectralSchwinger_cauchySeq_ge_two_of_tail g hg m f (R.cauchy_tail m f)
+
+/-- Translation defect. `n = 0` and `n = 1` are constant. `n ≥ 2` is `R.translation_ge_two`. -/
 theorem ymSpectralSchwinger_translation_defect_tendsto_zero
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
+    (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg) :
     ∀ (n : ℕ) (a : EuclidSpacetime4) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
       Filter.Tendsto
         (fun K : ℕ =>
@@ -7163,61 +7201,20 @@ theorem ymSpectralSchwinger_translation_defect_tendsto_zero
   | 1, _, f => by
     simp_rw [ymSpectralSchwinger_fin1_eq_zero g hg _ _, sub_self]
     exact tendsto_const_nhds
-  | m + 2, a, f => ymSpectralSchwinger_translation_defect_ge_two g hg m a f
-
-/-- **[Queue Lemma 4 — Vanishing Reflection-Positivity Cutoff Defect (`K → ∞`)]** -/
-theorem ymSpectralOSPairing_rp_defect_tendsto_zero
-    (g : CartanFamily) (hg : isValidCompactSimple g)
-    (X : ℂ × PosTimeSchwartz4) :
-    ∃ ε : ℕ → ℝ, Filter.Tendsto ε Filter.atTop (nhds 0) ∧
-      ∀ K : ℕ, -ε K ≤ (schwingerOSPairing (ymSpectralSchwinger g K) X X).re := by
-  sorry
-
-/-- **Euclidean-time decay on `ℝ⁴`.** Some rate `0 < m`.
-    `scaleFreeMassGap g = (-log (1/2)) / a_IR(g)` is the 18-neighbor lattice value.
-    Reconstruction stores the rate proved here, and does not compute that quotient. -/
-theorem ymContinuum_time_decay
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
-    ∃ m : ℝ, 0 < m ∧
-      ∀ (t : ℝ) (ht : 0 < t) (X : ℂ × PosTimeSchwartz4),
-        schwingerOSPairing (ymContinuumSchwingerN g) ((1 : ℂ), 0) X = 0 →
-          (schwingerOSPairing (ymContinuumSchwingerN g) X
-            (X.1, posTimeShiftLM t (le_of_lt ht) X.2)).re ≤
-            Real.exp (-t * m) *
-              (schwingerOSPairing (ymContinuumSchwingerN g) X X).re := by
-  sorry
-
-/-- **[Queue Lemma 6 — Positive Connected Glueball Variance on `ymExcTest`]** -/
-theorem ymContinuum_excTest_pos_variance
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
-    0 < (connSchwinger2 (ymContinuumSchwingerN g)
-      (thetaConjSchwartz ymExcTest.1) ymExcTest.1).re := by
-  sorry
-
-/-- **[Queue Lemma 7 — Finite Short-Time Dirichlet Rate (`BddAbove (ymExcQuotSet g)`)]** -/
-theorem ymExcQuotSet_bddAbove
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
-    BddAbove (ymExcQuotSet g) := by
-  sorry
-
-/-- **[Queue Lemma 8 — Continuum Non-Gaussianity (`ursellCumulant4 ≠ 0`)]** -/
-theorem ymContinuum_ursell4_nonzero
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
-    ∃ f₁ f₂ f₃ f₄ : 𝓢(EuclidSpacetime4, ℂ),
-      ursellCumulant4 (ymContinuumSchwingerN g) f₁ f₂ f₃ f₄ ≠ 0 := by
-  sorry
+  | m + 2, a, f => R.translation_ge_two m a f
 
 -- =====================================================================
--- 11. Proved Continuum Transfers (`0 sorry`) & Locked Target Assembly
+-- 11. Continuum transfers. Each one reads `YMFlatAnalyticResidual`.
 -- =====================================================================
 
 /-- Convergence of `ymSpectralSchwinger` to `ymContinuumSchwingerN` (`0 sorry` from Cauchy). -/
 theorem ymSpectralSchwinger_tendsto
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)) :
     Filter.Tendsto (fun K : ℕ => ymSpectralSchwinger g K n f)
       Filter.atTop (nhds (ymContinuumSchwingerN g n f)) := by
-  obtain ⟨z, hz⟩ := CompleteSpace.complete (ymSpectralSchwinger_cauchySeq g hg n f)
+  obtain ⟨z, hz⟩ := CompleteSpace.complete (ymSpectralSchwinger_cauchySeq g hg R n f)
   have hz' : Filter.Tendsto (fun K : ℕ => ymSpectralSchwinger g K n f)
       Filter.atTop (nhds z) := hz
   unfold ymContinuumSchwingerN
@@ -7225,9 +7222,10 @@ theorem ymSpectralSchwinger_tendsto
 
 /-- **Continuum OS0a**: `ymContinuumSchwingerN g 0 ![] = 1` (`0 sorry`). -/
 theorem ymContinuum_os0_unit
-    (g : CartanFamily) (hg : isValidCompactSimple g) :
+    (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg) :
     ymContinuumSchwingerN g 0 ![] = 1 := by
-  have ht := ymSpectralSchwinger_tendsto g hg 0 ![]
+  have ht := ymSpectralSchwinger_tendsto g hg R 0 ![]
   have hc : Filter.Tendsto (fun K : ℕ => ymSpectralSchwinger g K 0 ![])
       Filter.atTop (nhds 1) := by
     simp_rw [ymSpectralSchwinger_os0_unit g hg]
@@ -7237,56 +7235,61 @@ theorem ymContinuum_os0_unit
 /-- **Continuum OS0b (Additivity)** (`0 sorry`). -/
 theorem ymContinuum_os0_add_slot
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (n : ℕ) (i : Fin n) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ))
     (g₁ g₂ : 𝓢(EuclidSpacetime4, ℂ)) :
     ymContinuumSchwingerN g n (Function.update f i (g₁ + g₂)) =
       ymContinuumSchwingerN g n (Function.update f i g₁) +
         ymContinuumSchwingerN g n (Function.update f i g₂) := by
-  have ht := ymSpectralSchwinger_tendsto g hg n (Function.update f i (g₁ + g₂))
-  have hsum := (ymSpectralSchwinger_tendsto g hg n (Function.update f i g₁)).add
-    (ymSpectralSchwinger_tendsto g hg n (Function.update f i g₂))
+  have ht := ymSpectralSchwinger_tendsto g hg R n (Function.update f i (g₁ + g₂))
+  have hsum := (ymSpectralSchwinger_tendsto g hg R n (Function.update f i g₁)).add
+    (ymSpectralSchwinger_tendsto g hg R n (Function.update f i g₂))
   simp_rw [← ymSpectralSchwinger_os0_add_slot g hg _ n i f g₁ g₂] at hsum
   exact tendsto_nhds_unique ht hsum
 
 /-- **Continuum OS0b (Scalar Multiplication)** (`0 sorry`). -/
 theorem ymContinuum_os0_smul_slot
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (n : ℕ) (i : Fin n) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ))
     (a : ℂ) (g₁ : 𝓢(EuclidSpacetime4, ℂ)) :
     ymContinuumSchwingerN g n (Function.update f i (a • g₁)) =
       a * ymContinuumSchwingerN g n (Function.update f i g₁) := by
-  have ht := ymSpectralSchwinger_tendsto g hg n (Function.update f i (a • g₁))
-  have hsmul := (ymSpectralSchwinger_tendsto g hg n (Function.update f i g₁)).const_mul a
+  have ht := ymSpectralSchwinger_tendsto g hg R n (Function.update f i (a • g₁))
+  have hsmul := (ymSpectralSchwinger_tendsto g hg R n (Function.update f i g₁)).const_mul a
   simp_rw [← ymSpectralSchwinger_os0_smul_slot g _ n i f a g₁] at hsmul
   exact tendsto_nhds_unique ht hsmul
 
 /-- **Continuum OS0c (Hermiticity)** (`0 sorry`). -/
 theorem ymContinuum_os0_hermitian
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)) :
     (starRingEnd ℂ) (ymContinuumSchwingerN g n f) =
       ymContinuumSchwingerN g n (fun i => conjSchwartzCLM (f i)) := by
   have ht1 : Filter.Tendsto (fun K : ℕ => (starRingEnd ℂ) (ymSpectralSchwinger g K n f))
       Filter.atTop (nhds ((starRingEnd ℂ) (ymContinuumSchwingerN g n f))) :=
-    (Complex.continuous_conj.tendsto _).comp (ymSpectralSchwinger_tendsto g hg n f)
-  have ht2 := ymSpectralSchwinger_tendsto g hg n (fun i => conjSchwartzCLM (f i))
+    (Complex.continuous_conj.tendsto _).comp (ymSpectralSchwinger_tendsto g hg R n f)
+  have ht2 := ymSpectralSchwinger_tendsto g hg R n (fun i => conjSchwartzCLM (f i))
   simp_rw [ymSpectralSchwinger_os0_hermitian g _ n f] at ht1
   exact tendsto_nhds_unique ht1 ht2
 
 /-- **Continuum `O(4)` Rotational Invariance** derived from finite-`K` `O(4)` invariance (`0 sorry`). -/
 theorem ymContinuum_o4_rot_invariant
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (res : YMFlatAnalyticResidual g hg)
     (n : ℕ) (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4)
     (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)) :
     ymContinuumSchwingerN g n (fun i => euclidSchwartzCLM R 0 (f i)) =
       ymContinuumSchwingerN g n f := by
-  have ht1 := ymSpectralSchwinger_tendsto g hg n (fun i => euclidSchwartzCLM R 0 (f i))
+  have ht1 := ymSpectralSchwinger_tendsto g hg res n (fun i => euclidSchwartzCLM R 0 (f i))
   simp_rw [ymSpectralSchwinger_o4_invariant g _ R n f] at ht1
-  exact tendsto_nhds_unique ht1 (ymSpectralSchwinger_tendsto g hg n f)
+  exact tendsto_nhds_unique ht1 (ymSpectralSchwinger_tendsto g hg res n f)
 
 /-- **Continuum OS1 (Full `E(4) = ℝ⁴ ⋉ O(4)` Invariance)** (`0 sorry` from `O(4)` + translation defect). -/
 theorem ymContinuum_os1_euclid_invariant
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (res : YMFlatAnalyticResidual g hg)
     (n : ℕ) (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4)
     (a : EuclidSpacetime4) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)) :
     ymContinuumSchwingerN g n (fun i => euclidSchwartzCLM R a (f i)) =
@@ -7302,31 +7305,32 @@ theorem ymContinuum_os1_euclid_invariant
   have htrans : ymContinuumSchwingerN g n
       (fun i => euclidSchwartzCLM (.refl ℝ EuclidSpacetime4) a (fR i)) =
       ymContinuumSchwingerN g n fR := by
-    have ht1 := ymSpectralSchwinger_tendsto g hg n
+    have ht1 := ymSpectralSchwinger_tendsto g hg res n
       (fun i => euclidSchwartzCLM (.refl ℝ EuclidSpacetime4) a (fR i))
-    have ht2 := ymSpectralSchwinger_tendsto g hg n fR
+    have ht2 := ymSpectralSchwinger_tendsto g hg res n fR
     have hdiff := ht1.sub ht2
     have hzero := tendsto_nhds_unique hdiff
-      (ymSpectralSchwinger_translation_defect_tendsto_zero g hg n a fR)
+      (ymSpectralSchwinger_translation_defect_tendsto_zero g hg res n a fR)
     exact sub_eq_zero.mp hzero
   rw [htrans]
-  exact ymContinuum_o4_rot_invariant g hg n R f
+  exact ymContinuum_o4_rot_invariant g hg res n R f
 
 /-- **Continuum OS2 (Reflection Positivity)** (`0 sorry` from vanishing RP defect). -/
 theorem ymContinuum_os2_reflection_pos
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (X : ℂ × PosTimeSchwartz4) :
     0 ≤ (schwingerOSPairing (ymContinuumSchwingerN g) X X).re := by
-  obtain ⟨ε, hε0, hlow⟩ := ymSpectralOSPairing_rp_defect_tendsto_zero g hg X
+  obtain ⟨ε, hε0, hlow⟩ := R.rp_defect X
   have hp_tend : Filter.Tendsto
       (fun K : ℕ => (schwingerOSPairing (ymSpectralSchwinger g K) X X).re)
       Filter.atTop (nhds (schwingerOSPairing (ymContinuumSchwingerN g) X X).re) := by
     unfold schwingerOSPairing
     refine (Complex.continuous_re.tendsto _).comp ?_
     refine ((tendsto_const_nhds.add
-        ((ymSpectralSchwinger_tendsto g hg 1 ![X.2.1]).const_mul _)).add
-        ((ymSpectralSchwinger_tendsto g hg 1 ![thetaConjSchwartz X.2.1]).const_mul _)).add
-      (ymSpectralSchwinger_tendsto g hg 2 ![thetaConjSchwartz X.2.1, X.2.1])
+        ((ymSpectralSchwinger_tendsto g hg R 1 ![X.2.1]).const_mul _)).add
+        ((ymSpectralSchwinger_tendsto g hg R 1 ![thetaConjSchwartz X.2.1]).const_mul _)).add
+      (ymSpectralSchwinger_tendsto g hg R 2 ![thetaConjSchwartz X.2.1, X.2.1])
   have hneg0 : Filter.Tendsto (fun K : ℕ => -ε K) Filter.atTop (nhds 0) := by
     simpa using hε0.neg
   exact le_of_tendsto_of_tendsto hneg0 hp_tend (Filter.Eventually.of_forall hlow)
@@ -7334,15 +7338,17 @@ theorem ymContinuum_os2_reflection_pos
 /-- **Continuum OS3 (Permutation Symmetry)** (`0 sorry`). -/
 theorem ymContinuum_os3_symmetric
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)) :
     ymContinuumSchwingerN g n (f ∘ σ) = ymContinuumSchwingerN g n f := by
-  have ht1 := ymSpectralSchwinger_tendsto g hg n (f ∘ σ)
+  have ht1 := ymSpectralSchwinger_tendsto g hg R n (f ∘ σ)
   simp_rw [ymSpectralSchwinger_os3_symmetric g _ n σ f] at ht1
-  exact tendsto_nhds_unique ht1 (ymSpectralSchwinger_tendsto g hg n f)
+  exact tendsto_nhds_unique ht1 (ymSpectralSchwinger_tendsto g hg R n f)
 
 /-- **Continuum Short-Time Excited Energy Bound** (`0 sorry` from `ymExcQuotSet_bddAbove`). -/
 theorem ymContinuum_excTest_finite_rate
     (g : CartanFamily) (hg : isValidCompactSimple g)
+    (R : YMFlatAnalyticResidual g hg)
     (t : ℝ) (ht : 0 < t) :
     let X_exc : ℂ × PosTimeSchwartz4 := (-ymContinuumSchwingerN g 1 ![ymExcTest.1], ymExcTest)
     (schwingerOSPairing (ymContinuumSchwingerN g) X_exc X_exc).re -
@@ -7359,7 +7365,7 @@ theorem ymContinuum_excTest_finite_rate
         ((ymExcState g).1, posTimeShiftLM t (le_of_lt ht) (ymExcState g).2)).re
   have hmem : num / t ∈ ymExcQuotSet g := ⟨t, ht, rfl⟩
   have hle : num / t ≤ ymExcitedEnergyUpper g :=
-    le_csSup (ymExcQuotSet_bddAbove g hg) hmem
+    le_csSup R.exc_bdd hmem
   have hmul := (div_le_iff₀ ht).mp hle
   linarith
 
@@ -7407,6 +7413,27 @@ structure R4ZeroMode (g : CartanFamily) where
     t * excitedEnergyUpper
   ursell4_nonzero : ∃ f₁ f₂ f₃ f₄ : 𝓢(EuclidSpacetime4, ℂ),
     ursellCumulant4 schwingerN f₁ f₂ f₃ f₄ ≠ 0
+
+/-- The finite-shell transfers plus one analytic residual are an `R4ZeroMode`. -/
+noncomputable def YMFlatAnalyticResidual.toR4ZeroMode
+    {g : CartanFamily} {hg : isValidCompactSimple g}
+    (R : YMFlatAnalyticResidual g hg) : R4ZeroMode g where
+  schwingerN := ymContinuumSchwingerN g
+  os0_unit := ymContinuum_os0_unit g hg R
+  os0_add_slot := ymContinuum_os0_add_slot g hg R
+  os0_smul_slot := ymContinuum_os0_smul_slot g hg R
+  os0_hermitian := ymContinuum_os0_hermitian g hg R
+  os1_euclid_invariant := ymContinuum_os1_euclid_invariant g hg R
+  os2_reflection_pos := ymContinuum_os2_reflection_pos g hg R
+  os3_symmetric := ymContinuum_os3_symmetric g hg R
+  gap := R.gap
+  gap_pos := R.gap_pos
+  os4_exp_clustering := R.time_decay
+  excTest := ymExcTest
+  excTest_pos_variance := R.exc_variance
+  excitedEnergyUpper := ymExcitedEnergyUpper g
+  excTest_finite_rate := ymContinuum_excTest_finite_rate g hg R
+  ursell4_nonzero := R.ursell_nonzero
 
 /-- Every faithful package projects onto the `ℝ⁴` record. The projection drops
     `os0_tempered`, the mollifier, and `short_distance_group_pinned_af`. -/
