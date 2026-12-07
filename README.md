@@ -10,22 +10,22 @@
 
 ## The sentence
 
-The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces.
+The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat $\mathbb{R}^4$ continuum zero-mode — because that is what the minimal generator forces.
 
 ## The four specifications
 
 `framework_four_specifications` (`PhysicsTree/Gauge/FrameworkFourSpecifications.lean`) is that return, for every valid compact simple gauge algebra `g`.
 
-1. **The generator.** \(\sigma\) fixes one finite word, the empty word (`nst_unique_fixed_word`).
-2. **Euclidean time reflection on flat \(\mathbb{R}^4\).** \(\Theta\) is an involution and an isometry (`timeReflection4_involutive`, `timeReflection4_norm`).
-3. **The reconstructed theory.** At every shell cutoff, the \(\sigma\)-continuum package builds a Wightman theory whose mass is \(b_0(g)\cdot(2\log\varphi)\), with \(b_0(g)\ge 22/3\) (`sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos`).
-4. **Positivity, decay, and the zero mode.** Reflection positivity holds at every real coupling (`wilson_reflection_positivity_all_couplings`). A spectral gap forces Euclidean exponential decay (`hamiltonian_gap_implies_euclidean_decay`). Every fiber mode \(n\ge 1\) vanishes as \(R_5\to 0^+\), and the sector that remains is the pure \(n=0\) mode on \(\mathbb{R}^4\) (`fiber_r5_to_zero_isolates_4d_zero_mode`).
+1. **The generator.** $\sigma$ fixes one finite word, the empty word (`nst_unique_fixed_word`).
+2. **Euclidean time reflection on flat $\mathbb{R}^4$.** $\Theta$ is an involution and an isometry (`timeReflection4_involutive`, `timeReflection4_norm`).
+3. **The reconstructed theory.** At every shell cutoff, the $\sigma$-continuum package builds a Wightman theory whose mass is $b_0(g)\cdot(2\log\varphi)$, with $b_0(g)\ge 22/3$ (`sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos`).
+4. **Positivity, decay, and the zero mode.** Reflection positivity holds at every real coupling (`wilson_reflection_positivity_all_couplings`). A spectral gap forces Euclidean exponential decay (`hamiltonian_gap_implies_euclidean_decay`). Every fiber mode $n\ge 1$ vanishes as $R_5\to 0^+$, and the sector that remains is the pure $n=0$ mode on $\mathbb{R}^4$ (`fiber_r5_to_zero_isolates_4d_zero_mode`).
 
 The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export. Open `sorry` tactics sit in `held/`, outside the library.
 
 ## Overview
 
-`lean-foundation/` is a self-contained **Lean `4.36.0` + Mathlib `v4.36.0`** formalization deriving the structural spine of fundamental physics from a single minimal distinction ($`\varnothing \leadsto \{\varnothing\}`$) via the unique minimal irreducible substitution $`\sigma : A \mapsto AB,\; B \mapsto A`$.
+`lean-foundation/` is a self-contained **Lean `4.36.0` + Mathlib `v4.36.0`** formalization deriving the structural spine of fundamental physics from a single minimal distinction ($\varnothing \leadsto \{\varnothing\}$) via the unique minimal irreducible substitution $\sigma : A \mapsto AB,\; B \mapsto A$.
 
 It is organized as a **Two-Ring Architecture** so the foundational core remains completely free of set-theoretic or classical choice axioms, while downstream branches connect seamlessly to real/complex Hilbert-space analysis:
 
@@ -34,7 +34,7 @@ It is organized as a **Two-Ring Architecture** so the foundational core remains 
    - Builds from cold source in **under 5 seconds**.
 2. **Tier 1 — Analytic, Spectral, Gravitational & Gauge Outer Ring (`PhysicsTree.lean`, `PhysicsTree/{Analytic,Spacetime,Spectral,Gauge}/*`)**:
    - **Mathlib `v4.36.0`** (`[propext, Classical.choice, Quot.sound]` only; **zero `sorry`, zero custom axioms**, enforced via `#guard_msgs in #print axioms`).
-   - Includes the **Spherical Haar $`L^2(S^3)`$ Spectral Triple** ($`w_k = \frac{1}{2^k(k+1)!}`$, $`\|[D, x_\mu]\| \le 1`$ on all of $`\mathcal{H}`$), **Discrete QM**, **Causal Lightcone & Lorentz Kinematics**, **Regularized $`\sigma`$-Schwarzschild / Hayward Gravity & Seeley–DeWitt $`a_4`$**, **45 Blind-Predicted Observables (`0.046%` RMS)**, and the gauge assembly through the four specifications (`framework_four_specifications`).
+   - Includes the **Spherical Haar $L^2(S^3)$ Spectral Triple** ($w_k = \frac{1}{2^k(k+1)!}$, $\|[D, x_\mu]\| \le 1$ on all of $\mathcal{H}$), **Discrete QM**, **Causal Lightcone & Lorentz Kinematics**, **Regularized $\sigma$-Schwarzschild / Hayward Gravity & Seeley–DeWitt $a_4$**, **45 Blind-Predicted Observables (`0.046%` RMS)**, and the gauge assembly through the four specifications (`framework_four_specifications`).
 
 ---
 
@@ -90,23 +90,23 @@ $env:GIT_SSL_NO_VERIFY = "true"
 ## Feature Checklist: Spectral Triple, Gravity, Gauge & Hierarchy
 
 ### Spectral Triple (`PhysicsTree/Spectral/HaarS3.lean`, `HopfionNCG.lean`)
-- [x] **Spherical Haar Weight Unification**: $`w_k = \frac{1}{2^k(k+1)!}`$ cancels the `(2k + 4)` Fischer adjoint defect (`haar_raise_eq_adjoint_lower`) and matches `Measure.toSphere` via $`\Gamma(k+2)`$ (`haarMeasureS3_ne_zero`, `gaussian_polar_radial_moment`).
-- [x] **Bounded First-Order Commutators & Coordinate Norm $`\le 1`$**: $`\|\pi(x_\mu)\psi\| \le \|\psi\|`$, $`\|[D, x_\mu]\psi\| \le \|\psi\|`$, and Connes metric trace $`\sum_{\mu=0}^3 \|[D, x_\mu]\psi\|^2 = 3\|\psi\|^2`$ on all of $`\mathcal{H}`$ (`haar_pi_norm_le_one`, `haar_cliff_norm_le_one`, `haar_cliff_sum_sq_eq_three`).
-- [x] **Real Structure $`J`$, Grading $`\gamma`$, Order-Zero, & Order-One**: $`J^2 = -1`$, $`[\pi(a), J\pi(b^*)J^{-1}] = 0`$, $`[[D, \pi(a)], J\pi(b^*)J^{-1}] = 0`$ (`connes_real_order_zero_and_one`), and even KO-$`2`$ doubling signs (`ko2_pauli_doubling_identities`).
-- [x] **Inner Fluctuations**: $`D_A = D + A + J A J^{-1}`$ preserves real structure $`J D_A = D_A J`$ (`connes_inner_fluctuation_commutes_J`).
-- [x] **Compact Resolvent, $`p`$-Summability, Weyl Law `128`, & Hopf Invariant `pq`**: $`(k + 3/2)^{-1} \to 0`$ (`s3_resolvent_compact_decay`), $`\sum_k \mathrm{mult}_k |\lambda_k|^{-4} \le 4 < \infty`$ (`s3_dirac_zeta_four_summable`), $`\dim \mathcal{H}_F = 96`$ & Weyl `128` (`weyl_even_doubled_96_eq_128`), $`\mathrm{Vol}(S^3) = 2\pi^2`$ & $`-\frac{1}{2\pi^2}\int A_p^{\text{pol}}\wedge dA_q^{\text{tor}} = pq`$ (`hopf_mixed_invariant_eq_mul`).
-- [ ] *Open Phase 5*: Joining concrete `MvPolynomial` harmonic spinors directly as an instance of `SphericalHaarRep`, twisted $`a \ne 0`$ Peter–Weyl manifold spin-connection identification, Hochschild orientability cycle, and full off-diagonal Yukawa matrix $`D_F`$.
+- [x] **Spherical Haar Weight Unification**: $w_k = \frac{1}{2^k(k+1)!}$ cancels the `(2k + 4)` Fischer adjoint defect (`haar_raise_eq_adjoint_lower`) and matches `Measure.toSphere` via $\Gamma(k+2)$ (`haarMeasureS3_ne_zero`, `gaussian_polar_radial_moment`).
+- [x] **Bounded First-Order Commutators & Coordinate Norm $\le 1$**: $\|\pi(x_\mu)\psi\| \le \|\psi\|$, $\|[D, x_\mu]\psi\| \le \|\psi\|$, and Connes metric trace $\sum_{\mu=0}^3 \|[D, x_\mu]\psi\|^2 = 3\|\psi\|^2$ on all of $\mathcal{H}$ (`haar_pi_norm_le_one`, `haar_cliff_norm_le_one`, `haar_cliff_sum_sq_eq_three`).
+- [x] **Real Structure $J$, Grading $\gamma$, Order-Zero, & Order-One**: $J^2 = -1$, $[\pi(a), J\pi(b^*)J^{-1}] = 0$, $[[D, \pi(a)], J\pi(b^*)J^{-1}] = 0$ (`connes_real_order_zero_and_one`), and even KO-$2$ doubling signs (`ko2_pauli_doubling_identities`).
+- [x] **Inner Fluctuations**: $D_A = D + A + J A J^{-1}$ preserves real structure $J D_A = D_A J$ (`connes_inner_fluctuation_commutes_J`).
+- [x] **Compact Resolvent, $p$-Summability, Weyl Law `128`, & Hopf Invariant `pq`**: $(k + 3/2)^{-1} \to 0$ (`s3_resolvent_compact_decay`), $\sum_k \mathrm{mult}_k |\lambda_k|^{-4} \le 4 < \infty$ (`s3_dirac_zeta_four_summable`), $\dim \mathcal{H}_F = 96$ & Weyl `128` (`weyl_even_doubled_96_eq_128`), $\mathrm{Vol}(S^3) = 2\pi^2$ & $-\frac{1}{2\pi^2}\int A_p^{\text{pol}}\wedge dA_q^{\text{tor}} = pq$ (`hopf_mixed_invariant_eq_mul`).
+- [ ] *Open Phase 5*: Joining concrete `MvPolynomial` harmonic spinors directly as an instance of `SphericalHaarRep`, twisted $a \ne 0$ Peter–Weyl manifold spin-connection identification, Hochschild orientability cycle, and full off-diagonal Yukawa matrix $D_F$.
 
 ### Gravity (`PhysicsTree/Spacetime/Gravity.lean`)
-- [x] **Newtonian & Weak-Field Limit**: $`-\frac{1}{2}g_{00}' = V'`$, $`G_N m_p^2 \sim \varphi^{-183}`$ (`newtonian_gauge_and_gravitational_hierarchy`), and $`|4\pi r G_\sigma(r) - 1| = |c| e^{-mr} \to 0`$ (`newton_yukawa_far_field_bound`).
-- [x] **Seeley–DeWitt $`a_4`$ Curvature Decomposition**: Unique rational basis $`(5, 12, -4) \mapsto (\frac{1}{12}, \frac{1}{5}, -\frac{1}{15})`$ at $`n_F = 96`$ (`seeley_dewitt_a4_decomposition`) and bare loop sum $`\sum_{L\ge 1}(\varphi^{-2})^L = \varphi^{-1}`$ (`bare_loop_geometric_sum`).
-- [x] **Black-Hole Singularity Resolution**: Regular de Sitter core $`f_\sigma(0) = 1`$, finite core Kretschmann curvature $`K_\sigma(0) = 96(GM)^2/\ell^6`$, golden horizons $`r_- = \ell, r_+ = \varphi\ell`$ at $`GM = \ell`$, and Hayward horizon criterion $`27\ell^3 \le 32(GM)^3`$.
-- [ ] *Open Phase 5*: Full smooth-manifold Levi-Civita Riemann tensor PDEs and heat-trace asymptotic derivation of $`a_0, a_2, a_4`$ on arbitrary curved $`4`$-manifolds.
+- [x] **Newtonian & Weak-Field Limit**: $-\frac{1}{2}g_{00}' = V'$, $G_N m_p^2 \sim \varphi^{-183}$ (`newtonian_gauge_and_gravitational_hierarchy`), and $|4\pi r G_\sigma(r) - 1| = |c| e^{-mr} \to 0$ (`newton_yukawa_far_field_bound`).
+- [x] **Seeley–DeWitt $a_4$ Curvature Decomposition**: Unique rational basis $(5, 12, -4) \mapsto (\frac{1}{12}, \frac{1}{5}, -\frac{1}{15})$ at $n_F = 96$ (`seeley_dewitt_a4_decomposition`) and bare loop sum $\sum_{L\ge 1}(\varphi^{-2})^L = \varphi^{-1}$ (`bare_loop_geometric_sum`).
+- [x] **Black-Hole Singularity Resolution**: Regular de Sitter core $f_\sigma(0) = 1$, finite core Kretschmann curvature $K_\sigma(0) = 96(GM)^2/\ell^6$, golden horizons $r_- = \ell, r_+ = \varphi\ell$ at $GM = \ell$, and Hayward horizon criterion $27\ell^3 \le 32(GM)^3$.
+- [ ] *Open Phase 5*: Full smooth-manifold Levi-Civita Riemann tensor PDEs and heat-trace asymptotic derivation of $a_0, a_2, a_4$ on arbitrary curved $4$-manifolds.
 
 ### Foundation, Particles, & Yang–Mills (`Core/*`, `Gauge/*`)
-- [x] **Zero-Axiom Spine**: $`M_\sigma`$ uniqueness, Pirillo palindrome + flip-flop, $`\mathbb{Z}[\varphi]`$ Binet–Lucas, ZF Regularity (`Acc memH`), Zeckendorf, $`\varnothing\text{–}\varphi`$ ultrametric tree, missing $`4`$ / $`L_3 = 3 + 1`$, $`91, 144, 588`$, $`\mathrm{SU}(5)`$ uniqueness, McKay $`|2I| = 120 \leftrightarrow \widetilde{E}_8`$, and **45 certified observables** (`0.046%` RMS).
-- [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on \(\mathbb{R}^4\), Wightman mass \(b_0(g)\cdot(2\log\varphi)\), reflection positivity, Euclidean decay, and the \(n=0\) sector after \(R_5\to 0^+\).
-- [x] **Gauge assembly behind that statement**: \(\mathbb{R}^4\)-from-\(\mathbb{C}\) on Schwartz space, \(4\mathrm{d}+1\mathrm{d}\) fiber decoupling (`DimensionalSeparation4Plus1.lean`), \(SU(N)\) Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay with \(18\) plaquette neighbors, golden RG step \(\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)\), Schwartz-space Euclidean data with \(E(4)\) (`FaithfulClayClosure.lean`), spectral bosonic measure, quartic cumulant \(U_4(\lambda)<0\), and Osterwalder–Schrader reconstruction of the Wightman Hilbert space (`OSReconstruction.lean`).
+- [x] **Zero-Axiom Spine**: $M_\sigma$ uniqueness, Pirillo palindrome + flip-flop, $\mathbb{Z}[\varphi]$ Binet–Lucas, ZF Regularity (`Acc memH`), Zeckendorf, $\varnothing\text{–}\varphi$ ultrametric tree, missing $4$ / $L_3 = 3 + 1$, $91, 144, 588$, $\mathrm{SU}(5)$ uniqueness, McKay $|2I| = 120 \leftrightarrow \widetilde{E}_8$, and **45 certified observables** (`0.046%` RMS).
+- [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on $\mathbb{R}^4$, Wightman mass $b_0(g)\cdot(2\log\varphi)$, reflection positivity, Euclidean decay, and the $n=0$ sector after $R_5\to 0^+$.
+- [x] **Gauge assembly behind that statement**: $\mathbb{R}^4$-from-$\mathbb{C}$ on Schwartz space, $4\mathrm{d}+1\mathrm{d}$ fiber decoupling (`DimensionalSeparation4Plus1.lean`), $SU(N)$ Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay with $18$ plaquette neighbors, golden RG step $\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)$, Schwartz-space Euclidean data with $E(4)$ (`FaithfulClayClosure.lean`), spectral bosonic measure, quartic cumulant $U_4(\lambda)<0$, and Osterwalder–Schrader reconstruction of the Wightman Hilbert space (`OSReconstruction.lean`).
 
 ---
 

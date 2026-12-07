@@ -38,7 +38,7 @@ abbrev fourSpecifications (g : CartanFamily) (_hg : isValidCompactSimple g) : Pr
       timeReflection4 (timeReflection4 x) = x ∧ ‖timeReflection4 x‖ = ‖x‖) ∧
     (∀ _N : ℕ, ∃ W : WightmanYangMillsMassGap g,
       W.massGap = (pureYMBeta0 g : ℝ) * (2 * Real.log Analytic.phi) ∧ 0 < W.massGap) ∧
-    (∀ {Ω_plus Ω_zero : Type*} [MeasurableSpace Ω_plus] [MeasurableSpace Ω_zero]
+    (∀ {Ω_plus Ω_zero : Type} [MeasurableSpace Ω_plus] [MeasurableSpace Ω_zero]
         (μ_plus : Measure Ω_plus) (μ_zero : Measure Ω_zero)
         (β : ℝ) (S_plus : Ω_plus → Ω_zero → ℝ) (S_zero : Ω_zero → ℝ)
         (F : Ω_plus → Ω_zero → ℂ) {Z : ℝ},
@@ -46,7 +46,7 @@ abbrev fourSpecifications (g : CartanFamily) (_hg : isValidCompactSimple g) : Pr
         (wilsonReflectedPairing μ_plus μ_zero β S_plus S_zero F).im = 0 ∧
         0 ≤ (wilsonReflectedPairing μ_plus μ_zero β S_plus S_zero F).re ∧
         0 ≤ ((wilsonReflectedPairing μ_plus μ_zero β S_plus S_zero F) / (Z : ℂ)).re) ∧
-    (∀ {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (∀ {ι H : Type} [Fintype ι] [NormedAddCommGroup H] [NormedSpace ℝ H]
         (E : ι → ℝ) (ψ : ι → H) {Δ t : ℝ},
         0 ≤ t → (∀ i : ι, Δ ≤ E i) →
         (∑ i : ι, ‖Real.exp (-t * E i) • ψ i‖ ^ 2) ≤
