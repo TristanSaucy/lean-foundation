@@ -8,6 +8,8 @@ Each `.jsonl` file is one message per line. A line is a user turn or an assistan
 
 Each transcript also has a `readable.md` next to it (workers: `subagents/readable-xxxxxxxx.md`). That file keeps the prompts and replies in the open and folds each tool call to one line. `render_readable.py` regenerates them. The JSONL remains the original, including full tool arguments.
 
+PDFs of those readable files are in [pdf/](./pdf/). Tool lists are opened on the page. `render_pdf.py` regenerates them.
+
 These files do not contain a separate hidden reasoning channel. Cursor did not write one into this export. Where a reply mixed later reasoning into the saved assistant text, that text is still in the file. The curated notes in the parent `docs/logs/` folder quote only the user-facing part.
 
 Not in this bundle:
