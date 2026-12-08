@@ -38,6 +38,10 @@ jobs:
           ulimit -s unlimited || true
           lake env leanexport Foundation -- \
             Foundation.foundation_pulls_away_all_axioms \
+            Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod \
+            Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
+            String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
+            optParam autoParam semiOutParam outParam \
             > foundation.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
@@ -106,6 +110,11 @@ jobs:
             PhysicsTree.Core.branchDistance_strong_triangle \
             PhysicsTree.Analytic.fibHamiltonian_diagonal_cube \
             PhysicsTree.Analytic.fibHamiltonian_trace_cube_of_idempotent \
+            Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod \
+            Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
+            String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
+            optParam autoParam semiOutParam outParam \
+            Quot Quot.mk Quot.lift Quot.ind \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
