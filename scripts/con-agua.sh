@@ -25,4 +25,6 @@ if [[ ! -x "$DEST/checker" ]]; then
 fi
 
 "$DEST/checker" --jobs="$JOBS" "$EXPORT"
-"$DEST/checker" --jobs="$JOBS" --compare "$EXPORT" "$EXPORT"
+COPY="${EXPORT}.solution"
+cp "$EXPORT" "$COPY"
+"$DEST/checker" --jobs="$JOBS" --compare "$EXPORT" "$COPY"
