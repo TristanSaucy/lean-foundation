@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. The four specifications</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>1. The four specifications</h1>
+<p class="status proved">Proved.</p>
+<p>For every valid compact simple gauge algebra \(g\), one conjunction holds.</p>
+<ol>
+<li>\(\sigma\) fixes exactly one finite word, the empty word.</li>
+<li>Time reflection on flat \(\mathbb{R}^4\) is an involution and an isometry.</li>
+<li>For every cutoff \(N\) there is a Wightman record whose mass equals \(b_0(g)\cdot(2\log\varphi)\) and is positive. The record is the <a href="02-mass.html">finite mode tower</a>.</li>
+<li>The reflected pairing of a Wilson action is real and nonnegative at every real coupling.</li>
+<li>If every eigenvalue is at least \(\Delta\), the Euclidean evolution is bounded by \(e^{-2t\Delta}\).</li>
+<li>\(b_0(g)\ge 22/3\), and the mass above equals \(b_0(g)\) times the lattice gap \(2\log\varphi\).</li>
+<li>For \(n\ge 1\), the Euclidean fiber propagator tends to \(0\) as \(R_5\to 0^+\).</li>
+</ol>
+<p>The theorem is that this conjunction is true. Items 3 and 4 are the two places a Yang–Mills reader should look next, because they are different constructions.</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/FrameworkFourSpecifications.lean#L66"><code>framework_four_specifications</code></a></p>
+<p><code>PhysicsTree/Gauge/FrameworkFourSpecifications.lean</code>, line 66. The predicate is <code>fourSpecifications</code> at line 35. Its axiom print is <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</p>
+</div>
+<p class="nav"><a href="02-mass.html">2. The mass that is stored</a></p>
+</div>
+</body>
+</html>

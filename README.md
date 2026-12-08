@@ -1,6 +1,6 @@
 # PhysicsTree — Zero-Axiom Lean 4.36.0 Foundation & Unified Physics Recovery
 
-**[Reading guide (PDF) →](./docs/lean_reading_guide.pdf)**
+**[What the Lean code claims →](./docs/index.html)**
 
 [![Lean 4.36.0 Verification & Paranoid Kernel Check](https://github.com/TristanSaucy/lean-foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/TristanSaucy/lean-foundation/actions/workflows/ci.yml)
 

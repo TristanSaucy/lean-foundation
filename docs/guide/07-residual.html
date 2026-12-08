@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. The open residual</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>7. The open residual</h1>
+<p class="status open">No term.</p>
+<p>The continuum object a Yang–Mills existence theorem has to produce is a family of expectations of Schwartz test functions on flat \(\mathbb{R}^4\), with reflection positivity, Euclidean invariance, a positive clustering rate, and a nonzero four-point cumulant. Two structures ask for that object. The library constructs a term of neither.</p>
+<h2>The shell residual</h2>
+<p><code>YMFlatAnalyticResidual</code> asks for these fields:</p>
+<ol>
+<li>the \(n\ge 2\) Cauchy tail of the shell integrals;</li>
+<li>the \(n\ge 2\) translation defect, tending to zero as the cutoff tends to infinity;</li>
+<li>a reflection-positivity defect tending to zero;</li>
+<li>a real number;</li>
+<li>the proof that the number is positive;</li>
+<li>Euclidean decay of the continuum expectations at that rate;</li>
+<li>positive variance of one fixed test function;</li>
+<li>a bounded excited-energy quotient;</li>
+<li>a nonzero four-point Ursell cumulant.</li>
+</ol>
+<p>The continuum OS statements in the same file take a term of this structure as an argument. Supplying the term is what would make them apply to a concrete gauge algebra.</p>
+<h2>The Schwinger package</h2>
+<p><code>ScaleFreeContinuumSchwingerLimit</code> asks for a truncation, which is a term, and for a <code>FaithfulJaffeWittenYMData</code>: Schwinger functions of Schwartz test functions, pinned to coupling \(\lambda=1\) and to a named gap, together with convergence of the shell integrals onto those functions. The mode tower of <a href="02-mass.html">sheet 2</a> is a different record. It is not a field of this structure, and it is not a witness for it.</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean#L7152"><code>YMFlatAnalyticResidual</code></a>, line 7152. The \(n\ge 2\) predicate is <a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean#L4854"><code>ymShellCauchyTail</code></a>, line 4854.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ScaleFreeContinuumSchwinger.lean#L294"><code>ScaleFreeContinuumSchwingerLimit</code></a>, line 294.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/FaithfulClayClosure.lean#L556"><code>FaithfulJaffeWittenYMData</code></a>, line 556.</p>
+</div>
+<p class="nav"><a href="08-integers.html">8. Counts, not a continuum measure</a></p>
+</div>
+</body>
+</html>

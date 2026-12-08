@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Wilson reflection positivity</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>3. Wilson reflection positivity</h1>
+<p class="status proved">Proved.</p>
+<p>Let \(\mu_+\) and \(\mu_0\) be measures on a positive-time half and on the fixed-time slice. Let \(\beta\) be any real number, and let \(S_+\), \(S_0\) be real functions, the Wilson action on those spaces. For an observable \(F\) of the two variables, the reflected pairing is
+\[
+\int \mu_0(u_0)\, e^{-\beta S_0(u_0)}
+\Bigl\|\int \mu_+(u)\, F(u,u_0)\, e^{-\beta S_+(u,u_0)}\Bigr\|^2.
+\]
+That quantity is an integral of a square. It is real, and it is nonnegative. Dividing by any positive partition function \(Z\) keeps the real part nonnegative.</p>
+<p>This is the Osterwalder–Seiler identity for a lattice Wilson measure at every real coupling, strong or weak. The measures and the action are arguments of the theorem. The theorem holds for every choice of them. It is the identity used inside <a href="01-four-specifications.html">the four specifications</a>. It is a different statement from reflection positivity of the continuum smeared-curvature integrals, which is a field of <a href="07-residual.html">the residual</a>.</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClaySpecification.lean#L278"><code>wilson_reflection_positivity_all_couplings</code></a></p>
+<p><code>PhysicsTree/Gauge/ClaySpecification.lean</code>, line 278.</p>
+</div>
+<p class="nav"><a href="04-time-decay.html">4. Time reflection and decay</a></p>
+</div>
+</body>
+</html>

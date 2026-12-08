@@ -5,3 +5,4 @@
 *.trace
 debug-*.log
 docs/lean_reading_guide.tex
+docs/what_the_lean_code_claims.tex

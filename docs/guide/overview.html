@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · Overview · <a href="flowchart.html">Flowchart</a> · <a href="../what_the_lean_code_claims.pdf">PDF</a></p>
+<h1>Overview</h1>
+
+<p>The library contains a specification, a constructed finite-dimensional model, and a continuum package that has no term. Reading a file name that says “Yang–Mills” or “Clay” does not say which of the three you are in.</p>
+
+<h2>Specification</h2>
+<p class="status spec">Specification.</p>
+<p>An Osterwalder–Schrader package names positive-time observables, a Schwinger expectation, reflection, translations, normalization, reflection positivity, and clustering. A Wightman package names a Hilbert space, a vacuum, a nonnegative energy, and a number \(\Delta&gt;0\) such that
+\[
+\langle\psi, H\psi\rangle \ge \Delta\,\|\psi\|^2
+\]
+whenever \(\psi\) is orthogonal to the vacuum. Both are structures in <a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClaySpecification.lean#L82">ClaySpecification.lean</a>. A structure lists what a witness must supply.</p>
+
+<h2>The constructed tower</h2>
+<p class="status proved">Proved.</p>
+<p>The witness that is built is <a href="02-mass.html">the finite mode tower</a>. Its inputs are:</p>
+<ul>
+<li>the one-loop coefficient \(b_0(g)=(11/3)\,h^\vee(g)\), defined as a rational and proved at least \(22/3\) for every valid compact simple \(g\);</li>
+<li>the lattice gap \(2\log\varphi\), the logarithm of the contraction \(\psi^2=\varphi^{-2}\) of the \(\sigma\)-shell transfer matrix;</li>
+<li>the reconstruction, which sets the mass-gap field equal to the gap field of the package it is given.</li>
+</ul>
+<p>The observable space at cutoff \(N\) is \(\mathbb{C}\times(\mathrm{Fin}(N+1)\to\mathbb{C})\). That is the whole space being completed.</p>
+
+<h2>What the shells prove, and what they ask for</h2>
+<p>At each finite cutoff \(K\), the normalized integral of a smeared curvature observable against \(e^{-S_K}\) is a term. So are OS0, OS3, and \(O(4)\) for that integral, and the Cauchy property at \(n\le 1\). The passage from those integrals to a continuum Schwinger function on \(\mathbb{R}^4\) with reflection positivity and a spectral gap is the field list of <a href="07-residual.html">the residual</a>.</p>
+
+<p class="nav"><a href="flowchart.html">Flowchart</a> · <a href="01-four-specifications.html">1. The four specifications</a></p>
+</div>
+</body>
+</html>

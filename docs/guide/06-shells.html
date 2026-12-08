@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Finite shells</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>6. Finite shells</h1>
+<p class="status proved">Proved.</p>
+<p>At a finite cutoff \(K\), the space of connections is a finite-dimensional real Hilbert space, of dimension equal to the number of transverse modes kept at that shell. The action \(S_K\) is a function on that space. For Schwartz test functions \(f_1,\ldots,f_n\) on \(\mathbb{R}^4\), the shell Schwinger function is the normalized integral
+\[
+S_K(n;f) = Z_K^{-1}\int \Bigl(\prod_{i=1}^n F_K(f_i)\Bigr)\, e^{-S_K},
+\]
+where \(F_K(f)\) is the curvature, smeared by \(f\) and centered so that the one-point function vanishes.</p>
+<p>For each fixed \(K\), this integral is a term. So are its OS0 identities (the vacuum moment is \(1\), and the functional is linear and Hermitian in the test functions), its symmetry under permuting the test functions, and its invariance under \(O(4)\) rotations of the test functions.</p>
+<p>As a sequence in \(K\), two cases are constant, hence Cauchy. At \(n=0\) the value is \(1\) for every \(K\). At \(n=1\) the value is \(0\) for every \(K\), by the centering. The case \(n\ge 2\) is the first field of <a href="07-residual.html">the residual</a>.</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean#L3693"><code>ymSpectralSchwinger</code></a>, line 3693.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean#L4891"><code>ymSpectralSchwinger_cauchySeq_atMostOne</code></a>, line 4891.</p>
+</div>
+<p class="nav"><a href="07-residual.html">7. The open residual</a></p>
+</div>
+</body>
+</html>

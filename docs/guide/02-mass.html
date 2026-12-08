@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. The mass that is stored</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>2. The mass that is stored</h1>
+<p class="status proved">Proved.</p>
+<p>For every valid compact simple \(g\) and every cutoff \(N\), there is a Hilbert space, a vacuum, and a positive number
+\[
+\Delta_\sigma(g) = b_0(g)\cdot(2\log\varphi) = \tfrac{11}{3}\, h^\vee(g)\cdot(2\log\varphi)
+\]
+such that the energy of any vector orthogonal to the vacuum is at least \(\Delta_\sigma(g)\) times its norm squared.</p>
+<p>The space of observables is
+\[
+\Sigma_N = \mathbb{C}\times\bigl(\mathrm{Fin}(N+1)\to\mathbb{C}\bigr).
+\]
+The first factor is the vacuum amplitude. The second is one amplitude for each mode. Euclidean time acts by
+\[
+(c,\, a_k) \mapsto \bigl(c,\, e^{-t\, \varphi^k \Delta_\sigma(g)}\, a_k\bigr).
+\]
+The inner product is the standard Hermitian product on this finite-dimensional space. Reflection positivity is the fact that this product has nonnegative real part. The Hilbert space in the Wightman record is the completion of that pre-inner-product space. On a finite-dimensional space the completion is the space itself.</p>
+<p>The reconstruction sets the mass-gap field equal to the gap field of the package. Here that field was defined to be \(\Delta_\sigma(g)\). The number is an input of the package, computed from \(b_0(g)\) and from \(2\log\varphi\), and then stored.</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L44"><code>sigmaCasimirMassGap</code></a>, line 44.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L55"><code>sigmaModeMass</code></a>, line 55. Mode \(k\) has mass \(\varphi^k\Delta_\sigma(g)\).</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L67"><code>SigmaObsSpace</code></a>, line 67.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L88"><code>sigmaContinuumOSPackage</code></a>, line 88.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L187"><code>sigmaContinuumWightmanClosure</code></a>, line 187, and <a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClayContinuumClosure.lean#L192"><code>sigma_continuum_wightman_closure_exists</code></a>, line 192.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/OSReconstruction.lean#L464"><code>reconstructWightman</code></a>, line 464. The field <code>massGap</code> is <code>P.gap</code>.</p>
+</div>
+<p class="nav"><a href="03-wilson.html">3. Wilson reflection positivity</a></p>
+</div>
+</body>
+</html>

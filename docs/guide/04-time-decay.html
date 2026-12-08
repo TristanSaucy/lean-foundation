@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Time reflection and decay</title>
+<link rel="stylesheet" href="../guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
+<h1>4. Time reflection and decay</h1>
+<p class="status proved">Proved.</p>
+<p>On \(\mathbb{R}^4\) with coordinates \((x_0,x_1,x_2,x_3)\),
+\[
+\Theta(x_0,x_1,x_2,x_3) = (-x_0,x_1,x_2,x_3).
+\]
+Then \(\Theta(\Theta x)=x\) and \(\|\Theta x\|=\|x\|\).</p>
+<p>Separately: if a vector is a finite sum \(\sum_i e^{-t E_i}\psi_i\) and every \(E_i\ge\Delta\), and if \(t\ge 0\), then
+\[
+\sum_i \|e^{-t E_i}\psi_i\|^2 \le e^{-2t\Delta}\sum_i\|\psi_i\|^2.
+\]
+A spectral gap of size \(\Delta\) gives Euclidean decay at rate \(2\Delta\). The theorem takes the eigenvalues as arguments. It applies to any family of numbers bounded below by \(\Delta\), including the mode masses \(\varphi^k\Delta_\sigma(g)\).</p>
+<div class="decl">
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClaySpecification.lean#L51"><code>timeReflection4</code></a>, line 51, with <code>timeReflection4_involutive</code> at line 59 and <code>timeReflection4_norm</code> at line 65.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/ClaySpecification.lean#L311"><code>hamiltonian_gap_implies_euclidean_decay</code></a>, line 311.</p>
+</div>
+<p class="nav"><a href="05-fiber.html">5. The fiber</a></p>
+</div>
+</body>
+</html>

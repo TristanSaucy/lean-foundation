@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the Lean code claims</title>
+<link rel="stylesheet" href="guide.css">
+<script>
+window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="content">
+<h1>What the Lean code claims</h1>
+<label class="sr" for="q">Search the workbook</label>
+<input id="q" class="search" type="search" placeholder="Search the workbook…" autocomplete="off">
+
+<p>A Yang–Mills reader opening the Lean files meets three different objects. They answer different questions.</p>
+
+<p><strong>A specification</strong> is a list of fields. One list is the Euclidean Osterwalder–Schrader axioms for expectations of gauge-invariant observables. Another is a Wightman Hilbert space whose Hamiltonian satisfies \(\langle\psi, H\psi\rangle \ge \Delta \|\psi\|^2\) on the subspace orthogonal to the vacuum. Writing the list down names the statement. It does not fill the list.</p>
+
+<p><strong>One object is built.</strong> It is a finite tower of complex amplitudes: one vacuum number, and \(N+1\) mode numbers. Euclidean time multiplies mode \(k\) by \(e^{-t\,\varphi^k \Delta_\sigma}\). The rate is
+\[
+\Delta_\sigma(g) = b_0(g)\cdot(2\log\varphi), \qquad b_0(g) = \tfrac{11}{3}\, h^\vee(g).
+\]
+The reconstruction copies \(\Delta_\sigma(g)\) into the mass-gap field of the Wightman record. For every valid compact simple \(g\) and every cutoff \(N\), that tower exists. Its Hilbert space is the completion of this finite-dimensional space of amplitudes.</p>
+
+<p><strong>The continuum Schwinger functions of smeared curvature on flat \(\mathbb{R}^4\) are not built.</strong> Further structures ask for those expectations, for their reflection positivity, and for a gap read from them. No term of those structures is constructed. What is proved about the shells is the finite-cutoff integral, its OS0, OS3, and \(O(4)\) identities, and the Cauchy statements at \(n=0\) and \(n=1\): the vacuum moment is the constant \(1\), and the one-point function is the constant \(0\).</p>
+
+<p>A link on a sheet jumps to the declaration. The status line on the sheet says whether the declaration is a proved term, a specification, or a structure with no term.</p>
+
+<p class="nav"><a href="guide/overview.html">Overview</a> · <a href="guide/flowchart.html">Flowchart</a> · <a href="what_the_lean_code_claims.pdf">the whole collection as one PDF</a></p>
+
+<section class="part">
+<h2>Part I. The claim</h2>
+<ul class="sheets">
+<li data-search="four specifications framework empty word time reflection mode tower wilson decay fiber r5 mass gap">
+<a href="guide/01-four-specifications.html">1. The four specifications</a>
+<p>One theorem packages the empty word, time reflection on \(\mathbb{R}^4\), the mode-tower mass, Wilson reflection positivity, decay from a spectral gap, \(b_0\ge 22/3\), and the vanishing of fiber modes as \(R_5\to 0^+\).</p>
+</li>
+<li data-search="mass gap mode tower sigma casimir wightman reconstruct hilbert b0 log phi">
+<a href="guide/02-mass.html">2. The mass that is stored</a>
+<p>The constructed mass is the decay rate of a finite mode tower. Reconstruction stores that rate. It does not compute a gap from a continuum measure on connections.</p>
+</li>
+<li data-search="wilson reflection positivity osterwalder seiler plaquette lattice coupling beta">
+<a href="guide/03-wilson.html">3. Wilson reflection positivity</a>
+<p>For every real coupling and every finite measure, the reflected Wilson pairing is the integral of a square, hence real and nonnegative.</p>
+</li>
+<li data-search="time reflection theta euclidean decay hamiltonian gap exponential">
+<a href="guide/04-time-decay.html">4. Time reflection and decay</a>
+<p>Time reflection on \(\mathbb{R}^4\) is an involution and an isometry. Eigenvalues bounded below by \(\Delta\) give the Euclidean factor \(e^{-2t\Delta}\).</p>
+</li>
+<li data-search="fiber kaluza klein r5 propagator zero mode n greater than 1">
+<a href="guide/05-fiber.html">5. The fiber</a>
+<p>For every excited fiber mode \(n\ge 1\), the Euclidean propagator tends to \(0\) as the fiber radius \(R_5\) tends to \(0\) from above.</p>
+</li>
+</ul>
+</section>
+
+<section class="part">
+<h2>Part II. The shell integrals</h2>
+<ul class="sheets">
+<li data-search="finite shell schwinger curvature cutoff cauchy n=0 n=1 OS0 OS3 O(4)">
+<a href="guide/06-shells.html">6. Finite shells</a>
+<p>At each finite cutoff the smeared-curvature path integral is a term. The \(n\le 1\) sequences in the cutoff are constant, so they are Cauchy.</p>
+</li>
+<li data-search="residual hypothesis cauchy tail reflection positivity ursell continuum schwinger no term mass gap open">
+<a href="guide/07-residual.html">7. The open residual</a>
+<p>The \(n\ge 2\) Cauchy tail, translation, reflection positivity, a positive decay rate, and a nonzero Ursell cumulant are fields of a structure. No term of that structure is constructed.</p>
+</li>
+</ul>
+</section>
+
+<section class="part">
+<h2>Part III. The integers on the addresses</h2>
+<ul class="sheets">
+<li data-search="icosahedron 91 su5 centralizer 12 vertices branch distance ultrametric addresses">
+<a href="guide/08-integers.html">8. Counts, not a continuum measure</a>
+<p>\(24\cdot 4 - 5 = 91\), the centralizer count is \(12\), and the icosahedron has twelve vertices. Distinct leading pairs sit at distance \(1\). These are integer identities.</p>
+</li>
+</ul>
+</section>
+</div>
+<script src="guide.js"></script>
+</body>
+</html>
