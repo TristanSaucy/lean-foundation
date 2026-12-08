@@ -47,7 +47,8 @@ jobs:
             Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
             String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
             optParam autoParam semiOutParam outParam propext \
-            > foundation-comparator.ndjson
+            > foundation-solution.ndjson
+          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/foundation.ndjson").read_bytes()).hexdigest().upper(); pinned="D03E5D534C0D3DFF9E01019FF31F1934E87E8AC7FA3C52CE00B6167B589E30C4"; assert d==pinned, d; print("frozen challenge", d)'
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
             echo "Running lake check and lake comparator inside bubblewrap..."
@@ -56,11 +57,12 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=foundation.ndjson
-          lake comparator --config comparator/tier0.json "${SANDBOX[@]}" \
-            --challenge-from-export=foundation-comparator.ndjson \
-            --solution-from-export=foundation-comparator.ndjson
+          lake comparator --config comparator.json "${SANDBOX[@]}" \
+            --challenge-from-export=challenge/foundation.ndjson \
+            --solution-from-export=foundation-solution.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/foundation.ndjson"
+          ./scripts/con-agua.sh "$PWD/foundation-solution.ndjson" "$PWD/challenge/foundation.ndjson"
 
   tier1-physicstree:
     name: Tier 1 PhysicsTree (Mathlib v4.36.0 & Kernel Replay)
@@ -131,7 +133,7 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
-          lake comparator --config comparator/tier1.json "${SANDBOX[@]}" \
+          lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
             --challenge-from-export=physicstree.ndjson \
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh

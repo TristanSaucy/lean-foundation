@@ -8,9 +8,12 @@
   `O(4)`, finite-`K` OS0/OS3, and the `n ≤ 1` Cauchy and translation statements.
   Those are terms.
 
-  `YMFlatAnalyticResidual` is the curvature-shell residual. `ContinuumPackages`
-  pairs it with `ScaleFreeContinuumSchwingerLimit`. `ContinuumPackages.read`
-  projects that pair to the lattice-free spectral object, the pure `n = 0`
+  `YMFlatAnalyticResidual` is the curvature-shell residual: the `n ≥ 2` Cauchy
+  tail and translation defect, the reflection-positivity defect, a positive
+  decay rate, positive variance, a bounded excited-energy quotient, and a
+  nonzero Ursell cumulant. `ContinuumPackages` pairs that residual with the
+  scale-free truncation and its uninhabited Schwinger datum. `ContinuumPackages.read`
+  projects the pair to the lattice-free spectral object, the pure `n = 0`
   inhabitation, and the `ℝ⁴` zero-mode record.
 -/
 
@@ -7495,15 +7498,27 @@ theorem massGap_independent_of_excited_data (g : CartanFamily)
   unfold FaithfulJaffeWittenYMData.toOSReflectionPackage
   exact h
 
-/-- The separated continuum packages, held together.
-    `limit` is the scale-free truncation plus its continuum Schwinger datum.
-    `flat` is the curvature-shell analytic residual.
+/-- The continuum facts gathered so far, in one package.
+    `limit` holds the scale-free truncation, which is a term, together with the
+    uninhabited continuum Schwinger datum: `FaithfulJaffeWittenYMData` pinned to
+    `λ = 1` and `scaleFreeMassGap`, and convergence of that truncation's path integrals.
+    `flat` holds the curvature-shell facts that are still open: the `n ≥ 2` Cauchy
+    tail, the `n ≥ 2` translation defect, the reflection-positivity defect, a
+    positive decay rate, positive variance of `ymExcTest`, a bounded excited-energy
+    quotient, and a nonzero Ursell cumulant.
+    Finite shells, finite-`K` OS0/OS3/`O(4)`, and the `n ≤ 1` Cauchy and translation
+    statements are terms and are not fields here.
     `ScaleFreeContinuumSchwingerConvergence.toLimit` is the other spelling of `limit`. -/
 structure ContinuumPackages (g : CartanFamily) (hg : isValidCompactSimple g) where
   limit : ScaleFreeContinuumSchwingerLimit g
   flat : YMFlatAnalyticResidual g hg
 
-/-- The three readings of one `ContinuumPackages`. -/
+/-- What `ContinuumPackages.read` returns.
+    `canonical` is the lattice-free spectral object.
+    `pure4d` is the pure `n = 0` inhabitation on `ℝ⁴`.
+    `zeroMode` is the Schwinger record the mass-gap reconstruction reads:
+    OS0–OS3, Euclidean invariance, reflection positivity, a positive clustering
+    rate, a finite excited-energy bound, and a nonzero four-point cumulant. -/
 structure ContinuumReadout (g : CartanFamily) where
   canonical : CanonicalContinuumSpectralYM g
   pure4d : Pure4DZeroModeInhabitation g

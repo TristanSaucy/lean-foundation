@@ -4,7 +4,8 @@
 set -euo pipefail
 
 REV="3ae9fec6724116a4518288cd1a721d4455cf34eb"
-EXPORT="${1:?usage: con-agua.sh EXPORT.ndjson}"
+SOLUTION="${1:?usage: con-agua.sh SOLUTION.ndjson [CHALLENGE.ndjson]}"
+CHALLENGE="${2:-}"
 DEST="${CON_AGUA_SRC:-${RUNNER_TEMP:-/tmp}/con-agua}"
 JOBS="${CON_AGUA_JOBS:-4}"
 
@@ -24,7 +25,11 @@ if [[ ! -x "$DEST/checker" ]]; then
   make CC="${CC:-cc}"
 fi
 
-"$DEST/checker" --jobs="$JOBS" "$EXPORT"
-COPY="${EXPORT}.solution"
-cp "$EXPORT" "$COPY"
-"$DEST/checker" --jobs="$JOBS" --compare "$EXPORT" "$COPY"
+"$DEST/checker" --jobs="$JOBS" "$SOLUTION"
+if [[ -n "$CHALLENGE" ]]; then
+  "$DEST/checker" --jobs="$JOBS" --compare "$CHALLENGE" "$SOLUTION"
+else
+  COPY="${SOLUTION}.solution"
+  cp "$SOLUTION" "$COPY"
+  "$DEST/checker" --jobs="$JOBS" --compare "$SOLUTION" "$COPY"
+fi

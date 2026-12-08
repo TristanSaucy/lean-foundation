@@ -21,7 +21,7 @@ The whole structure begins at the undifferentiated zero and, once every external
 3. **The reconstructed theory.** At every shell cutoff, the $\sigma$-continuum package builds a Wightman theory whose mass is $b_0(g)\cdot(2\log\varphi)$, with $b_0(g)\ge 22/3$ (`sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos`).
 4. **Positivity, decay, and the zero mode.** Reflection positivity holds at every real coupling (`wilson_reflection_positivity_all_couplings`). A spectral gap forces Euclidean exponential decay (`hamiltonian_gap_implies_euclidean_decay`). Every fiber mode $n\ge 1$ vanishes as $R_5\to 0^+$, and the sector that remains is the pure $n=0$ mode on $\mathbb{R}^4$ (`fiber_r5_to_zero_isolates_4d_zero_mode`).
 
-The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export. `ContinuumPackages.read` in `ScaleFreeZeroModeClosure.lean` projects the scale-free limit and the flat residual `YMFlatAnalyticResidual`. No term of either residual is constructed.
+The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export. `ContinuumPackages` gathers the scale-free truncation with its Schwinger datum and the curvature-shell residual; `ContinuumPackages.read` projects that pair. No term of either residual is constructed.
 
 ## How the shell binds the layers
 

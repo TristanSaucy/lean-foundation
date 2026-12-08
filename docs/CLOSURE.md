@@ -21,6 +21,8 @@ The sentence is `framework_four_specifications` in `PhysicsTree/Gauge/FrameworkF
 
 The core, `foundation_pulls_away_all_axioms`, depends on no axioms. The outer statement depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export: `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, `con-ron --verified`, and Lean's own kernel.
 
+An export that also contains the kernel gadget `semiOutParam` prints `Uses axioms: propext`. That gadget is the identity, used to mark a type-class parameter, and it lives in the prelude. The checker reports the file, so the prelude line is read ahead of the theorem. Tier 0 keeps the theorem export and the gadget export separate: the replay and `con-agua` read the theorem, and `lake comparator` reads the gadgets.
+
 ## The loop
 
 | Pole | Where it sits |
@@ -35,4 +37,4 @@ The integers of the icosahedral shell are the labels along the loop. `A₄` give
 
 The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus, the Schwartz Euclidean package — are the growth of the loop. The joint theorem is the place they are read together.
 
-`ContinuumPackages.read` in `PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean` projects the scale-free limit and `YMFlatAnalyticResidual` onto the lattice-free spectral object, the pure `n = 0` inhabitation, and the `ℝ⁴` zero-mode record. No term of either residual is constructed.
+`ContinuumPackages` in `PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean` gathers the continuum facts. `limit` is the scale-free truncation, already a term, plus the uninhabited Schwinger datum pinned to `λ = 1` and `scaleFreeMassGap`. `flat` is the curvature-shell residual: the `n ≥ 2` Cauchy tail and translation defect, the reflection-positivity defect, a positive decay rate, positive variance, a bounded excited-energy quotient, and a nonzero Ursell cumulant. Finite shells and the `n ≤ 1` statements are terms and are not fields of that residual. `ContinuumPackages.read` projects the pair onto the lattice-free spectral object, the pure `n = 0` inhabitation, and the `ℝ⁴` zero-mode record. No term of either residual is constructed.

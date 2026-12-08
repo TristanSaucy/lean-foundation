@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Foundation",
+  "theorem_names": [
+    "Foundation.foundation_pulls_away_all_axioms"
+  ],
+  "permitted_axioms": []
+}
