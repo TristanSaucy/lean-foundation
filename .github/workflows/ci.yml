@@ -41,7 +41,7 @@ jobs:
             Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod \
             Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
             String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
-            optParam autoParam semiOutParam outParam \
+            optParam autoParam semiOutParam outParam propext \
             > foundation.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
@@ -114,6 +114,7 @@ jobs:
             Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
             String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
             optParam autoParam semiOutParam outParam \
+            propext Classical.choice Quot.sound \
             Quot Quot.mk Quot.lift Quot.ind \
             > physicstree.ndjson
           ls -lh physicstree.ndjson
