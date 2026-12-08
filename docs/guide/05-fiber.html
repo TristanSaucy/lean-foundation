@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5. The fiber</title>
+<title>5. The 4d+1d reduction</title>
 <link rel="stylesheet" href="../guide.css">
 <script>
 window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
@@ -13,21 +13,27 @@ window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]] } };
 <body>
 <div id="content">
 <p class="nav"><a href="../index.html">Index</a> · <a href="overview.html">Overview</a> · <a href="flowchart.html">Flowchart</a></p>
-<h1>5. The fiber</h1>
+<h1>5. The \(4d+1d\) reduction</h1>
 <p class="status proved">Proved.</p>
-<p>The fifth coordinate is a circle of radius \(R_5&gt;0\). A mode of winding \(n\ge 1\) and Euclidean momentum \(p\) has mass at least \(n/R_5\):
+<p>The Kaluza–Klein count is \(5=4+1\). The fifth coordinate is a circle of radius \(R_5&gt;0\), and the first four coordinates are flat \(\mathbb{R}^4\). A mode of winding \(n\ge 1\) and Euclidean momentum squared \(p^2\ge 0\) has mass at least \(1/R_5\):</p>
 \[
 \sqrt{p^2+(n/R_5)^2}\ge 1/R_5.
 \]
-For every \(t&gt;0\) and every such \(n\),
+<p>For every \(t&gt;0\) and every such \(n\),</p>
 \[
 \frac{e^{-t\, n/R_5}}{2\, n/R_5}\to 0
 \]
-as \(R_5\to 0\) through positive values. The excited fiber propagators drop out of the Euclidean theory. The mode that remains in this limit is the winding-zero mode.</p>
-<p>The theorem is this calculus statement, together with the integer identity that the Kaluza–Klein slot is \(4+1\). It is the last conjunct of <a href="01-four-specifications.html">the four specifications</a>.</p>
+<p>as \(R_5\to 0\) through positive values. Every excited fiber propagator drops out. The mode that remains is the winding-zero mode on \(\mathbb{R}^4\).</p>
+<p>The same file proves a second statement about a \(4d+1d\) mode tower, taken as data. Let each mode \(a\) have weight \(w_a\ge 0\) and mass \(\omega_a\ge m_0\). The composite kernel is the square of the single-mode kernel, multiplied by twice the dimension of the gauge algebra. For every coefficient vector \(c\), the quadratic form of that kernel at time \(0\) has nonnegative real part, and for every \(t\ge 0\)</p>
+\[
+\operatorname{Re}\langle c, K_{\mathrm{comp}}(t)\, c\rangle
+\le e^{-t\,(2 m_0)}\, \operatorname{Re}\langle c, K_{\mathrm{comp}}(0)\, c\rangle.
+\]
+<p>The gap of the composite is twice the gap of the tower. If in addition a propagator \(G\) is positive at every pair of indices and a test profile \(f\) is nonnegative and positive at one index, the corresponding box sum is positive. Both statements take the tower, or the kernel \(G\), as an argument. They do not construct a measure on connections.</p>
 <div class="decl">
-<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean#L372"><code>fiber_r5_to_zero_isolates_4d_zero_mode</code></a></p>
-<p><code>PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean</code>, line 372.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean#L372"><code>fiber_r5_to_zero_isolates_4d_zero_mode</code></a>, line 372.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean#L200"><code>kallen_lehmann_composite_os2_and_double_gap</code></a>, line 200.</p>
+<p><a href="https://github.com/TristanSaucy/lean-foundation/blob/main/PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean#L310"><code>composite_box_ursell4_pos</code></a>, line 310.</p>
 </div>
 <p class="nav"><a href="06-shells.html">6. Finite shells</a></p>
 </div>
