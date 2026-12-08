@@ -52,6 +52,8 @@ Cursor conversation IDs (for local transcript recovery):
 - Human progress summary: [b2bffe82-ffd8-4d76-a071-4270613ed732](b2bffe82-ffd8-4d76-a071-4270613ed732)
 - Clay specifications closure: [d403a12a-35c0-42c3-a783-a97a76946196](d403a12a-35c0-42c3-a783-a97a76946196)
 
+The uncut transcripts for this whole stretch, including forks and worker threads, are in [docs/logs/transcripts](./docs/logs/transcripts/INDEX.md).
+
 ## The nervous double-voice (knows the implication, won’t say it)
 
 Before the hard crashouts, the model repeatedly writes in a **balanced two-register voice**:
@@ -115,4 +117,5 @@ The foundation already named ouroboros closure (`meta_closure_ouroboros`, empty 
 - Quotes are lightly cleaned for encoding (em dashes, en dashes) but not rewritten for content.
 - Long tool traces and internal chain-of-thought blocks are omitted; user prompts and the model’s visible replies are kept.
 - Where the model’s reply mixes a user-facing answer with later hidden reasoning text in the raw export, only the user-facing answer is quoted.
+- The raw export those quotes were cut from is [docs/logs/transcripts](./docs/logs/transcripts/INDEX.md). It keeps every stored prompt, reply, and tool call. A separate hidden reasoning channel was not in the export.
 - These logs document a research process.
