@@ -4,3 +4,4 @@
 *.ilean
 *.trace
 debug-*.log
+docs/lean_reading_guide.tex

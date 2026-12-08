@@ -1,6 +1,6 @@
 # Closure
 
-**Authors:** Tristan Stevens *et al.* · **[Overview](../README.md)** · **[Natural-language proof](../NATURAL_LANGUAGE_PROOF.md)** · **[Session logs](../SESSION_LOGS.md)**
+**Authors:** Tristan Stevens *et al.* · **[Overview](../README.md)** · **[Reading guide](./lean_reading_guide.pdf)** · **[Natural-language proof](../NATURAL_LANGUAGE_PROOF.md)** · **[Session logs](../SESSION_LOGS.md)**
 
 The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat $\mathbb{R}^4$ continuum zero-mode — because that is what the minimal generator forces.
 
@@ -19,9 +19,9 @@ The sentence is `framework_four_specifications` in `PhysicsTree/Gauge/FrameworkF
 | 3 | Every shell reconstructs a Wightman theory of mass $b_0(g)\cdot(2\log\varphi)$, and $b_0(g)\ge 22/3$ | `sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos` |
 | 4 | Reflection positivity at every real coupling; a spectral gap forces Euclidean decay; fiber modes $n\ge 1$ vanish as $R_5\to 0^+$, leaving the pure $n=0$ sector on $\mathbb{R}^4$ | `wilson_reflection_positivity_all_couplings`, `hamiltonian_gap_implies_euclidean_decay`, `fiber_r5_to_zero_isolates_4d_zero_mode` |
 
-The core, `foundation_pulls_away_all_axioms`, depends on no axioms. The outer statement depends only on `propext`, `Classical.choice`, and `Quot.sound`. The six-kernel replay accepted the export: `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, `con-ron --verified`, and Lean's own kernel.
+The core, `foundation_pulls_away_all_axioms`, depends on no axioms. The outer statement depends only on `propext`, `Classical.choice`, and `Quot.sound`. The replay is `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, `con-ron --verified`, and Lean's own kernel. The frozen challenges, the comparator, and `con-agua` are recorded in [`ROADMAP.md`](../ROADMAP.md) and [`challenge/MANIFEST.md`](../challenge/MANIFEST.md).
 
-An export that also contains the kernel gadget `semiOutParam` prints `Uses axioms: propext`. That gadget is the identity, used to mark a type-class parameter, and it lives in the prelude. The checker reports the file, so the prelude line is read ahead of the theorem. Tier 0 keeps the theorem export and the gadget export separate: the replay and `con-agua` read the theorem, and `lake comparator` reads the gadgets.
+An export that also contains the kernel gadget `semiOutParam` prints `Uses axioms: propext`. That gadget is the identity, used to mark a type-class parameter, and it lives in the prelude. The checker reports the file, so the prelude line is read ahead of the theorem. Tier 0 keeps the theorem export and the gadget export separate: the replay and the `con-agua` accept read the theorem, and `lake comparator` plus `con-agua --compare` read the frozen gadget file against a fresh solution. Tier 1 freezes `challenge/physicstree.ndjson.gz` the same way. On Lean 4.36.0, `con-leche` and `con-ron` take one file and have no `--compare`.
 
 ## The loop
 

@@ -14,8 +14,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 
 1. **Tier 0 — Zero-Axiom Constructive Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*`, `FoundationMain.lean`)**:
    - **Zero Mathlib imports**. Built purely on Lean 4.36.0's constructive type kernel.
-   - **Zero kernel axioms**: `Foundation.foundation_pulls_away_all_axioms` is checked at compile time with `#guard_msgs in #print axioms` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`).
-   - **Paranoid verification (`lake check --paranoid`)**: the bundled checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, and `con-ron --verified`, plus Lean's own kernel, on the theorem export. `lake comparator` checks that export's solution against the frozen challenge `challenge/foundation.ndjson` (`comparator.json`: challenge module `Challenge`, solution module `Foundation`). Tier 1 runs `lake comparator --paranoid`. `con-agua` accepts the theorem export and runs `--compare` on the frozen challenge against the fresh solution. On Lean 4.36.0, `con-leche` and `con-ron` take one file and have no `--compare`. The comparator file also contains the kernel gadgets (`semiOutParam` and the rest). Those mention `propext`, and a mixed export makes the checker report that axiom ahead of the zero-axiom theorem, so the theorem replay and the gadget file stay separate.
+   - **Zero kernel axioms**: `Foundation.foundation_pulls_away_all_axioms` is checked at compile time with `#guard_msgs in #print axioms` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`). The replay is the section [Verification](#3-verification).
    - Pulls away ZF Regularity (`Acc memH`) and background postulates, proving `M_σ` uniqueness, Pirillo palindrome + flip-flop, exact golden algebra `ℤ[φ]`, Zeckendorf arithmetic, `FFC/NST/MCT/ECT` closure, the `∅–φ` ultrametric tree, the missing-`4` / `L₃ = 3 + 1` dimensional & `91 / 144 / 588` hierarchy, `SU(5) → G_SM` uniqueness, the McKay `2I ↔ Ẽ₈` ladder, and **blind-prediction certification of all `42 + 3 = 45` Standard Model & cosmology observables (`BlindParticles.lean`, `0.046%` RMS)** as zero-axiom consequences of `∅ ⇝ {∅}`.
    - Builds from cold source in `< 5 seconds` with `lake build Foundation foundation-report`.
 
@@ -157,10 +156,13 @@ The same integers run through all four.
   1. `golden_diophantine_bound` & `kam_psi_series_summable`: `5`-adic descent proof of `|φ - p/q| ≥ 1/((√5 + 1) q²)` and unconditional convergence of `ψ²`-damped small-divisor series on quasiperiodic `σ`-lattices.
   2. `ym_dimensional_coupling_trichotomy`: proves `[g_YM²] = 4 - D` trichotomy across `1d..5d` and `5d → 4d` Kaluza–Klein excited tower gap `1/R₅` vs `n = 0` marginal zero-mode.
   3. `bogomolnyi_self_dual_bound_4d` & `instanton_and_monopole_transmutation_scaling`: proves `4D = 3 + 3` electric-magnetic Bogomol'nyi bound and universal fractional-monopole weight `(a Λ_YM)^{11/3} = (a Λ_YM)^{L₅ / F₄}`.
+- **`PhysicsTree/Gauge/ScaleFreeContinuumInhabitation.lean`**, **`ScaleFreeContinuumSchwinger.lean`**, **`ScaleFreeZeroModeClosure.lean`**: the scale-free spine and spectral truncation are terms. `ScaleFreeContinuumSchwingerLimit` adds the uninhabited Schwinger datum (`λ = 1`, gap `scaleFreeMassGap`, path-integral convergence). `ymSpectralSchwinger_cauchySeq_atMostOne` is the proved `n ≤ 1` Cauchy statement and is an export root so the finite-shell curvature truncation is in the replay. `YMFlatAnalyticResidual` holds the open `n ≥ 2` tail, translation defect, reflection-positivity defect, decay rate, variance, excited-energy bound, and Ursell cumulant. `ContinuumPackages.read` projects the pair onto `CanonicalContinuumSpectralYM`, `Pure4DZeroModeInhabitation`, and `R4ZeroMode`. Neither residual is inhabited.
 
 ---
 
-## 3. Quick Verification Commands
+## 3. Verification
+
+### Commands
 
 ```powershell
 cd lean-foundation
@@ -176,11 +178,26 @@ lake exe physics-report
 # 3. Bytecode VM run directly linking PhysicsTree.unified_physics_tree_verified
 lake env lean --run Main.lean
 
-# 4. Paranoid kernels, lake comparator, and con-agua
-#    (On Linux with bubblewrap installed, omit --inadvisably-no-sandbox.
-#     con-agua is the assembly checker; build it with scripts/con-agua.sh.)
+# 4. Paranoid replay of one export (Windows). The CI job below is the full check.
+#    On Linux with bubblewrap, omit --inadvisably-no-sandbox.
 lake check --paranoid --inadvisably-no-sandbox
 ```
+
+### What CI runs
+
+CI is `.github/workflows/ci.yml`. Each tier exports, replays, compares against a frozen file, and runs `con-agua`. Hashes and the export roots are in [`challenge/MANIFEST.md`](./challenge/MANIFEST.md).
+
+The checkers in `lake check --paranoid` are `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, `con-ron --verified`, and Lean's own kernel. `lake check` allows `propext`, `Classical.choice`, and `Quot.sound`. On Lean 4.36.0, `con-leche` and `con-ron` each take one `FILE.ndjson` and have no `--compare`.
+
+**Tier 0.** `foundation.ndjson` is a fresh export of `Foundation.foundation_pulls_away_all_axioms` alone. `lake check --paranoid` and `con-agua` read that file. The log for it is `Uses no axioms`.
+
+`challenge/foundation.ndjson` is the frozen challenge. A second fresh export, `foundation-solution.ndjson`, adds the kernel primitives (`Nat.add` through `outParam`, and the `propext` declaration). `lake comparator --config comparator.json` uses the frozen file as `--challenge-from-export` and the fresh file as `--solution-from-export`. `con-agua --compare` uses the same pair. `comparator.json` names `Challenge` as the challenge module and `Foundation` as the solution. `Challenge.lean` states the theorem with `sorry` and is not imported by the library. The comparator reads the frozen bytes, not a rebuild of `Challenge.lean`.
+
+`semiOutParam` is the identity. It marks a type-class parameter that every instance must fill. It lives in the prelude, and that account mentions `propext`. The checker reports axioms for the whole file, so an export that contains the theorem and `semiOutParam` together prints `Uses axioms: propext` ahead of the theorem. The two Tier 0 files stay separate for that reason. Replacing `challenge/foundation.ndjson` is its own commit. CI checks the SHA-256 `D03E5D534C0D3DFF9E01019FF31F1934E87E8AC7FA3C52CE00B6167B589E30C4`.
+
+**Tier 1.** One fresh export lists `PhysicsTree.unified_physics_tree_verified`, `framework_four_specifications`, the product-Dirac and cycle-cube theorems, the shell and address theorems, `scale_free_inhabitation_factorization`, `scale_free_continuum_limit_inhabits_pure4d`, and `ymSpectralSchwinger_cauchySeq_atMostOne`, plus the same kernel primitives and `Quot`. `ymSpectralSchwinger_cauchySeq_atMostOne` is the proved `n ≤ 1` Cauchy statement. Nothing else in the list depends on `ScaleFreeZeroModeClosure.lean`, so naming it is what pulls the finite-shell curvature truncation into the replay. The `n ≥ 2` tail remains a field of `YMFlatAnalyticResidual`.
+
+`lake check --paranoid` reads that fresh export. The allow-list is the three standard axioms. `challenge/physicstree.ndjson.gz` is the frozen challenge (raw 385,197,006 bytes, gzip 62,626,714 bytes, SHA-256 `C9000A001B6AE19A40B828E6C2D6211897C2B29A35E3D2612C1F89A9E4085606`). GitHub warns above 50 MB and rejects a blob above 100 MB. CI unzips the gzip and runs `lake comparator --paranoid` with `comparator/tier1.json`, then `con-agua --compare`, frozen file against the fresh export.
 
 ---
 
