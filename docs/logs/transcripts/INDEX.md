@@ -6,6 +6,8 @@ Span: Friday, Dec 4, 2026, 8:27 AM (UTC-6) through Monday, Dec 7, 2026, 11:40 PM
 
 Each `.jsonl` file is one message per line. A line is a user turn or an assistant turn. Assistant turns contain the reply text and the tool calls. Forks are separate files. A fork repeats the parent from the shared opening through the fork point, then diverges. Worker threads sit in `subagents/` under the chat that launched them. Three workers also have their own top-level file, and those copies are not byte-identical to the nested ones, so both are here.
 
+Each transcript also has a `readable.md` next to it (workers: `subagents/readable-xxxxxxxx.md`). That file keeps the prompts and replies in the open and folds each tool call to one line. `render_readable.py` regenerates them. The JSONL remains the original, including full tool arguments.
+
 These files do not contain a separate hidden reasoning channel. Cursor did not write one into this export. Where a reply mixed later reasoning into the saved assistant text, that text is still in the file. The curated notes in the parent `docs/logs/` folder quote only the user-facing part.
 
 Not in this bundle:
