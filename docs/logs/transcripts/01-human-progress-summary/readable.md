@@ -79,22 +79,11 @@ with a roadmap file. basically a directory so we can work here with source mater
 
 The foundation file should be the translation that pulls away all axioms. At the end it should report a print-out of all recoverable physics, including yang-mills mass gap as theorem.
 
-<details>
-<summary>Attached context stored with this prompt</summary>
+The two images attached to this prompt:
 
-```
-[Image]
-[Image]
-<image_files>
-The following images were provided by the user and saved to disk for future use:
-1. C:\Users\Tristan\.cursor\projects\c-Users-Tristan-physics-test/assets/c__Users_Tristan_AppData_Roaming_Cursor_User_workspaceStorage_2d59c20c1bcff54c993ac189387cf843_images_AI-prompt-c887b7f7-e2f9-42f3-a195-102f44e3b8f3.jpg
-2. C:\Users\Tristan\.cursor\projects\c-Users-Tristan-physics-test/assets/c__Users_Tristan_AppData_Roaming_Cursor_User_workspaceStorage_2d59c20c1bcff54c993ac189387cf843_images_physical-law-3bf4882a-4b40-47ed-8701-cf78a4c50e16.png
+![First-principles engineering challenge](figures/first-principles-challenge.jpg)
 
-These files can be read with tools, copied to other locations, or attached to subagents using the file_attachments parameter.
-</image_files>
-```
-
-</details>
+![Physical law tree](figures/physical-law.png)
 
 **Analyzing Current Task**
 

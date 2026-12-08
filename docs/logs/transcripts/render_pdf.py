@@ -67,6 +67,7 @@ pre code { background: transparent; padding: 0; }
 .tools p { margin: 0.2em 0 0.4em; font-size: 0.92em; color: #333; }
 ul { margin-top: 0.3em; }
 a { color: #163e73; text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; margin: 0.8em 0 1.2em; }
 """
 
 
@@ -90,7 +91,23 @@ def escape_html_outside_fences(text: str) -> str:
     return "".join(out)
 
 
-def to_html(md_text: str, title: str) -> str:
+IMG_RE = re.compile(r'(<img\b[^>]*\bsrc=")([^"]+)(")')
+
+
+def absolutize_images(html: str, md_path: Path) -> str:
+    def repl(match: re.Match) -> str:
+        src = match.group(2)
+        if src.startswith(("http://", "https://", "file:", "data:")):
+            return match.group(0)
+        target = (md_path.parent / src).resolve()
+        if not target.exists():
+            return match.group(0)
+        return match.group(1) + target.as_uri() + match.group(3)
+
+    return IMG_RE.sub(repl, html)
+
+
+def to_html(md_text: str, title: str, md_path: Path | None = None) -> str:
     md_text = md_text.replace(
         "Tool calls are folded to one line each. Full arguments stay in the JSONL.",
         "Tool calls are listed under each reply. Full arguments stay in the JSONL.",
@@ -100,6 +117,8 @@ def to_html(md_text: str, title: str) -> str:
         prepared,
         extensions=["fenced_code", "tables", "sane_lists"],
     )
+    if md_path is not None:
+        body = absolutize_images(body, md_path)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -151,7 +170,7 @@ def main() -> None:
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     for md_path in sources:
         title = pdf_name(md_path).removesuffix(".pdf")
-        html = to_html(md_path.read_text(encoding="utf-8"), title)
+        html = to_html(md_path.read_text(encoding="utf-8"), title, md_path)
         html_path = PDF_DIR / (title + ".html")
         pdf_path = PDF_DIR / (title + ".pdf")
         html_path.write_text(html, encoding="utf-8", newline="\n")
