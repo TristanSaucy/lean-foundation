@@ -133,12 +133,48 @@ def to_html(md_text: str, title: str, md_path: Path | None = None) -> str:
 """
 
 
+# Reading order. The first number is the conversation, the second is the
+# piece inside it, earliest first. Filenames sort in that order.
+PDF_NAMES = {
+    "01-human-progress-summary/readable.md": "01-01-human-progress",
+    "01-human-progress-summary/subagents/readable-31776e1a.md": "01-02-hierarchy-search",
+    "01-human-progress-summary/subagents/readable-75978ead.md": "01-03-lean-toolchain",
+    "01-human-progress-summary/subagents/readable-6734d232.md": "01-04-prologue-notes",
+    "02-clay-specifications-closure/readable.md": "02-01-clay-closure",
+    "03-clay-closure-publish/readable.md": "02-02-clay-publish-branch",
+    "02-clay-specifications-closure/subagents/readable-43e34cb1.md": "02-03-pure4d-path",
+    "02-clay-specifications-closure/subagents/readable-0d14cca1.md": "02-04-ym21-residual",
+    "04-the-sentence-a/readable.md": "03-01-the-sentence",
+    "05-the-sentence-b/readable.md": "03-02-the-sentence-fork",
+    "06-log-analysis-calming/readable.md": "04-01-log-analysis",
+    "07-inhabit-schwinger/readable.md": "05-01-inhabit-schwinger",
+    "08-llm-prompt-calming/readable.md": "06-01-calming-prompt",
+    "09-llm-prompt-calming-fork-1/readable.md": "06-02-calming-fork-to-129pm",
+    "10-llm-prompt-calming-fork-2/readable.md": "06-03-calming-fork-to-500pm",
+    "08-llm-prompt-calming/subagents/readable-9fc0ba19.md": "06-04-preflight-schwinger",
+    "08-llm-prompt-calming/subagents/readable-1b78b33c.md": "06-05-smear-worker",
+    "14-zero-mode-worker-smear/readable.md": "06-06-smear-worker-standalone",
+    "08-llm-prompt-calming/subagents/readable-abac30dd.md": "06-07-zero-mode-214pm",
+    "08-llm-prompt-calming/subagents/readable-443e5e71.md": "06-08-zero-mode-315pm",
+    "08-llm-prompt-calming/subagents/readable-52d451eb.md": "06-09-build-worker",
+    "15-zero-mode-worker-build/readable.md": "06-10-build-worker-standalone",
+    "08-llm-prompt-calming/subagents/readable-094c0786.md": "06-11-zero-mode-457pm",
+    "11-closure-prompt/readable.md": "07-01-closure-prompt",
+    "11-closure-prompt/subagents/readable-b240c896.md": "07-02-one-theorem",
+    "11-closure-prompt/subagents/readable-33a2eb93.md": "07-03-seven-sorries",
+    "11-closure-prompt/subagents/readable-9731b66d.md": "07-04-estimates-worker",
+    "16-zero-mode-worker-estimates/readable.md": "07-05-estimates-standalone",
+    "12-continuum-physics/readable.md": "08-01-continuum-physics",
+    "13-continuum-physics-fork/readable.md": "08-02-continuum-physics-fork",
+}
+
+
 def pdf_name(md_path: Path) -> str:
-    if md_path.parent.name == "subagents":
-        session = md_path.parent.parent.name
-        suffix = md_path.stem.removeprefix("readable-")
-        return f"{session}-{suffix}.pdf"
-    return f"{md_path.parent.name}.pdf"
+    key = md_path.relative_to(ROOT).as_posix()
+    stem = PDF_NAMES.get(key)
+    if stem is None:
+        raise KeyError(f"no reading-order name for {key}")
+    return stem + ".pdf"
 
 
 def print_pdf(html_path: Path, pdf_path: Path) -> None:
