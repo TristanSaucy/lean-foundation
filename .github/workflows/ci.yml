@@ -36,13 +36,18 @@ jobs:
         run: |
           export PATH="$HOME/.elan/bin:$(lean --print-prefix)/bin:$PATH"
           ulimit -s unlimited || true
+          # The kernel replay and con-agua see only the zero-axiom theorem.
+          # The comparator also needs the kernel primitives, and those mention propext.
+          lake env leanexport Foundation -- \
+            Foundation.foundation_pulls_away_all_axioms \
+            > foundation.ndjson
           lake env leanexport Foundation -- \
             Foundation.foundation_pulls_away_all_axioms \
             Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod \
             Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight \
             String.ofList Char.ofNat List eagerReduce Nat String String.mk Char \
             optParam autoParam semiOutParam outParam propext \
-            > foundation.ndjson
+            > foundation-comparator.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
             echo "Running lake check and lake comparator inside bubblewrap..."
@@ -52,8 +57,8 @@ jobs:
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=foundation.ndjson
           lake comparator --config comparator/tier0.json "${SANDBOX[@]}" \
-            --challenge-from-export=foundation.ndjson \
-            --solution-from-export=foundation.ndjson
+            --challenge-from-export=foundation-comparator.ndjson \
+            --solution-from-export=foundation-comparator.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/foundation.ndjson"
 
