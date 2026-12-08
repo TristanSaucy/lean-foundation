@@ -133,8 +133,10 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
+          gzip -dc challenge/physicstree.ndjson.gz > physicstree-challenge.ndjson
+          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="C9000A001B6AE19A40B828E6C2D6211897C2B29A35E3D2612C1F89A9E4085606"; assert d==pinned, d; print("frozen tier1 challenge", d)'
           lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
-            --challenge-from-export=physicstree.ndjson \
+            --challenge-from-export=physicstree-challenge.ndjson \
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh
-          ./scripts/con-agua.sh "$PWD/physicstree.ndjson"
+          ./scripts/con-agua.sh "$PWD/physicstree.ndjson" "$PWD/physicstree-challenge.ndjson"
