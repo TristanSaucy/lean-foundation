@@ -9,7 +9,7 @@ on:
 
 jobs:
   tier0-paranoid-kernels:
-    name: Tier 0 Zero-Axiom & 6-Kernel Paranoid Check
+    name: Tier 0 Zero-Axiom, Comparator & Paranoid Kernels
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -32,16 +32,26 @@ jobs:
           lake build Foundation foundation-report
           lake exe foundation-report
 
-      - name: 6-Kernel Paranoid Verification (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
+      - name: 6-Kernel Paranoid Verification, lake comparator, and con-agua
         run: |
           export PATH="$HOME/.elan/bin:$(lean --print-prefix)/bin:$PATH"
+          ulimit -s unlimited || true
+          lake env leanexport Foundation -- \
+            Foundation.foundation_pulls_away_all_axioms \
+            > foundation.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
-            echo "Running lake check --paranoid inside bubblewrap sandbox..."
-            lake check --paranoid
+            SANDBOX=()
+            echo "Running lake check and lake comparator inside bubblewrap..."
           else
-            echo "Runner host restricts nested userns; running lake check --paranoid in isolated CI VM..."
-            lake check --paranoid --inadvisably-no-sandbox
+            SANDBOX=(--inadvisably-no-sandbox)
+            echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
+          lake check --paranoid "${SANDBOX[@]}" --from-export=foundation.ndjson
+          lake comparator --config comparator/tier0.json --paranoid "${SANDBOX[@]}" \
+            --challenge-from-export=foundation.ndjson \
+            --solution-from-export=foundation.ndjson
+          chmod +x scripts/con-agua.sh
+          ./scripts/con-agua.sh "$PWD/foundation.ndjson"
 
   tier1-physicstree:
     name: Tier 1 PhysicsTree (Mathlib v4.36.0 & Kernel Replay)
@@ -73,7 +83,7 @@ jobs:
           lake exe physics-report
           lake env lean Main.lean
 
-      - name: Export & lake check --paranoid (6-Kernel Replay of PhysicsTree)
+      - name: Export, 6-kernel replay, lake comparator, and con-agua
         run: |
           TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
           export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
@@ -89,6 +99,7 @@ jobs:
             PhysicsTree.Spectral.product_dirac_generates_dynamics \
             PhysicsTree.Gauge.scale_free_inhabitation_factorization \
             PhysicsTree.Gauge.scale_free_continuum_limit_inhabits_pure4d \
+            PhysicsTree.Gauge.ymSpectralSchwinger_cauchySeq_atMostOne \
             PhysicsTree.Core.icoshell_golden_axis \
             PhysicsTree.Core.gauge_mirror_three_factors \
             PhysicsTree.Core.residual_algebra_address_anchor \
@@ -98,9 +109,15 @@ jobs:
             > physicstree.ndjson
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
-            echo "Running lake check --paranoid inside bubblewrap sandbox..."
-            lake check --paranoid --from-export=physicstree.ndjson
+            SANDBOX=()
+            echo "Running lake check and lake comparator inside bubblewrap..."
           else
-            echo "Runner host restricts nested userns; running lake check --paranoid in isolated CI VM..."
-            lake check --paranoid --inadvisably-no-sandbox --from-export=physicstree.ndjson
+            SANDBOX=(--inadvisably-no-sandbox)
+            echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
+          lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
+          lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
+            --challenge-from-export=physicstree.ndjson \
+            --solution-from-export=physicstree.ndjson
+          chmod +x scripts/con-agua.sh
+          ./scripts/con-agua.sh "$PWD/physicstree.ndjson"

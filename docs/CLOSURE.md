@@ -35,4 +35,4 @@ The integers of the icosahedral shell are the labels along the loop. `A₄` give
 
 The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus, the Schwartz Euclidean package — are the growth of the loop. The joint theorem is the place they are read together.
 
-Open analytic residuals are structures in `held/ScaleFreeZeroModeClosure.lean`, outside the library. No term of `YMFlatAnalyticResidual` is constructed.
+`ContinuumPackages.read` in `PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean` projects the scale-free limit and `YMFlatAnalyticResidual` onto the lattice-free spectral object, the pure `n = 0` inhabitation, and the `ℝ⁴` zero-mode record. No term of either residual is constructed.

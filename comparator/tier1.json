@@ -1,0 +1,24 @@
+{
+  "challenge_module": "PhysicsTree",
+  "solution_module": "PhysicsTree",
+  "theorem_names": [
+    "Foundation.foundation_pulls_away_all_axioms",
+    "PhysicsTree.unified_physics_tree_verified",
+    "PhysicsTree.Gauge.framework_four_specifications",
+    "PhysicsTree.Core.reflection_symmetry_from_break",
+    "PhysicsTree.Spectral.productDirac_trace_binomial",
+    "PhysicsTree.Spectral.productDirac_third_trace",
+    "PhysicsTree.Spectral.binomial_cubic_slot_fibonacci",
+    "PhysicsTree.Spectral.product_dirac_generates_dynamics",
+    "PhysicsTree.Gauge.scale_free_inhabitation_factorization",
+    "PhysicsTree.Gauge.scale_free_continuum_limit_inhabits_pure4d",
+    "PhysicsTree.Gauge.ymSpectralSchwinger_cauchySeq_atMostOne",
+    "PhysicsTree.Core.icoshell_golden_axis",
+    "PhysicsTree.Core.gauge_mirror_three_factors",
+    "PhysicsTree.Core.residual_algebra_address_anchor",
+    "PhysicsTree.Core.branchDistance_strong_triangle",
+    "PhysicsTree.Analytic.fibHamiltonian_diagonal_cube",
+    "PhysicsTree.Analytic.fibHamiltonian_trace_cube_of_idempotent"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

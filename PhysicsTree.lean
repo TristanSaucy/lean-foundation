@@ -37,6 +37,7 @@ import PhysicsTree.Gauge.AssembledClayRoutes
 import PhysicsTree.Gauge.ScaleFreeContinuumInhabitation
 import PhysicsTree.Gauge.ScaleFreeContinuumSchwinger
 import PhysicsTree.Gauge.ScaleFreeQuarticZeroMode
+import PhysicsTree.Gauge.ScaleFreeZeroModeClosure
 
 namespace PhysicsTree
 

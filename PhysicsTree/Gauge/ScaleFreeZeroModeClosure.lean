@@ -1,17 +1,17 @@
 /-
-  held/ScaleFreeZeroModeClosure.lean
-  Held out of the library. No `sorry`. The analytic residual is uninhabited.
+  PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean
   ===============================================
+
+  In the library. No `sorry`. The analytic residuals are uninhabited.
 
   Finite-shell `𝔰𝔲(N)` truncation on flat `ℝ⁴`: curvature, transverse modes,
   `O(4)`, finite-`K` OS0/OS3, and the `n ≤ 1` Cauchy and translation statements.
   Those are terms.
 
-  `YMFlatAnalyticResidual` is the rest: the `n ≥ 2` shell tail, the `n ≥ 2`
-  translation defect, the reflection-positivity defect, a positive decay rate,
-  positive variance, a finite excited-energy quotient, and a nonzero Ursell
-  cumulant. The continuum OS transfers read that structure. They do not
-  discharge it.
+  `YMFlatAnalyticResidual` is the curvature-shell residual. `ContinuumPackages`
+  pairs it with `ScaleFreeContinuumSchwingerLimit`. `ContinuumPackages.read`
+  projects that pair to the lattice-free spectral object, the pure `n = 0`
+  inhabitation, and the `ℝ⁴` zero-mode record.
 -/
 
 import PhysicsTree.Gauge.ScaleFreeContinuumSchwinger
@@ -7494,6 +7494,36 @@ theorem massGap_independent_of_excited_data (g : CartanFamily)
     (reconstructWightman_massGap_eq g G.toOSReflectionPackage).1]
   unfold FaithfulJaffeWittenYMData.toOSReflectionPackage
   exact h
+
+/-- The separated continuum packages, held together.
+    `limit` is the scale-free truncation plus its continuum Schwinger datum.
+    `flat` is the curvature-shell analytic residual.
+    `ScaleFreeContinuumSchwingerConvergence.toLimit` is the other spelling of `limit`. -/
+structure ContinuumPackages (g : CartanFamily) (hg : isValidCompactSimple g) where
+  limit : ScaleFreeContinuumSchwingerLimit g
+  flat : YMFlatAnalyticResidual g hg
+
+/-- The three readings of one `ContinuumPackages`. -/
+structure ContinuumReadout (g : CartanFamily) where
+  canonical : CanonicalContinuumSpectralYM g
+  pure4d : Pure4DZeroModeInhabitation g
+  zeroMode : R4ZeroMode g
+
+/-- Read the scale-free limit and the flat residual off one package. -/
+noncomputable def ContinuumPackages.read
+    {g : CartanFamily} {hg : isValidCompactSimple g}
+    (P : ContinuumPackages g hg) : ContinuumReadout g where
+  canonical := P.limit.toCanonical
+  pure4d := scale_free_continuum_limit_inhabits_pure4d g P.limit
+  zeroMode := P.flat.toR4ZeroMode
+
+/-- The extended truncation spelling of the same limit. -/
+noncomputable def ContinuumPackages.ofConvergence
+    {g : CartanFamily} {hg : isValidCompactSimple g}
+    (C : ScaleFreeContinuumSchwingerConvergence g)
+    (flat : YMFlatAnalyticResidual g hg) : ContinuumPackages g hg where
+  limit := C.toLimit
+  flat := flat
 
 end PhysicsTree.Gauge
 

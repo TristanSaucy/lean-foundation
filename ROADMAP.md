@@ -15,7 +15,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 1. **Tier 0 — Zero-Axiom Constructive Inner Ring (`Foundation.lean`, `PhysicsTree/Core/*`, `FoundationMain.lean`)**:
    - **Zero Mathlib imports**. Built purely on Lean 4.36.0's constructive type kernel.
    - **Zero kernel axioms**: `Foundation.foundation_pulls_away_all_axioms` is checked at compile time with `#guard_msgs in #print axioms` to verify `does not depend on any axioms` (no `Classical.choice`, no `propext`, no `Quot.sound`, no `Lean.ofReduceBool` / `native_decide`, and zero `sorry`).
-   - **Paranoid Multi-Kernel Verified (`lake check --paranoid`)**: Independently accepted by all 6 bundled checkers (`leanchecker`, `leanchecker-paranoid` mimalloc-hardened, `lean4lean`, `nanoda`, formally proven-consistent `con-leche --verified`, and Aeneas-verified Rust `con-ron --verified`).
+   - **Paranoid verification (`lake check --paranoid`)**: the bundled checkers `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche --verified`, and `con-ron --verified`, plus Lean's own kernel. The same export is then judged by `lake comparator --paranoid` and by `con-agua` (assembly checker, including its `--compare` mode).
    - Pulls away ZF Regularity (`Acc memH`) and background postulates, proving `M_σ` uniqueness, Pirillo palindrome + flip-flop, exact golden algebra `ℤ[φ]`, Zeckendorf arithmetic, `FFC/NST/MCT/ECT` closure, the `∅–φ` ultrametric tree, the missing-`4` / `L₃ = 3 + 1` dimensional & `91 / 144 / 588` hierarchy, `SU(5) → G_SM` uniqueness, the McKay `2I ↔ Ẽ₈` ladder, and **blind-prediction certification of all `42 + 3 = 45` Standard Model & cosmology observables (`BlindParticles.lean`, `0.046%` RMS)** as zero-axiom consequences of `∅ ⇝ {∅}`.
    - Builds from cold source in `< 5 seconds` with `lake build Foundation foundation-report`.
 
@@ -28,7 +28,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 
 3. **The statement ([`CLOSURE.md`](./docs/CLOSURE.md))**:
    - `framework_four_specifications` is the sentence: the empty word, time reflection on flat `ℝ⁴`, the Wightman mass `b₀(g) · (2 log φ)`, reflection positivity, Euclidean decay, and the pure `n = 0` sector after `R₅ → 0⁺`.
-   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. The uninhabited flat-space residual `YMFlatAnalyticResidual` lives in `held/`, outside the library.
+   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. `ContinuumPackages.read` projects `ScaleFreeContinuumSchwingerLimit` and `YMFlatAnalyticResidual`. Neither residual is inhabited.
    - Manifold spinor instances, heat-kernel asymptotics, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` homogenisation are further structure around that statement.
 
 ### How the shell binds ultrametric, quantum, Dirac, and the zero-mode
@@ -176,8 +176,9 @@ lake exe physics-report
 # 3. Bytecode VM run directly linking PhysicsTree.unified_physics_tree_verified
 lake env lean --run Main.lean
 
-# 4. Paranoid 6-Kernel Verification (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)
-#    (On Linux with bubblewrap installed, omit --inadvisably-no-sandbox)
+# 4. Paranoid kernels, lake comparator, and con-agua
+#    (On Linux with bubblewrap installed, omit --inadvisably-no-sandbox.
+#     con-agua is the assembly checker; build it with scripts/con-agua.sh.)
 lake check --paranoid --inadvisably-no-sandbox
 ```
 
