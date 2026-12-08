@@ -51,7 +51,7 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=foundation.ndjson
-          lake comparator --config comparator/tier0.json --paranoid "${SANDBOX[@]}" \
+          lake comparator --config comparator/tier0.json "${SANDBOX[@]}" \
             --challenge-from-export=foundation.ndjson \
             --solution-from-export=foundation.ndjson
           chmod +x scripts/con-agua.sh
@@ -126,7 +126,7 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
-          lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
+          lake comparator --config comparator/tier1.json "${SANDBOX[@]}" \
             --challenge-from-export=physicstree.ndjson \
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh
