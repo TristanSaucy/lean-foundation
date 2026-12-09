@@ -13,6 +13,6 @@ Lean 4.36.0 `con-leche` and `con-ron` take one `FILE.ndjson`. They have no `--co
 `physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge.
 
 Raw export: 322,508,447 bytes. Gzip: 49,428,743 bytes.
-SHA-256 of the gzip: `EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93`
+SHA-256 of the gzip: `80B4108947E78437631190BB216B45D1557CA44E57AB0EC389775BADF5F0CA5B`
 
 GitHub rejects a blob over 100 MB and warns above 50 MB. The gzip is under the hard limit. CI unzips it and uses that file as the Tier 1 challenge.
