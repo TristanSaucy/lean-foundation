@@ -1,6 +1,6 @@
 # Closure
 
-**Authors:** Tristan Stevens *et al.* · **[Overview](../README.md)** · **[What the Lean code claims](./index.html)** · **[Natural-language proof](../NATURAL_LANGUAGE_PROOF.md)** · **[Session logs](../SESSION_LOGS.md)**
+**Authors:** Tristan Stevens *et al.* · **[Overview](../README.md)** · **[What the Lean code claims](./what_the_lean_code_claims.pdf)** · **[Natural-language proof](../NATURAL_LANGUAGE_PROOF.md)** · **[Session logs](../SESSION_LOGS.md)**
 
 The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat $\mathbb{R}^4$ continuum zero-mode — because that is what the minimal generator forces.
 
@@ -81,7 +81,7 @@ The fields of that term, for every valid `g` and every shell `N`, are:
 
 `sigma_tower_closes_clay_final` is the same proposition under the name `ClayFinalStatement`. The witness is built at shell `N = 0`; `sigmaTowerContinuumOSData` is defined at every `N`.
 
-An `OfficialJaffeWittenClayAt g` contains four things:
+An `OfficialJaffeWittenClayAt g` has exactly four fields, and no others:
 
 1. `continuumOS : ContinuumYangMillsOSData g` — the σ-tower package above.
 2. `wightman : WightmanYangMillsMassGap g` — `reconstructWightman` applied to that package: Hilbert space, vacuum, Dirichlet domain, and `Δ_σ(g) > 0` on the orthogonal complement of the vacuum.
