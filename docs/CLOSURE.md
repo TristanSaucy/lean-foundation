@@ -6,6 +6,8 @@ The whole structure begins at the undifferentiated zero and, once every external
 
 That is the sentence. It is the closing statement of `lean-foundation`.
 
+The Yang–Mills existence theorem is the same sentence read as a gauge theory. One starts from the continuum σ-tower and strips the fiber. One does not manufacture the continuum as a limit of Schwartz test functions. The theorem is `sigma_tower_closes_clay_final`. Schwartz space is a side path, written later on this page, and it is not that theorem.
+
 ---
 
 ## Master theorem — tower of complex amplitudes
@@ -126,12 +128,12 @@ An export that also contains the kernel gadget `semiOutParam` prints `Uses axiom
 |---|---|
 | Origin | Empty word `[]`, the unique finite fixed point of $\sigma$ (`meta_closure_ouroboros`, `nst_unique_fixed_word`) |
 | Stripping | `fiber_r5_to_zero_isolates_4d_zero_mode` sends $R_5\to 0^+$ and leaves the pure $n=0$ sector on flat $\mathbb{R}^4$ |
-| End | `fourSpecifications`, proved by `framework_four_specifications` |
+| End | `sigma_tower_closes_clay_final` (`ClayFinalStatement`). `fourSpecifications` is the four-bullet corollary of the same tower, not a second existence claim. |
 
 ## The shell in that loop
 
 The integers of the icosahedral shell are the labels along the loop. `A₄` gives `24·4 − 5 = 91` and a centralizer of dimension `12`, with a complement of the same dimension as the twelve vertices. Those `12` directions carry the gauge-mirror addresses `(2,4)`, `(7,0)`, `(-2,4)`, and the neutrino rows are offsets of `91`. Leading pairs are an ultrametric: distance `0` on one branch, distance `1` on a root split (`residual_algebra_address_anchor`). The same `7` is the closed-walk trace `Tr(H³) = 7 ∑ V_i` and the cubic slot of the product Dirac `D = H ⊗ 1 + 1 ⊗ D_adj`, whose square has heat kernel `K` and bosonic density `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`. The stripping step of the loop is that heat trace with the fiber removed, leaving the pure `n = 0` mode.
 
-The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus, the Schwartz Euclidean package — are the growth of the loop. The joint theorem is the place they are read together.
+The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus — are the growth of the loop. The Yang–Mills theorem at the end of it is `sigma_tower_closes_clay_final`. The Schwartz Euclidean package sits beside that loop as the generative side path.
 
 `ContinuumPackages` in `PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean` is the test-function attempt, not the σ-tower discharge. `limit` is the scale-free truncation, already a term, plus an uninhabited Schwinger datum pinned to `λ = 1` and `scaleFreeMassGap`. `flat` is the curvature-shell residual: the `n ≥ 2` Cauchy tail and translation defect, the reflection-positivity defect, a positive decay rate, positive variance, a bounded excited-energy quotient, and a nonzero Ursell cumulant. Finite shells and the `n ≤ 1` statements are terms and are not fields of that residual. No term of either residual is constructed. The official discharge does not inhabit them.

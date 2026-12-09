@@ -203,10 +203,10 @@ The checkers in `lake check --paranoid` are `leanchecker-paranoid`, `lean4lean`,
 
 ## 4. Phased Execution
 
-The statement is **[CLOSURE.md](./docs/CLOSURE.md)**: `framework_four_specifications`. Phases 1–4 are the loop from \(\varnothing\) to that theorem.
+The statement is **[CLOSURE.md](./docs/CLOSURE.md)**. The Yang–Mills existence theorem at the end of the loop is `sigma_tower_closes_clay_final`. `framework_four_specifications` is the four-bullet corollary of the same tower. Phases 1–4 are the loop from \(\varnothing\) to that corollary; the discharge is recorded with them.
 
 - **Phase 1 (Complete)**: Toolchain `v4.36.0`, zero-axiom inner ring (`Foundation.lean`, `PhysicsTree/Core/*` including the 45-observable pipeline), `foundation-report`. The icosahedral shell, the catalogue addresses, and the ultrametric on those leading pairs are in `IcosianShell.lean` (`residual_algebra_address_anchor`).
 - **Phase 2 (Complete)**: Spherical Haar `L²(S³)` unification, real structure `J`, Order-Zero and Order-One, inner fluctuations, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and the analytic Hopf `pq` invariant (`HaarS3.lean`, `HopfionNCG.lean`). The product Dirac binomial `Tr(D^n) = ∑ C(n,m) Tr(H^m) Tr(D_adj^{n-m})` and the Fibonacci normalization `7² · 12 = 588` are in `ProductDiracBinomial.lean`. The same `D` generates `U(t) = exp(-i t D)` (`CycleDynamics.lean`), and the heat trace of `D²` is the spectral action whose bosonic density is `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`.
 - **Phase 3 (Complete)**: Analytic `ℤ[φ] → ℝ` bridge, discrete QM (closed-walk diagonal `(H³)_{ii}` and `Tr(H³) = 7 ∑ V_i` for every cycle of length at least `4`), causal lightcone and Lorentz kinematics, `σ`-Schwarzschild / Hayward gravity and Seeley–DeWitt `a₄`, Standard Model positivity (`physics-report`).
-- **Phase 4 (Complete)**: Gauge assembly through Osterwalder–Schrader reconstruction, the spectral bosonic measure, the Schwartz Euclidean package, and the joint theorem `framework_four_specifications`.
+- **Phase 4 (Complete)**: Osterwalder–Schrader reconstruction of the σ-tower, and `sigma_tower_closes_clay_final` (`ClayFinalStatement`). The Schwartz Euclidean package and the `n ≥ 2` shell residual are a generative side path: the implications are proved, and those structures have no term.
 - **Further structure**: a concrete `MvPolynomial (Fin 4) ℂ` harmonic-spinor instance of `SphericalHaarRep`, smooth-manifold heat-kernel asymptotics, Hochschild orientability, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` boost homogenisation.

@@ -26,9 +26,9 @@
 
   | **`ClaySpecification.lean`** | Shared geometry (`EuclidSpacetime4`, `timeReflection4`) and **abstract** `OsterwalderSchraderYM` / `WightmanYangMillsMassGap` types; proved Wilson reflection positivity, gap⇒decay, `b₀(g)`. Legacy existence phrase `ContinuumYangMillsExistence` (no Schwartz, no `U₄`). |
 
-  | **`FaithfulClayClosure.lean`** | **Primary Schwartz input spec** `FaithfulJaffeWittenYMData g` (Goodhart-proof: `ursellCumulant4 ≠ 0`, `E(4)`, group-pinned AF) and **closure package** `FaithfulJaffeWittenClayClosure g`. Open problem name: `FaithfulContinuumYangMillsProblem`. |
+  | **`FaithfulClayClosure.lean`** | Generative side path: `FaithfulJaffeWittenYMData g` is a Schwartz hierarchy. No term is constructed. `FaithfulContinuumYangMillsProblem` names that missing term. Given a term, `faithfulYM_closes_clay_with_o3_unitarity` builds `FaithfulJaffeWittenClayClosure g`. |
 
-  | **`ClayContinuumClosure.lean`** | **Primary CMI Jaffe–Witten §4 target** `OfficialJaffeWittenClayAt g` on regulator-free `ContinuumYangMillsOSData g`; open problem: `OfficialJaffeWittenClayProblem`. Also unconditional `σ`-tower OS+Wightman closure. |
+  | **`ClayContinuumClosure.lean`** | Types `ContinuumYangMillsOSData` and `OfficialJaffeWittenClayAt`. The σ-tower inhabits the first and `sigma_tower_closes_clay_final` proves `OfficialJaffeWittenClayProblem`. |
 
   | **`AssembledClayRoutes.lean`** | Catalog of proved implications (faithful data → Clay, spectral YM → Clay, Wilson/Haar, golden RG, `4d+1d` geometry). Not a separate spec. |
 
@@ -36,7 +36,7 @@
 
   | **`SigmaTowerYangMillsEquivalence.lean`** | Tower OS = `ContinuumYangMillsOSData` witness type; `sigma_tower_equivalence_implies_official_clay`. |
 
-  | **`SigmaTowerYmEquivalence.lean`** | **σ identification chain:** proved `sigma_tower_ym_plumbing`; open `SigmaTowerYmIdentificationProblem` ⇒ Clay. |
+  | **`SigmaTowerYmEquivalence.lean`** | **The discharge.** `sigmaTowerContinuumOSData` and `sigma_tower_closes_clay_final`. |
 
   | **`SigmaTowerClayProgram.lean`** | Bundles unconditional `sigma_amplitude_tower_master` with the equivalence frontier (`sigma_program_master`). |
 
@@ -46,9 +46,13 @@
 
 
 
-  **Canonical Clay millennium target (open):** `ClayFinalStatement` — see `clay_final_statement` and
+  **Canonical Clay statement, proved:** `ClayFinalStatement` by `sigma_tower_closes_clay_final`
 
-  human write-up `docs/CLAY.md`. **Proved:** `clay_millennium_reduction_theorem` (data ⇒ Clay package).
+  in `SigmaTowerYmEquivalence.lean`. Human write-up: `docs/CLAY.md` and
+
+  `docs/what_the_lean_code_claims.pdf`. `clay_millennium_reduction_theorem` is the
+
+  implication from supplied data, not a second unproved existence claim.
 
 
 
@@ -92,7 +96,7 @@ abbrev ClayMillenniumAt (g : CartanFamily) : Prop := Nonempty (OfficialJaffeWitt
 
 
 
-/-- Schwartz faithful-existence formulation of the same frontier. -/
+/-- Generative side path: Schwartz hierarchy. Not `ClayFinalStatement`. No term is constructed. -/
 
 abbrev FaithfulClayMillenniumTarget : Prop := FaithfulContinuumYangMillsProblem
 

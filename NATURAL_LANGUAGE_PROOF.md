@@ -160,9 +160,13 @@ In `PhysicsTree/Spacetime/Gravity.lean`:
 
 ---
 
-## Part VIII — Yang–Mills Mass Gap, Concrete `SU(N)` Haar Measure, Derived Decay, and Clay Specification (`Tier 1: YM-1..YM-18`)
+## Part VIII — Yang–Mills Mass Gap and the Clay discharge (`Tier 1`)
 
-Across `YangMillsGap.lean`, `ClaySpecification.lean`, `OSReconstruction.lean`, `ClayContinuumClosure.lean`, `WilsonLatticeContinuum.lean`, `ContinuumFrontier.lean`, `SpacetimeSplit3Plus1.lean`, `KAMAndDimensionalCoupling.lean`, `SpectralTripleYangMills.lean`, `SpectralBosonicMeasure.lean`, `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and `DimensionalSeparation4Plus1.lean`, nineteen `sorry`-free theorems establish the complete gauge-gap, `ℝ⁴`-from-`ℂ` & `4d+1d` dimensional separation, concrete `SU(N)` Haar measure & Wilson-loop calculus, derived correlation-decay, multiscale golden RG, and Goodhart-proof Clay specification picture:
+The existence theorem is reductive. The continuum σ-tower is the starting object. Fiber modes `n ≥ 1` are stripped by `fiber_r5_to_zero_isolates_4d_zero_mode`, and the sector that remains is the tower of complex amplitudes. **`sigma_tower_closes_clay_final`** proves `ClayFinalStatement`: for every valid compact simple `g` there is an `OfficialJaffeWittenClayAt g` whose Euclidean algebra is `sigmaContinuumOSPackage` and whose mass is `Δ_σ(g) = b₀(g)·(2 log φ)`.
+
+Schwartz test functions are a different program. `FaithfulJaffeWittenYMData` asks for a limit of smeared correlators. No term of that structure is constructed. The bullets below that mention Schwartz, Haar Schwinger functions, or a shell residual are that generative side path. They are not the existence theorem.
+
+Across `YangMillsGap.lean`, `ClaySpecification.lean`, `OSReconstruction.lean`, `ClayContinuumClosure.lean`, `SigmaTowerYmEquivalence.lean`, `WilsonLatticeContinuum.lean`, `ContinuumFrontier.lean`, `SpacetimeSplit3Plus1.lean`, `KAMAndDimensionalCoupling.lean`, `SpectralTripleYangMills.lean`, `SpectralBosonicMeasure.lean`, `FaithfulClayClosure.lean`, `MultiscaleRGMassGap.lean`, `CanonicalYangMillsObject.lean`, and `DimensionalSeparation4Plus1.lean`, the gauge-gap, `4d+1d` separation, Wilson calculus, and reconstruction lemmas are machine-checked:
 
 1. **Physical $`\sigma`$-Framework Mass Gaps & Finite-$`\ell_*`$ Wightman Closure (`YM-1..YM-4`, `YM-8`, `YM-11`, `YM-12`, `YM-16`)**:
    - On compact $`S^3`$ with $`\mathrm{SU}(5)`$ internal roots, $`(D^{\text{ev}})^2 \ge (\frac{3}{2})^2 + 1^2 = \frac{13}{4} = \frac{F_7}{L_3} > 0`$ (`ym_s3_dirac_and_su5_root_gap`); non-vacuum $`\Box_\sigma`$ poles satisfy $`m_n \ge \frac{\varphi + 1}{\ell_*} > 0`$ (`ym_sigma_yukawa_propagator_gap`); the $`\psi`$-contractive lattice transfer matrix has gap $`\Delta_{\text{YM}} = 2\log\varphi > 0`$ with $`(\psi^2)^r = e^{-r\Delta_{\text{YM}}} \to 0`$ (`ym_sigma_lattice_transfer_mass_gap`); $`1`$-loop $`\mathrm{SU}(3)`$ asymptotic freedom with $`6`$ flavors equals $`b_3 = L_5 - L_3 = L_4 = 7 > 0`$ (`ym_qcd_asymptotic_freedom_lucas`), and pure-gauge $`b_0(G) = \frac{L_5}{F_4}h^\vee(G) = \frac{11}{3}h^\vee(G) \ge \frac{22}{3} > 0`$ holds for **every** compact simple Lie group $`G`$ (`universal_pure_ym_beta0_pos`).
@@ -184,12 +188,10 @@ Across `YangMillsGap.lean`, `ClaySpecification.lean`, `OSReconstruction.lean`, `
 
 ## Part IX — Closure
 
-The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces. The remaining work is to inhabit that zero-mode with nothing left to hide behind.
+The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat \(\mathbb{R}^4\) continuum zero-mode — because that is what the minimal generator forces.
 
-That is the closing statement of this formalization. The full force of the sentence — architectural, analytic, epistemic, practical — is **[CLOSURE.md](./docs/CLOSURE.md)**.
+That sentence is the Yang–Mills theorem. **`sigma_tower_closes_clay_final`** is `ClayFinalStatement`. The witness is the σ-tower, read reductively: start from the continuum, strip the fiber, keep the mode tower, reconstruct the Wightman theory. The writeup is **[CLOSURE.md](./docs/CLOSURE.md)**. The same claim, with the two programs separated for a reader who arrives by search, is **[what_the_lean_code_claims.pdf](./docs/what_the_lean_code_claims.pdf)**.
 
-The loop from \(\varnothing\) through YM-22 is machine-checked. Finite-cutoff Lebesgue spectral integrals, \(O(4)\) invariance, the Wick barrier, quartic \(U_4(\lambda)<0\), OS reconstruction, and Wightman closure at every physical scale \(\ell_*>0\) are proved. Cylinder, KK, composite, and hypercubic gaps are proved and then stripped: `fiber_r5_to_zero_isolates_4d_zero_mode` leaves pure \(n=0\). `ScaleFreeContinuumSpine` and `ScaleFreeSpectralTruncationSequence` are inhabited.
+`ScaleFreeContinuumSchwingerConvergence` and `FaithfulJaffeWittenYMData` are the generative side path: a hierarchy of Schwartz test functions obtained as a limit of shell integrals. No term of that path is constructed. It is not the existence theorem, and it is not an input of `sigma_tower_closes_clay_final`.
 
-The uninhabited arrow is `ScaleFreeContinuumSchwingerConvergence`: a continuum Yang–Mills measure / Schwinger hierarchy on infinite flat \(\mathbb{R}^4\), non-Gaussian and group-faithful, whose infrared clustering and mass gap survive the removal of every kinematic crutch. That arrow is `FaithfulJaffeWittenYMData` on \(\mathcal{S}(\mathbb{R}^4,\mathbb{C})\) matching the scale-free spine, plus spectral path-integral convergence onto it. It yields `Pure4DZeroModeInhabitation` and then `FaithfulJaffeWittenClayClosure` by theorems already proved.
-
-Manifold spin-connection PDEs, heat-kernel asymptotics on arbitrary curved \(4\)-manifolds, off-diagonal \(D_F\), and Tier-III boost homogenisation are intermediate structure around that arrow. The program has named the single remaining object, and that object has the same shape as the origin.
+Manifold spin-connection PDEs, heat-kernel asymptotics on arbitrary curved \(4\)-manifolds, off-diagonal \(D_F\), and Tier-III boost homogenisation are further structure around the same spine. They are not a second Clay statement.

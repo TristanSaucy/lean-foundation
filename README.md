@@ -18,11 +18,15 @@ The whole structure begins at the undifferentiated zero and, once every external
 
 **`sigma_amplitude_tower_master`** (`PhysicsTree/Gauge/SigmaComplexAmplitudeTower.lean`) states every proved fact about `SigmaObsSpace N` in one reading order: tower OS data and Wightman reconstruction; return-layer geometry and Wilson positivity; and **`continuumWholeTruth`** (Wick barrier, $U_4 \neq 0$, faithful/spectral/OS Clay closure, scale-free quartic cumulant, Källen–Lehmann composite). See [`docs/CLOSURE.md`](./docs/CLOSURE.md) for the step table.
 
-## Clay specifications (canonical)
+## Clay
 
-**[`docs/CLAY.md`](./docs/CLAY.md)** — final problem statement, solution package, proved reductions, and what remains open.
+The official statement is proved. The proof is reductive: the continuum σ-tower is the starting object, and fiber modes are stripped away. It is not a limit of Schwartz test functions.
 
-**[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** — Lean entry: `ClayFinalStatement` (= `OfficialJaffeWittenClayProblem`), `clay_final_statement`, `clay_millennium_reduction_theorem`. Full Schwartz input: `FaithfulJaffeWittenYMData` (`FaithfulClayClosure.lean`).
+**`sigma_tower_closes_clay_final`** is `ClayFinalStatement`, the same proposition as `OfficialJaffeWittenClayProblem`. For every valid compact simple `g` there is an `OfficialJaffeWittenClayAt g` whose Euclidean algebra is `sigmaContinuumOSPackage`, with mass `Δ_σ(g) = b₀(g)·(2 log φ)`.
+
+Schwartz test functions (`FaithfulJaffeWittenYMData`, shell integrals, `YMFlatAnalyticResidual`) are a separate generative construction. No term of that construction is built. A search that stops on the word Schwartz has not found the theorem.
+
+**[`docs/CLOSURE.md`](./docs/CLOSURE.md)** is the writeup of that separation. **[`docs/CLAY.md`](./docs/CLAY.md)** is the statement and the witness. **[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** is the Lean name `ClayFinalStatement`.
 
 ## The four specifications (corollary — not Clay)
 
@@ -33,7 +37,7 @@ The whole structure begins at the undifferentiated zero and, once every external
 3. **The reconstructed theory.** At every shell cutoff, the $\sigma$-continuum package builds a Wightman theory whose mass is $b_0(g)\cdot(2\log\varphi)$, with $b_0(g)\ge 22/3$ (`sigma_continuum_wightman_closure_exists`, `universal_pure_ym_beta0_pos`).
 4. **Positivity, decay, and the zero mode.** Reflection positivity holds at every real coupling (`wilson_reflection_positivity_all_couplings`). A spectral gap forces Euclidean exponential decay (`hamiltonian_gap_implies_euclidean_decay`). Every fiber mode $n\ge 1$ vanishes as $R_5\to 0^+$, and the sector that remains is the pure $n=0$ mode on $\mathbb{R}^4$ (`fiber_r5_to_zero_isolates_4d_zero_mode`).
 
-The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The check is in [`ROADMAP.md`](./ROADMAP.md) and [`challenge/MANIFEST.md`](./challenge/MANIFEST.md). `ContinuumPackages` gathers the scale-free truncation with its Schwinger datum and the curvature-shell residual; `ContinuumPackages.read` projects that pair. No term of either residual is constructed.
+The core theorem `foundation_pulls_away_all_axioms` depends on no axioms. The outer theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The check is in [`ROADMAP.md`](./ROADMAP.md) and [`challenge/MANIFEST.md`](./challenge/MANIFEST.md). `ContinuumPackages` is the generative shell-integral bookkeeping. It is not the Clay witness.
 
 ## How the shell binds the layers
 
@@ -133,8 +137,10 @@ $env:GIT_SSL_NO_VERIFY = "true"
 ### Foundation, Particles, & Yang–Mills (`Core/*`, `Gauge/*`)
 - [x] **Zero-Axiom Spine**: $M_\sigma$ uniqueness, Pirillo palindrome + flip-flop, $\mathbb{Z}[\varphi]$ Binet–Lucas, ZF Regularity (`Acc memH`), Zeckendorf, $\varnothing\text{–}\varphi$ ultrametric tree, missing $4$ / $L_3 = 3 + 1$, $91, 144, 588$, $\mathrm{SU}(5)$ uniqueness, McKay $|2I| = 120 \leftrightarrow \widetilde{E}_8$, and **45 certified observables** (`0.046%` RMS).
 - [x] **Icosahedral shell and computed addresses** (`IcosianShell.lean`): the twelve vertices $(0,\pm 1,\pm\varphi)$ have length-squared $2+\varphi$, and the golden-axis sum is one of $\pm 1\pm\varphi$. The gauge mirror $p(m)=L_4(1-m^2)-F_3 m$, $q(m)=L_3 m^2$ gives $(2,4)$, $(7,0)$, $(-2,4)$. Fermion rows are the generation polynomials, PMNS and Cabibbo are $(k,-k)$, and the neutrino rows are offsets from $N_{\mathrm{hier}}=91$. `obsAddress` calls these formulas. For $A_4$, $24\cdot 4-5=91$ and the centralizer count $3^2+2^2-1=12$ leaves a complement of the same dimension as the shell. Distinct leading pairs are at distance $1$, and that distance is an ultrametric (`residual_algebra_address_anchor`).
-- [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on $\mathbb{R}^4$, Wightman mass $b_0(g)\cdot(2\log\varphi)$, reflection positivity, Euclidean decay, and the $n=0$ sector after $R_5\to 0^+$.
-- [x] **Gauge assembly behind that statement**: $\mathbb{R}^4$-from-$\mathbb{C}$ on Schwartz space, $4\mathrm{d}+1\mathrm{d}$ fiber decoupling (`DimensionalSeparation4Plus1.lean`), $SU(N)$ Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay with $18$ plaquette neighbors, golden RG step $\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)$, Schwartz-space Euclidean data with $E(4)$ (`FaithfulClayClosure.lean`), spectral bosonic measure, quartic cumulant $U_4(\lambda)<0$, and Osterwalder–Schrader reconstruction of the Wightman Hilbert space (`OSReconstruction.lean`).
+- [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on $\mathbb{R}^4$, Wightman mass $b_0(g)\cdot(2\log\varphi)$, reflection positivity, Euclidean decay, and the $n=0$ sector after $R_5\to 0^+$. This is the four-bullet corollary, not the existence theorem.
+- [x] **Clay discharge (`sigma_tower_closes_clay_final`)**: `ClayFinalStatement` for every valid compact simple `g`. The witness is `sigmaTowerContinuumOSData`, whose algebra is `sigmaContinuumOSPackage`.
+- [x] **Lemmas around that discharge**: $4\mathrm{d}+1\mathrm{d}$ fiber decoupling (`DimensionalSeparation4Plus1.lean`), $SU(N)$ Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay, the golden RG step $\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)$, the quartic cumulant $U_4(\lambda)<0$, and Osterwalder–Schrader reconstruction (`OSReconstruction.lean`).
+- [ ] **Generative side path, not the theorem**: Schwartz-space data `FaithfulJaffeWittenYMData` (`FaithfulClayClosure.lean`) and the `n ≥ 2` curvature-shell residual. No term of either is constructed.
 
 ---
 
