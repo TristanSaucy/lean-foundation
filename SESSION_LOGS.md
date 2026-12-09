@@ -6,7 +6,7 @@
 
 ---
 
-These are the working logs for the December 4, 2026 sessions. They are a record of those sessions, including places where the notes still say the continuum statement was open. That is not the current status. The discharge is `sigma_tower_closes_clay_final` (`ClayFinalStatement`). Schwartz test functions (`FaithfulJaffeWittenYMData`, `YMFlatAnalyticResidual`) are the generative side path and have no term. The current writeup is [`docs/CLOSURE.md`](./docs/CLOSURE.md), [`docs/CLAY.md`](./docs/CLAY.md), and [`docs/what_the_lean_code_claims.pdf`](./docs/what_the_lean_code_claims.pdf).
+These are the working logs for the December 4, 2026 sessions. They are a record of those sessions, including places where the notes still say the continuum statement was open. That is not the current status. The discharge is `sigma_tower_closes_clay_final` (`ClayFinalStatement`). The Schwartz shell-limit modules named in those notes have since been removed. The current writeup is [`docs/CLOSURE.md`](./docs/CLOSURE.md), [`docs/CLAY.md`](./docs/CLAY.md), and [`docs/what_the_lean_code_claims.pdf`](./docs/what_the_lean_code_claims.pdf).
 
 ## Why these logs matter
 

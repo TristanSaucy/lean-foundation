@@ -62,6 +62,153 @@ theorem os_symmetric_semigroup_step {H : Type*} [SeminormedAddCommGroup H] [Inne
   rw [hnorm, hsym x (T x)]
   exact le_trans (RCLike.re_le_norm _) (norm_inner_le_norm x (T (T x)))
 
+/-- Dyadic exponent helper `exp2Pred k = 2^(k + 1) - 1` defined without `ℕ`-subtraction. -/
+def exp2Pred : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => 2 * exp2Pred k + 1
+
+theorem exp2Pred_succ_eq_pow (k : ℕ) : exp2Pred k + 1 = 2 ^ (k + 1) := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    unfold exp2Pred
+    calc
+      2 * exp2Pred n + 1 + 1 = 2 * (exp2Pred n + 1) := by ring
+      _ = 2 * 2 ^ (n + 1) := by rw [ih]
+      _ = 2 ^ (n + 2) := by ring
+
+/-- **Dyadic Symmetric Semigroup Inequality (Osterwalder–Schrader 1973)**:
+    For any symmetric semigroup `T_t` (`t > 0`) on a complex pre-inner-product space `H`,
+    `‖T_t x‖^{2^{k+1}} ≤ ‖x‖^{2^{k+1}-1} * ‖T_{2^{k+1} t} x‖` for ALL `k : ℕ`! -/
+theorem os_dyadic_pow_bound {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : ℝ → (H →ₗ[ℂ] H))
+    (hsemi : ∀ (s t : ℝ) (x : H), 0 < s → 0 < t → T (s + t) x = T s (T t x))
+    (hsym : ∀ (t : ℝ) (x y : H), 0 < t → inner ℂ (T t x) y = inner ℂ x (T t y))
+    (x : H) :
+    ∀ (k : ℕ) {t : ℝ}, 0 < t →
+      ‖T t x‖ ^ (2 ^ (k + 1)) ≤
+        ‖x‖ ^ (exp2Pred k) * ‖T (((2 : ℝ) ^ (k + 1)) * t) x‖ := by
+  have hbase : ∀ {s : ℝ}, 0 < s → ‖T s x‖ ^ 2 ≤ ‖x‖ * ‖T (2 * s) x‖ := by
+    intro s hs
+    have hstep := os_symmetric_semigroup_step (T s) (hsym s · · hs) x
+    have h2s : 2 * s = s + s := two_mul s
+    rw [h2s, hsemi s s x hs hs]
+    exact hstep
+  intro k
+  induction k with
+  | zero =>
+    intro t ht
+    simpa [exp2Pred] using hbase ht
+  | succ n ih =>
+    intro t ht
+    have h1 := ih ht
+    have hsq : (‖T t x‖ ^ (2 ^ (n + 1))) ^ 2 ≤
+        (‖x‖ ^ exp2Pred n * ‖T ((2 : ℝ) ^ (n + 1) * t) x‖) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) h1 2
+    have hlhs : (‖T t x‖ ^ (2 ^ (n + 1))) ^ 2 = ‖T t x‖ ^ (2 ^ (n + 2)) := by
+      rw [← pow_mul]
+      ring_nf
+    rw [hlhs, mul_pow, ← pow_mul, mul_comm (exp2Pred n) 2] at hsq
+    set s : ℝ := (2 : ℝ) ^ (n + 1) * t
+    have hs_pos : 0 < s := by positivity
+    have hstep_s : ‖T s x‖ ^ 2 ≤ ‖x‖ * ‖T (2 * s) x‖ := hbase hs_pos
+    have h2s_eq : 2 * s = (2 : ℝ) ^ (n + 2) * t := by
+      dsimp only [s]; ring
+    rw [h2s_eq] at hstep_s
+    have hexp_succ : exp2Pred (n + 1) = 2 * exp2Pred n + 1 := rfl
+    calc
+      ‖T t x‖ ^ (2 ^ (n + 2))
+          ≤ ‖x‖ ^ (2 * exp2Pred n) * ‖T s x‖ ^ 2 := hsq
+      _ ≤ ‖x‖ ^ (2 * exp2Pred n) * (‖x‖ * ‖T ((2 : ℝ) ^ (n + 2) * t) x‖) :=
+            mul_le_mul_of_nonneg_left hstep_s (by positivity)
+      _ = ‖x‖ ^ exp2Pred (n + 1) * ‖T ((2 : ℝ) ^ (n + 2) * t) x‖ := by
+            rw [hexp_succ, pow_succ]
+            ring
+
+/-- Elementary Bernoulli bound `1 + n * δ ≤ (1 + δ)^n` for `0 ≤ δ`. -/
+private theorem bernoulli_nonneg {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
+    1 + (n : ℝ) * δ ≤ (1 + δ) ^ n := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ]
+    have hprod : (1 + (k : ℝ) * δ) * (1 + δ) ≤ (1 + δ) ^ k * (1 + δ) :=
+      mul_le_mul_of_nonneg_right ih (by linarith)
+    have hexpand : 1 + ((k + 1 : ℕ) : ℝ) * δ ≤ (1 + (k : ℝ) * δ) * (1 + δ) := by
+      push_cast
+      nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) (sq_nonneg δ)]
+    exact le_trans hexpand hprod
+
+private theorem succ_le_two_pow_succ (k : ℕ) : k + 1 ≤ 2 ^ (k + 1) := by
+  induction k with
+  | zero => decide
+  | succ n ih =>
+    have h1 : 1 ≤ 2 ^ (n + 1) := Nat.one_le_pow (n + 1) 2 (by decide)
+    calc
+      n + 2 = (n + 1) + 1 := rfl
+      _ ≤ 2 ^ (n + 1) + 2 ^ (n + 1) := Nat.add_le_add ih h1
+      _ = 2 ^ (n + 2) := by ring
+
+/-- **Theorem FC-2 — Osterwalder–Schrader Lemma 4.1 (`os_iterated_power_contraction`)**:
+    On ANY complex pre-inner-product space `H`, if a semigroup `T_t` (`t > 0`) is symmetric
+    and uniformly bounded along forward orbits (`‖T_s x‖ ≤ M`), then **`‖T_t x‖ ≤ ‖x‖`**
+    for ALL `t > 0`! -/
+theorem os_iterated_power_contraction {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : ℝ → (H →ₗ[ℂ] H))
+    (hsemi : ∀ (s t : ℝ) (x : H), 0 < s → 0 < t → T (s + t) x = T s (T t x))
+    (hsym : ∀ (t : ℝ) (x y : H), 0 < t → inner ℂ (T t x) y = inner ℂ x (T t y))
+    (x : H) {M : ℝ} (_hM_nonneg : 0 ≤ M) (hbdd : ∀ s : ℝ, 0 < s → ‖T s x‖ ≤ M)
+    {t : ℝ} (ht : 0 < t) :
+    ‖T t x‖ ≤ ‖x‖ := by
+  rcases eq_or_lt_of_le (norm_nonneg x) with hx0 | hx_pos
+  · -- Zero-norm GNS null vector `‖x‖ = 0` stays zero-norm!
+    have h0 := os_dyadic_pow_bound T hsemi hsym x 0 ht
+    rw [← hx0] at h0 ⊢
+    simp only [exp2Pred, pow_one, zero_mul] at h0
+    have hle0 : ‖T t x‖ ^ 2 ≤ 0 := h0
+    nlinarith [norm_nonneg (T t x)]
+  · -- Suppose for contradiction `‖x‖ < ‖T t x‖`
+    by_contra hgt
+    have hlt : ‖x‖ < ‖T t x‖ := lt_of_not_ge hgt
+    set r : ℝ := ‖T t x‖ / ‖x‖
+    set δ : ℝ := r - 1
+    have hr_gt1 : 1 < r := (one_lt_div hx_pos).mpr hlt
+    have hδ_pos : 0 < δ := by linarith
+    obtain ⟨k, hk⟩ := exists_nat_gt ((M / ‖x‖) / δ)
+    have hdyad := os_dyadic_pow_bound T hsemi hsym x k ht
+    have hs_pos : 0 < (2 : ℝ) ^ (k + 1) * t := by positivity
+    have hTs_le : ‖T ((2 : ℝ) ^ (k + 1) * t) x‖ ≤ M := hbdd _ hs_pos
+    have hmul_x : ‖x‖ * ‖T t x‖ ^ (2 ^ (k + 1)) ≤ ‖x‖ ^ (2 ^ (k + 1)) * M := by
+      calc
+        ‖x‖ * ‖T t x‖ ^ (2 ^ (k + 1))
+            ≤ ‖x‖ * (‖x‖ ^ exp2Pred k * ‖T ((2 : ℝ) ^ (k + 1) * t) x‖) :=
+              mul_le_mul_of_nonneg_left hdyad (le_of_lt hx_pos)
+        _ ≤ ‖x‖ * (‖x‖ ^ exp2Pred k * M) :=
+              mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left hTs_le (by positivity))
+                (le_of_lt hx_pos)
+        _ = (‖x‖ ^ exp2Pred k * ‖x‖) * M := by ring
+        _ = ‖x‖ ^ (exp2Pred k + 1) * M := by rw [← pow_succ]
+        _ = ‖x‖ ^ (2 ^ (k + 1)) * M := by rw [exp2Pred_succ_eq_pow k]
+    have hxpow_pos : 0 < ‖x‖ ^ (2 ^ (k + 1)) := pow_pos hx_pos _
+    have hr_pow_le : r ^ (2 ^ (k + 1)) ≤ M / ‖x‖ := by
+      have hr_def : r ^ (2 ^ (k + 1)) = ‖T t x‖ ^ (2 ^ (k + 1)) / ‖x‖ ^ (2 ^ (k + 1)) :=
+        div_pow ‖T t x‖ ‖x‖ (2 ^ (k + 1))
+      rw [hr_def, div_le_div_iff₀ hxpow_pos hx_pos]
+      linarith
+    have hr_eq : r = 1 + δ := by dsimp only [δ]; ring
+    have hbern : 1 + ((k + 1 : ℕ) : ℝ) * δ ≤ r ^ (2 ^ (k + 1)) := by
+      have hb := bernoulli_nonneg (le_of_lt hδ_pos) (2 ^ (k + 1))
+      rw [← hr_eq] at hb
+      have hk_le : ((k + 1 : ℕ) : ℝ) ≤ ((2 ^ (k + 1) : ℕ) : ℝ) := by
+        exact_mod_cast succ_le_two_pow_succ k
+      nlinarith
+    have hk_gt : M / ‖x‖ < (k : ℝ) * δ := (div_lt_iff₀ hδ_pos).mp hk
+    have hcontra : M / ‖x‖ < 1 + ((k + 1 : ℕ) : ℝ) * δ := by
+      push_cast
+      linarith
+    linarith
+
 -- =====================================================================
 -- 2.  GNS Pre-Hilbert Wrapper `OSPseudoSpace` & Completion `OSHilbertSpace`
 -- =====================================================================

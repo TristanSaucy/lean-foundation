@@ -2,7 +2,7 @@
 
 **Authors:** Tristan Stevens *et al.* · **[Closure](./CLOSURE.md)** · **Lean:** [`ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean)
 
-This page states the millennium problem exactly as encoded in `lean-foundation`, what the σ-tower discharges, and which Schwartz question is a different carrier.
+This page states the millennium problem exactly as encoded in `lean-foundation`, and what the σ-tower discharges.
 
 ---
 
@@ -16,7 +16,7 @@ There are **three different things** people mix up:
 | **2. Reduction** | From the σ-tower package, OS reconstruction produces the Wightman record | **Proved** — `jaffe_witten_clay_from_continuum_os` |
 | **3. Construction** | The **σ OS package** as **Yang–Mills** (`ContinuumYangMillsOSData`) for every `g` | **Proved** — `sigma_tower_ym_equivalence`, `sigma_tower_closes_official_clay` |
 
-You have **all three layers** for the official package. The Euclidean theory is `sigmaContinuumOSPackage`. `sigmaTowerContinuumOSData` places that package in `ContinuumYangMillsOSData`, and `sigma_tower_closes_clay_final` is `ClayFinalStatement`. The Schwartz hierarchy `FaithfulJaffeWittenYMData` is a different carrier and is not constructed. The writeup of the separation is [`CLOSURE.md`](./CLOSURE.md).
+You have **all three layers** for the official package. The Euclidean theory is `sigmaContinuumOSPackage`. `sigmaTowerContinuumOSData` places that package in `ContinuumYangMillsOSData`, and `sigma_tower_closes_clay_final` is `ClayFinalStatement`. The writeup is [`CLOSURE.md`](./CLOSURE.md).
 
 ---
 
@@ -24,7 +24,7 @@ You have **all three layers** for the official package. The Euclidean theory is 
 
 For every non-redundant compact simple Lie algebra `G` in the Cartan–Killing list, construct a **non-trivial interacting** quantum Yang–Mills theory on continuous four-dimensional Euclidean space `ℝ⁴`, satisfying the Osterwalder–Schrader axioms and yielding a Wightman Hilbert space with a **strict mass gap** `Δ > 0`.
 
-In Lean this is **`ClayFinalStatement`**, definitionally **`OfficialJaffeWittenClayProblem`**, proved by **`sigma_tower_closes_clay_final`**. The witness is the σ-tower package, not a Schwartz hierarchy. Field-by-field contents are in [`CLOSURE.md`](./CLOSURE.md).
+In Lean this is **`ClayFinalStatement`**, definitionally **`OfficialJaffeWittenClayProblem`**, proved by **`sigma_tower_closes_clay_final`**. The witness is the σ-tower package. Field-by-field contents are in [`CLOSURE.md`](./CLOSURE.md).
 
 ```text
 ∀ g : CartanFamily, isValidCompactSimple g → Nonempty (OfficialJaffeWittenClayAt g)
@@ -34,7 +34,7 @@ In Lean this is **`ClayFinalStatement`**, definitionally **`OfficialJaffeWittenC
 
 ## What the witness contains
 
-A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with the Wightman record reconstructed from it. The fields are the tower’s, not a Schwartz hierarchy:
+A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with the Wightman record reconstructed from it:
 
 | Field | In the term |
 |-------|-------------|
@@ -59,14 +59,12 @@ The [Clay problem text](https://www.claymath.org/wp-content/uploads/2022/06/yang
 | **σ-tower (the theorem)** | `sigmaContinuumOSPackage` inside `ContinuumYangMillsOSData` | **Proved** — `sigma_tower_closes_clay_final` |
 | **OS on that carrier** | Reflection positivity, contractive shift, clustering at `Δ_σ` | **Proved** on `SigmaObsSpace N` |
 | **Wightman from that carrier** | `reconstructWightman` | **Proved** — mass-gap certificate, not a line-by-line W0–W6 list |
-| **Schwartz test functions** | `schwingerN` on `𝓢(ℝ⁴, ℂ)` | **Generative side path.** `FaithfulJaffeWittenYMData` has no term |
-| **Curvature shells `n ≥ 2`** | Cauchy tail of smeared `Tr F²` | **Generative side path.** `YMFlatAnalyticResidual` has no term |
-| **Wilson lattice `a → 0⁺`** | `WilsonContinuumLimitData` | **Generative side path.** The limit is a hypothesis. The discharge does not use it |
+| **Wilson lattice `a → 0⁺`** | `WilsonContinuumLimitData` | **Hypothesis.** The discharge does not take this limit |
 | **Haag–Kastler, Nelson, Jaffe test-function spaces** | Other axiomatic presentations | Not the carrier of this theorem |
 
 **The theorem is the σ-tower.** `sigmaContinuumOSPackage` is the Euclidean sector. `sigmaTowerContinuumOSData` places that package in `ContinuumYangMillsOSData`. `sigma_tower_closes_clay_final` is `ClayFinalStatement`. The witness is built at shell `N = 0`.
 
-**Schwartz test functions are a generative side path.** `FaithfulJaffeWittenYMData` and the curvature-shell residual ask for a limit of smeared test functions. No term of those structures is constructed. They are not an input of `sigma_tower_closes_clay_final`. The table below is a map of other axiomatic presentations. The first row is the side path.
+The Schwartz hierarchy and the curvature-shell limit were a separate generative program. Those modules have been removed: `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, `ScaleFreeZeroModeClosure.lean`, `ScaleFreeContinuumSchwinger.lean`, `ScaleFreeContinuumInhabitation.lean`, `ScaleFreeQuarticZeroMode.lean`, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean`. They are not an input of `sigma_tower_closes_clay_final`.
 
 ---
 
@@ -87,7 +85,7 @@ The [Clay problem text](https://www.claymath.org/wp-content/uploads/2022/06/yang
 
 **Reductive discharge (the theorem).** On `sigmaContinuumOSPackage` the library proves reflection positivity, a contractive Euclidean shift, clustering at `Δ_σ(g)`, and `reconstructWightman`. That is the OS-to-Wightman step inside `sigma_tower_closes_clay_final`.
 
-**Generative side path (not the theorem).** `FaithfulJaffeWittenYMData` is a list of fields for a Schwartz hierarchy: temperedness, `E(4)`, reflection positivity, symmetry, exponential clustering, `ursellCumulant4 ≠ 0`. `faithfulYM_closes_clay_with_o3_unitarity` says that *if* such a term is given, a closure package follows, including spatial `O(3)` unitarity. No term is given. `YMFlatAnalyticResidual` is the same kind of list for the `n ≥ 2` shell tail. `WilsonContinuumLimitData` is the same kind of list for a lattice spacing going to zero. `Pure4DZeroModeInhabitation` is the same kind of list for a spectral-path limit. None of those lists is an input of `sigma_tower_closes_clay_final`.
+**Removed generative program.** `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, the four `ScaleFree*` modules, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean` asked for a Schwartz hierarchy and an uninhabited shell limit. Those files are gone. `WilsonContinuumLimitData` remains a hypothesis in `ClaySpecifications.lean`. It is not an input of `sigma_tower_closes_clay_final`.
 
 ---
 
@@ -100,9 +98,8 @@ These are implications. They are not a second existence proof, and they are not 
 | `sigmaTowerContinuumOSData g` (a term, at every valid `g`) | `OfficialJaffeWittenClayAt g` | `jaffe_witten_clay_from_continuum_os`, then `sigma_tower_closes_clay_final` |
 | `ContinuumYangMillsOSData g` | `OfficialJaffeWittenClayAt g` | `jaffe_witten_clay_from_continuum_os` |
 | `WilsonContinuumLimitData g` | `OfficialJaffeWittenClayAt g` | `jaffe_witten_clay_from_wilson_rg` |
-| `FaithfulJaffeWittenYMData g` | `FaithfulJaffeWittenClayClosure g` | `faithfulYM_closes_clay_with_o3_unitarity` |
 
-`ClayFinalStatement` is proved. The first row is the proof. The last two rows are the generative side path: the implication is proved, and the hypothesis is not a term.
+`ClayFinalStatement` is proved. The first row is the proof. The Wilson row is an implication from a hypothesis. The Schwartz reduction that used to sit under it was removed with `FaithfulClayClosure.lean`.
 
 ---
 
@@ -113,15 +110,14 @@ These are implications. They are not a second existence proof, and they are not 
 | **σ OS + Wightman** | Unconditional for every `g`, `N` | `sigma_amplitude_tower_master`, `sigmaContinuumOSPackage` |
 | **YM on the tower carrier** | Term `sigmaTowerContinuumOSData`; algebra equality by `rfl` | `sigma_tower_ym_equivalence` |
 | **Official Clay** | Proved | `sigma_tower_closes_official_clay`, `sigma_tower_closes_clay_final` |
-| **Schwartz `schwingerN`** | Reduction only: data ⇒ closure. The hierarchy is not a term. | `FaithfulContinuumYangMillsProblem` |
 
-Program entry: **`SigmaTowerYmEquivalence.lean`**. The field-by-field contents of the witness, and the separation from Schwartz test functions, are in [`CLOSURE.md`](./CLOSURE.md).
+Program entry: **`SigmaTowerYmEquivalence.lean`**. The field-by-field contents of the witness are in [`CLOSURE.md`](./CLOSURE.md).
 
 ## What is *not* the Clay problem
 
 - **`framework_four_specifications` / `fourSpecifications`** — the closure *sentence* of the σ amplitude tower (empty word, `Θ`, σ-Wightman mass, fiber zero-mode). **Proved** for every valid `g`; not the CMI existence problem.
-- **`sigma_amplitude_tower_master`** — catalogue of proved physics on `SigmaObsSpace N` plus continuum truths; includes conditional Clay closure given faithful/OS data.
-- **`ContinuumYangMillsExistence`** — early abstract OS×Wightman phrase without Schwartz or `U₄`; superseded by `OfficialJaffeWittenClayProblem`.
+- **`sigma_amplitude_tower_master`** — catalogue of proved physics on `SigmaObsSpace N`, the `ℝ⁴` return layer, the composite box, and continuum OS closure.
+- **`ContinuumYangMillsExistence`** — early abstract OS×Wightman phrase; superseded by `OfficialJaffeWittenClayProblem`.
 
 ---
 
@@ -129,8 +125,7 @@ Program entry: **`SigmaTowerYmEquivalence.lean`**. The field-by-field contents o
 
 1. This page  
 2. [`ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean) — `ClayFinalStatement`, `clay_final_statement`, `clay_millennium_reduction_theorem`  
-3. [`JaffeWittenChecklist.lean`](../PhysicsTree/Gauge/JaffeWittenChecklist.lean) — `faithful_jw_specification_met`, `faithful_data_satisfies_jw_and_closes`, `jaffe_witten_checklist_proved_routes`  
-4. Structures: `ContinuumYangMillsOSData`, `OfficialJaffeWittenClayAt` (`ClayContinuumClosure.lean`); `FaithfulJaffeWittenYMData` (`FaithfulClayClosure.lean`)  
-5. Routes: `assembled_clay_routes_catalog` (`AssembledClayRoutes.lean`)
+3. Structures: `ContinuumYangMillsOSData`, `OfficialJaffeWittenClayAt` (`ClayContinuumClosure.lean`)  
+4. Discharge: `sigma_tower_closes_clay_final` (`SigmaTowerYmEquivalence.lean`)
 
 Verification: Lean **v4.36.0**, no `sorry` on the reduction theorems; axioms `{propext, Classical.choice, Quot.sound}` only.

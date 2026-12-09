@@ -64,7 +64,8 @@
        `m_phys = (-log γ_IR) / a_IR > 0`!
 -/
 
-import PhysicsTree.Gauge.FaithfulClayClosure
+import PhysicsTree.Gauge.OSReconstruction
+import PhysicsTree.Gauge.WilsonLatticeContinuum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 open MeasureTheory BigOperators Matrix Filter Topology

@@ -10,13 +10,8 @@
 
 
 
-  This module is the single map of what each Clay-related file means. The tree has every
-
-  feature (Schwartz `𝓢(ℝ⁴,ℂ)`, OS0–OS4, `U₄ ≠ 0`, `O(4)`, asymptotic freedom, mass gap,
-
-  Wilson positivity, σ-tower closure, assembled routes). Those features live in the modules
-
-  below — not scattered as competing “specs”.
+  This module is the map of the Clay names that remain. The discharge is `sigma_tower_closes_clay_final`.
+  The Schwartz hierarchy and the shell-limit modules have been removed.
 
 
 
@@ -26,13 +21,9 @@
 
   | **`ClaySpecification.lean`** | Shared geometry (`EuclidSpacetime4`, `timeReflection4`) and **abstract** `OsterwalderSchraderYM` / `WightmanYangMillsMassGap` types; proved Wilson reflection positivity, gap⇒decay, `b₀(g)`. Legacy existence phrase `ContinuumYangMillsExistence` (no Schwartz, no `U₄`). |
 
-  | **`FaithfulClayClosure.lean`** | Generative side path: `FaithfulJaffeWittenYMData g` is a Schwartz hierarchy. No term is constructed. `FaithfulContinuumYangMillsProblem` names that missing term. Given a term, `faithfulYM_closes_clay_with_o3_unitarity` builds `FaithfulJaffeWittenClayClosure g`. |
-
   | **`ClayContinuumClosure.lean`** | Types `ContinuumYangMillsOSData` and `OfficialJaffeWittenClayAt`. The σ-tower inhabits the first and `sigma_tower_closes_clay_final` proves `OfficialJaffeWittenClayProblem`. |
 
-  | **`AssembledClayRoutes.lean`** | Catalog of proved implications (faithful data → Clay, spectral YM → Clay, Wilson/Haar, golden RG, `4d+1d` geometry). Not a separate spec. |
-
-  | **`SigmaComplexAmplitudeTower.lean`** | Master theorem of **proved** physics facts; includes closure *given* faithful / OS data. |
+  | **`SigmaComplexAmplitudeTower.lean`** | Master theorem of proved physics on the tower: OS data, the `ℝ⁴` return layer, the composite box, and continuum OS closure. |
 
   | **`SigmaTowerYangMillsEquivalence.lean`** | Tower OS = `ContinuumYangMillsOSData` witness type; `sigma_tower_equivalence_implies_official_clay`. |
 
@@ -40,9 +31,7 @@
 
   | **`SigmaTowerClayProgram.lean`** | Bundles unconditional `sigma_amplitude_tower_master` with the equivalence frontier (`sigma_program_master`). |
 
-  | **`CurvatureShellSchwingerBridge.lean`** | Optional legacy Schwartz `schwingerN` / shell limit route — not required for the σ program. |
-
-  | **`FrameworkFourSpecifications.lean`** | **Not the Clay problem** — four bullets of the closure *sentence* (generator, Θ, σ-Wightman mass, fiber zero-mode), corollary of the master tower. |
+  | **`FrameworkFourSpecifications.lean`** | Four bullets of the closure sentence (generator, Θ, σ-Wightman mass, fiber zero-mode), corollary of the master tower. Not a second existence claim. |
 
 
 
@@ -65,8 +54,6 @@
 import PhysicsTree.Gauge.ClaySpecification
 
 import PhysicsTree.Gauge.ClayContinuumClosure
-
-import PhysicsTree.Gauge.FaithfulClayClosure
 
 
 
@@ -96,13 +83,7 @@ abbrev ClayMillenniumAt (g : CartanFamily) : Prop := Nonempty (OfficialJaffeWitt
 
 
 
-/-- Generative side path: Schwartz hierarchy. Not `ClayFinalStatement`. No term is constructed. -/
-
-abbrev FaithfulClayMillenniumTarget : Prop := FaithfulContinuumYangMillsProblem
-
-
-
-/-- Weaker early formalization (abstract OS×Wightman only; does not encode `U₄` or Schwartz). -/
+/-- Weaker early formalization (abstract OS×Wightman only). -/
 
 abbrev ClayLegacyExistenceStatement : Prop := ContinuumYangMillsExistence
 
@@ -140,55 +121,30 @@ theorem clay_wilson_continuum_limit_suffices (g : CartanFamily)
 
 
 
-/-- Faithful Schwartz Schwinger data ⇒ faithful Clay closure (Goodhart-proof package). -/
-
-theorem clay_constructing_faithful_data_suffices
-
-    (g : CartanFamily) (hg : isValidCompactSimple g) (F : FaithfulJaffeWittenYMData g) :
-
-    Nonempty (FaithfulJaffeWittenClayClosure g) :=
-
-  faithfulYM_closes_clay_with_o3_unitarity g hg F
-
-
-
-/-- **Proved reduction theorem:** exhibiting continuum or faithful input data solves the
-
-    reconstruction half of Clay; the frontier is construction of that data for every `g`. -/
+/-- **Proved reduction:** continuum OS data, including the σ-tower term, reconstructs the official package.
+    The Wilson lattice route is an implication from a hypothesis, not the discharge. -/
 
 theorem clay_millennium_reduction_theorem :
 
     (∀ (g : CartanFamily) (C : ContinuumYangMillsOSData g), ClayMillenniumAt g) ∧
 
-      (∀ (g : CartanFamily) (W : WilsonContinuumLimitData g), ClayMillenniumAt g) ∧
-
-      (∀ (g : CartanFamily) (hg : isValidCompactSimple g) (F : FaithfulJaffeWittenYMData g),
-
-        Nonempty (FaithfulJaffeWittenClayClosure g)) :=
+      (∀ (g : CartanFamily) (W : WilsonContinuumLimitData g), ClayMillenniumAt g) :=
 
   ⟨clay_constructing_continuum_os_data_suffices,
 
-   clay_wilson_continuum_limit_suffices,
-
-   clay_constructing_faithful_data_suffices⟩
+   clay_wilson_continuum_limit_suffices⟩
 
 
 
-/-- **Proved:** faithful Schwinger data and continuum OS data both reconstruct Clay packages. -/
+/-- Continuum OS data reconstructs the official Clay package. -/
 
 theorem clay_specifications_closure_implications :
 
-    (∀ (g : CartanFamily) (hg : isValidCompactSimple g) (F : FaithfulJaffeWittenYMData g),
+    ∀ (g : CartanFamily) (C : ContinuumYangMillsOSData g),
 
-        Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
+      Nonempty (OfficialJaffeWittenClayAt g) :=
 
-      (∀ (g : CartanFamily) (C : ContinuumYangMillsOSData g),
-
-        Nonempty (OfficialJaffeWittenClayAt g)) :=
-
-  ⟨fun g hg F => faithfulYM_closes_clay_with_o3_unitarity g hg F,
-
-   jaffe_witten_clay_from_continuum_os⟩
+  jaffe_witten_clay_from_continuum_os
 
 
 

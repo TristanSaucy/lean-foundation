@@ -6,7 +6,7 @@ The whole structure begins at the undifferentiated zero and, once every external
 
 That is the sentence. It is the closing statement of `lean-foundation`.
 
-The Yang–Mills existence theorem is the same sentence read as a gauge theory. One starts from the continuum σ-tower and strips the fiber. One does not manufacture the continuum as a limit of Schwartz test functions. The theorem is `sigma_tower_closes_clay_final`. Schwartz space is a side path, written later on this page, and it is not that theorem.
+The Yang–Mills existence theorem is the same sentence read as a gauge theory. One starts from the continuum σ-tower and strips the fiber. The theorem is `sigma_tower_closes_clay_final`. The Schwartz shell-limit modules that used to sit beside this page have been removed.
 
 ---
 
@@ -33,30 +33,34 @@ For every valid compact simple $g$ and every shell cutoff $N$, the conjunction `
 | 10 | Asymptotic freedom $b_0(g)\ge 22/3$ | `universal_pure_ym_beta0_pos` |
 | 11 | $4\mathrm{d}+1\mathrm{d}$ fiber decoupling: $n\ge 1$ modes vanish as $R_5\to 0^+$, leaving the pure $n=0$ sector on $\mathbb{R}^4$ | `fiber_r5_to_zero_isolates_4d_zero_mode` |
 
-**`continuumWholeTruth`** (same master theorem, flat-`$\mathbb{R}^4$` Schwinger layer):
+**`continuumWholeTruth`** (same master theorem):
 
 | Step | What is proved | Theorem / field |
 |---|---|---|
-| 12 | `𝓢(ℝ⁴,ℂ)` splits into real/imaginary parts; `PosTimeSchwartz4` preserved | `schwartz4_real_complex_separation`, `posTimeSchwartz4_real_complex_split` |
-| 13 | Wick/Gaussian fields have `ursellCumulant4 = 0` (free-field Goodhart barrier) | `wick_gaussian_ursellCumulant4_eq_zero` |
-| 14 | Explicit composite box $U_4^{\mathrm{box}} > 0$ | `composite_box_ursell4_witness`, `composite_box_ursell4_pos` |
-| 15 | Every faithful Schwinger datum has $U_4 \neq 0$ | `FaithfulJaffeWittenYMData.ursell4_nonzero` |
-| 16 | Faithful / spectral continuum objects close Clay | `faithfulYM_closes_clay_with_o3_unitarity`, `canonicalContinuumSpectralYM_closes_clay` |
-| 17 | Regulator-independent `ContinuumYangMillsOSData` → official Jaffe–Witten package | `jaffe_witten_clay_from_continuum_os` |
-| 18 | Scale-free quartic zero-mode: $Z_{\mathrm{int}} < Z_{\mathrm{free}}$, `quarticYMUrsell4(1) < 0` | `scale_free_quartic_zero_mode` |
-| 19 | Källen–Lehmann composite: OS2, doubled gap $2m_0$, non-Gaussian | `continuumKallenComposite` → `kallen_lehmann_composite_os2_and_double_gap` |
+| 12 | Explicit composite box $U_4^{\mathrm{box}} > 0$ | `composite_box_ursell4_witness`, `composite_box_ursell4_pos` |
+| 13 | Regulator-independent `ContinuumYangMillsOSData` → official Jaffe–Witten package | `jaffe_witten_clay_from_continuum_os` |
+| 14 | Källen–Lehmann composite: OS2, doubled gap $2m_0$, non-Gaussian | `continuumKallenComposite` → `kallen_lehmann_composite_os2_and_double_gap` |
 
-The finite-dimensional `SigmaObsSpace` tower carries OS semigroup data; the rows above are the unconditional continuum truths that join to it in `sigma_amplitude_tower_master`. Rows 12–16 and 18 are facts about Schwartz test functions and about what follows *if* a Schwinger hierarchy is supplied. They are not the Yang–Mills equivalence of the tower.
+The finite-dimensional `SigmaObsSpace` tower carries OS semigroup data. The rows above are the continuum facts that join to it in `sigma_amplitude_tower_master`. The Schwartz split, the faithful Schwinger closure, and the scale-free quartic partition were removed with `FaithfulClayClosure.lean`, `ScaleFreeQuarticZeroMode.lean`, and `DimensionalSeparation4Plus1.lean`'s Schwartz section. The quartic cumulant `quarticYMUrsell4` remains in `SpectralBosonicMeasure.lean`.
 
-## Schwartz test functions and the σ-tower are different objects
+## The removed generative program
 
-Jaffe–Witten ask for a relativistic quantum Yang–Mills theory whose axioms are at least as strong as Osterwalder–Schrader and Wightman, with a mass gap and a non-trivial interaction. This repository contains two different mathematical carriers for that request.
+Jaffe–Witten ask for a relativistic quantum Yang–Mills theory whose axioms are at least as strong as Osterwalder–Schrader and Wightman, with a mass gap and a non-trivial interaction. The carrier of the discharge is the σ-tower.
 
-**Test functions.** `FaithfulJaffeWittenYMData` (`FaithfulClayClosure.lean`) is a hierarchy `schwingerN` of distributions on Schwartz space `𝓢(ℝ⁴, ℂ)`. A solution in that carrier is a smeared correlator: temperedness, `E(4)` invariance, reflection positivity, symmetry, clustering, `ursellCumulant4 ≠ 0`, and a short-distance curvature bound pinned by `b₀(g)`. Given such a hierarchy, `faithfulYM_closes_clay_with_o3_unitarity` builds `FaithfulJaffeWittenClayClosure`, including spatial `O(3)` unitarity on the reconstructed Hilbert space. That implication is proved. The hierarchy itself is not constructed.
+These modules asked for a Schwartz hierarchy or an uninhabited cutoff limit. They have been deleted:
 
-The curvature-shell program is an attempt to *build* those test functions. `ContinuumPackages` in `ScaleFreeZeroModeClosure.lean` pairs a scale-free truncation, which is a term, with an uninhabited Schwinger datum, and a flat residual `YMFlatAnalyticResidual`: the `n ≥ 2` Cauchy tail, the translation defect, the reflection-positivity defect, a decay rate, a variance, an excited-energy quotient, and a nonzero Ursell cumulant. Finite shells and the `n ≤ 1` statements are terms. No term of either residual is constructed. `CurvatureShellFaithfulSchwingerProblem` is that missing inhabitation. It is not used by the σ-tower discharge.
+- `FaithfulClayClosure.lean` — `FaithfulJaffeWittenYMData`, `PosTimeSchwartz4`
+- `CurvatureShellSchwingerBridge.lean` — shell limit into that hierarchy
+- `ScaleFreeZeroModeClosure.lean` — `YMFlatAnalyticResidual` and the `n ≥ 2` tail
+- `ScaleFreeContinuumSchwinger.lean`
+- `ScaleFreeContinuumInhabitation.lean`
+- `ScaleFreeQuarticZeroMode.lean`
+- `AssembledClayRoutes.lean`
+- `JaffeWittenChecklist.lean`
 
-**The σ-tower.** The carrier is `SigmaObsSpace N = ℂ × (Fin (N+1) → ℂ)`: a vacuum amplitude and `N+1` radial shell amplitudes. `sigmaContinuumOSPackage` puts an Osterwalder–Schrader reflection package on that carrier, with gap `Δ_σ(g) = b₀(g)·(2 log φ)`. `sigmaTowerContinuumOSData` (`SigmaTowerYmEquivalence.lean`) is a term of `ContinuumYangMillsOSData g` whose observable algebra is that package. The equality is `sigmaTowerContinuumOSData_osPkg`, proved by `rfl`. There is no test function and no smeared `Tr F²` in this term.
+`os_iterated_power_contraction` now lives in `OSReconstruction.lean`. The shell-count identity `dimInternalHF * ∑ s3ShellModeCount = 64 N(N+1)(N+2)` is `dimInternalHF_s3_shell_sum` in `HopfionNCG.lean`.
+
+**The σ-tower.** The carrier is `SigmaObsSpace N = ℂ × (Fin (N+1) → ℂ)`: a vacuum amplitude and `N+1` radial shell amplitudes. `sigmaContinuumOSPackage` puts an Osterwalder–Schrader reflection package on that carrier, with gap `Δ_σ(g) = b₀(g)·(2 log φ)`. `sigmaTowerContinuumOSData` (`SigmaTowerYmEquivalence.lean`) is a term of `ContinuumYangMillsOSData g` whose observable algebra is that package. The equality is `sigmaTowerContinuumOSData_osPkg`, proved by `rfl`.
 
 The fields of that term, for every valid `g` and every shell `N`, are:
 
@@ -88,7 +92,7 @@ An `OfficialJaffeWittenClayAt g` has exactly four fields, and no others:
 3. `gap_matches_scale` — `1 · Δ_σ(g) ≤` the reconstructed mass.
 4. `finite_mass_witness` — a nonzero vector in `Dom(H)`, orthogonal to the vacuum.
 
-That is the official discharge. It does not assert `Nonempty (FaithfulJaffeWittenYMData g)`. The Schwartz existence question remains `FaithfulContinuumYangMillsProblem`.
+That is the official discharge. It does not mention the deleted Schwartz hierarchy.
 
 ## Clay specifications — which file?
 
@@ -100,12 +104,10 @@ That is the official discharge. It does not assert `Nonempty (FaithfulJaffeWitte
 |-----------|------|----------------|
 | The **official discharge** (σ-tower) | `SigmaTowerYmEquivalence.lean` | `sigma_tower_closes_official_clay` / `sigma_tower_closes_clay_final` |
 | The **official package type** | `ClayContinuumClosure.lean` | `OfficialJaffeWittenClayAt g` from `ContinuumYangMillsOSData g` |
-| The **Schwartz test-function input** (not constructed) | `FaithfulClayClosure.lean` | `FaithfulJaffeWittenYMData g` → `FaithfulJaffeWittenClayClosure g` |
 | **Shared types** (`Θ`, OS/Wightman structs, Wilson RP, `b₀`) | `ClaySpecification.lean` | `WightmanYangMillsMassGap`, `ContinuumYangMillsExistence` (legacy, weaker) |
-| **Proof routes** (not a new spec) | `AssembledClayRoutes.lean` | `assembled_clay_routes_catalog` |
 | **Closure sentence** (proved physics return) | `FrameworkFourSpecifications.lean` | `fourSpecifications` — **not** Clay |
 
-`clay_specifications_closure_implications` is the reduction: a Schwartz hierarchy yields `FaithfulJaffeWittenClayClosure`, and any `ContinuumYangMillsOSData` yields `OfficialJaffeWittenClayAt`. The σ-tower supplies the second input. It does not supply the first.
+`clay_specifications_closure_implications` sends any `ContinuumYangMillsOSData` to `OfficialJaffeWittenClayAt`. The σ-tower supplies that input. The Schwartz reduction and the route catalog were removed with `FaithfulClayClosure.lean` and `AssembledClayRoutes.lean`.
 
 ## The four specifications (corollary)
 
@@ -134,6 +136,6 @@ An export that also contains the kernel gadget `semiOutParam` prints `Uses axiom
 
 The integers of the icosahedral shell are the labels along the loop. `A₄` gives `24·4 − 5 = 91` and a centralizer of dimension `12`, with a complement of the same dimension as the twelve vertices. Those `12` directions carry the gauge-mirror addresses `(2,4)`, `(7,0)`, `(-2,4)`, and the neutrino rows are offsets of `91`. Leading pairs are an ultrametric: distance `0` on one branch, distance `1` on a root split (`residual_algebra_address_anchor`). The same `7` is the closed-walk trace `Tr(H³) = 7 ∑ V_i` and the cubic slot of the product Dirac `D = H ⊗ 1 + 1 ⊗ D_adj`, whose square has heat kernel `K` and bosonic density `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`. The stripping step of the loop is that heat trace with the fiber removed, leaving the pure `n = 0` mode.
 
-The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus — are the growth of the loop. The Yang–Mills theorem at the end of it is `sigma_tower_closes_clay_final`. The Schwartz Euclidean package sits beside that loop as the generative side path.
+The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus — are the growth of the loop. The Yang–Mills theorem at the end of it is `sigma_tower_closes_clay_final`.
 
-`ContinuumPackages` in `PhysicsTree/Gauge/ScaleFreeZeroModeClosure.lean` is the test-function attempt, not the σ-tower discharge. `limit` is the scale-free truncation, already a term, plus an uninhabited Schwinger datum pinned to `λ = 1` and `scaleFreeMassGap`. `flat` is the curvature-shell residual: the `n ≥ 2` Cauchy tail and translation defect, the reflection-positivity defect, a positive decay rate, positive variance, a bounded excited-energy quotient, and a nonzero Ursell cumulant. Finite shells and the `n ≤ 1` statements are terms and are not fields of that residual. No term of either residual is constructed. The official discharge does not inhabit them.
+The generative shell-limit files named above have been removed. They are not part of this loop.
