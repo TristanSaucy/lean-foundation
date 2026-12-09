@@ -4,5 +4,8 @@
 *.ilean
 *.trace
 debug-*.log
+/physicstree.ndjson
+/foundation.ndjson
+/foundation-solution.ndjson
 docs/lean_reading_guide.tex
 docs/what_the_lean_code_claims.tex

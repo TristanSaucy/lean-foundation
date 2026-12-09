@@ -20,8 +20,14 @@ import PhysicsTree.Spectral.ProductDiracDynamics
 import PhysicsTree.Gauge.StandardModel
 import PhysicsTree.Gauge.YangMillsGap
 import PhysicsTree.Gauge.ClaySpecification
+import PhysicsTree.Gauge.ClaySpecifications
+import PhysicsTree.Gauge.JaffeWittenChecklist
+import PhysicsTree.Gauge.SigmaTowerYangMillsEquivalence
+import PhysicsTree.Gauge.SigmaTowerYmEquivalence
+import PhysicsTree.Gauge.SigmaTowerClayProgram
 import PhysicsTree.Gauge.OSReconstruction
 import PhysicsTree.Gauge.ClayContinuumClosure
+import PhysicsTree.Gauge.SigmaComplexAmplitudeTower
 import PhysicsTree.Gauge.FrameworkFourSpecifications
 import PhysicsTree.Gauge.WilsonLatticeContinuum
 import PhysicsTree.Gauge.ContinuumFrontier

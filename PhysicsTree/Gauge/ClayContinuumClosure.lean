@@ -29,6 +29,8 @@
 
 import PhysicsTree.Gauge.OSReconstruction
 
+set_option maxHeartbeats 800000
+
 open BigOperators
 
 namespace PhysicsTree.Gauge
@@ -67,6 +69,10 @@ theorem sigmaModeMass_ge_gap (g : CartanFamily) (hg : isValidCompactSimple g) (k
 /-- Positive-time observable space `ℂ × (Fin (N + 1) → ℂ)`:
     vacuum amplitude `c₀ ∈ ℂ` plus `N + 1` radial `σ`-shell excitation amplitudes. -/
 abbrev SigmaObsSpace (N : ℕ) : Type := ℂ × (Fin (N + 1) → ℂ)
+
+/-- Normalized first radial excitation used in `sigmaContinuumOSPackage`. -/
+def sigmaExcObs (N : ℕ) : SigmaObsSpace N :=
+  (0, fun k => if k = 0 then 1 else 0)
 
 noncomputable def sigmaOSInner {N : ℕ} (x y : SigmaObsSpace N) : ℂ :=
   (starRingEnd ℂ) x.1 * y.1 + ∑ k : Fin (N + 1), (starRingEnd ℂ) (x.2 k) * y.2 k
@@ -119,12 +125,12 @@ noncomputable def sigmaContinuumOSPackage (g : CartanFamily) (hg : isValidCompac
   os_vac_norm := by
     unfold sigmaOSInner
     simp
-  excObs := (0, fun k => if k = 0 then 1 else 0)
+  excObs := sigmaExcObs N
   os_exc_orthog := by
-    unfold sigmaOSInner
+    unfold sigmaOSInner sigmaExcObs
     simp
   os_exc_pos := by
-    unfold sigmaOSInner
+    unfold sigmaOSInner sigmaExcObs
     simp [Finset.sum_ite_eq']
   shiftT := sigmaShiftLM g N
   shift_vac t _ht := by
@@ -178,6 +184,35 @@ noncomputable def sigmaContinuumOSPackage (g : CartanFamily) (hg : isValidCompac
     have hexp_le : Real.exp (-t * sigmaModeMass g k.val) ≤ Real.exp (-t * sigmaCasimirMassGap g) :=
       Real.exp_le_exp.mpr (by nlinarith)
     exact mul_le_mul_of_nonneg_right hexp_le (sq_nonneg ‖x.2 k‖)
+
+theorem sigmaExcObs_inner_re {N : ℕ} : (sigmaOSInner (sigmaExcObs N) (sigmaExcObs N)).re = 1 := by
+  unfold sigmaExcObs sigmaOSInner
+  simp [Finset.sum_ite_eq']
+
+theorem sigmaExcObs_shift_inner_re (g : CartanFamily) (N : ℕ) (t : ℝ) :
+    (sigmaOSInner (sigmaExcObs N) (sigmaShiftLM g N t (sigmaExcObs N))).re =
+      Real.exp (-t * sigmaModeMass g 0) := by
+  classical
+  unfold sigmaOSInner sigmaShiftLM sigmaExcObs
+  simp only [LinearMap.coe_mk, AddHom.coe_mk, map_zero, zero_mul, zero_add]
+  rw [Finset.sum_eq_single (0 : Fin (N + 1))]
+  · simp only [ite_true, map_one, one_mul, mul_one, Complex.ofReal_re, Fin.val_zero]
+  · intro j _ hj
+    simp [hj]
+  · intro h0
+    exact absurd (Finset.mem_univ (0 : Fin (N + 1))) h0
+
+theorem sigmaContinuumOSPackage_gap (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
+    (sigmaContinuumOSPackage g hg N).gap = sigmaCasimirMassGap g := rfl
+
+theorem sigmaContinuumOSPackage_osInner (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
+    (sigmaContinuumOSPackage g hg N).osInner = sigmaOSInner := rfl
+
+theorem sigmaContinuumOSPackage_excObs (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
+    (sigmaContinuumOSPackage g hg N).excObs = sigmaExcObs N := rfl
+
+theorem sigmaContinuumOSPackage_shiftT (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
+    (sigmaContinuumOSPackage g hg N).shiftT = sigmaShiftLM g N := rfl
 
 /-- **Unconditional `σ`-Continuum Wightman Mass-Gap Closure Theorem (`sorry`-free!)**:
     For EVERY valid compact simple Lie group `G` in the Cartan–Killing classification and

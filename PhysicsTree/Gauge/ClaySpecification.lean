@@ -2,12 +2,16 @@
   PhysicsTree/Gauge/ClaySpecification.lean
   ========================================
 
-  Tier 1 & Frontier Specification (Mathlib v4.36.0 — continuum Yang–Mills on flat `ℝ⁴`).
+  Shared Clay geometry & abstract OS/Wightman types (Mathlib v4.36.0 — flat `ℝ⁴`).
 
-  Formalizes the exact Jaffe–Witten / Osterwalder–Schrader / Wightman specification for
-  4D Yang–Mills Existence and Mass Gap across ALL compact simple Lie groups `G`, together
-  with four `sorry`-free machine-checked theorems advancing the bridge from the `σ`-lattice
-  to the continuum:
+  **Which file is “the” Clay spec?** Read **`ClaySpecifications.lean`** first. That module
+  names the canonical millennium target (`OfficialJaffeWittenClayProblem` in
+  `ClayContinuumClosure.lean`) and the Schwartz faithful input (`FaithfulJaffeWittenYMData` in
+  `FaithfulClayClosure.lean`). *This* file supplies `EuclidSpacetime4`, `timeReflection4`,
+  `OsterwalderSchraderYM`, `WightmanYangMillsMassGap`, and the legacy phrase
+  `ContinuumYangMillsExistence` (weaker: no Schwartz, no `U₄`).
+
+  Proved bridge lemmas used everywhere in the tree:
 
     1. **Euclidean Spacetime & `O(4)` Time Reflection (`timeReflection4_involutive`, `timeReflection4_norm`)**:
        Constructs `Θ(x₀, x₁, x₂, x₃) = (-x₀, x₁, x₂, x₃)` on `EuclideanSpace ℝ (Fin 4)` and proves

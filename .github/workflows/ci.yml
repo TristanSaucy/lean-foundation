@@ -111,6 +111,7 @@ jobs:
             PhysicsTree.Gauge.scale_free_inhabitation_factorization \
             PhysicsTree.Gauge.scale_free_continuum_limit_inhabits_pure4d \
             PhysicsTree.Gauge.ymSpectralSchwinger_cauchySeq_atMostOne \
+            PhysicsTree.Gauge.sigma_tower_closes_clay_final \
             PhysicsTree.Core.icoshell_golden_axis \
             PhysicsTree.Core.gauge_mirror_three_factors \
             PhysicsTree.Core.residual_algebra_address_anchor \
@@ -134,7 +135,7 @@ jobs:
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
           gzip -dc challenge/physicstree.ndjson.gz > physicstree-challenge.ndjson
-          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="C9000A001B6AE19A40B828E6C2D6211897C2B29A35E3D2612C1F89A9E4085606"; assert d==pinned, d; print("frozen tier1 challenge", d)'
+          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="24BC79F01766407ADEE72F16BB1910153643858D8A1CD058BE854CC26BCF5BF5"; assert d==pinned, d; print("frozen tier1 challenge", d)'
           lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
             --challenge-from-export=physicstree-challenge.ndjson \
             --solution-from-export=physicstree.ndjson

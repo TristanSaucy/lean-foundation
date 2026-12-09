@@ -14,9 +14,19 @@
 
 The whole structure begins at the undifferentiated zero and, once every external scale is stripped away, returns to the same shape of object — the pure flat $\mathbb{R}^4$ continuum zero-mode — because that is what the minimal generator forces.
 
-## The four specifications
+## Master theorem — tower of complex amplitudes
 
-`framework_four_specifications` (`PhysicsTree/Gauge/FrameworkFourSpecifications.lean`) is that return, for every valid compact simple gauge algebra `g`.
+**`sigma_amplitude_tower_master`** (`PhysicsTree/Gauge/SigmaComplexAmplitudeTower.lean`) states every proved fact about `SigmaObsSpace N` in one reading order: tower OS data and Wightman reconstruction; return-layer geometry and Wilson positivity; and **`continuumWholeTruth`** (Wick barrier, $U_4 \neq 0$, faithful/spectral/OS Clay closure, scale-free quartic cumulant, Källen–Lehmann composite). See [`docs/CLOSURE.md`](./docs/CLOSURE.md) for the step table.
+
+## Clay specifications (canonical)
+
+**[`docs/CLAY.md`](./docs/CLAY.md)** — final problem statement, solution package, proved reductions, and what remains open.
+
+**[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** — Lean entry: `ClayFinalStatement` (= `OfficialJaffeWittenClayProblem`), `clay_final_statement`, `clay_millennium_reduction_theorem`. Full Schwartz input: `FaithfulJaffeWittenYMData` (`FaithfulClayClosure.lean`).
+
+## The four specifications (corollary — not Clay)
+
+`framework_four_specifications` (`PhysicsTree/Gauge/FrameworkFourSpecifications.lean`) packages the closure *sentence* as four bullets, derived from the master theorem, for every valid compact simple gauge algebra `g`.
 
 1. **The generator.** $\sigma$ fixes one finite word, the empty word (`nst_unique_fixed_word`).
 2. **Euclidean time reflection on flat $\mathbb{R}^4$.** $\Theta$ is an involution and an isometry (`timeReflection4_involutive`, `timeReflection4_norm`).
