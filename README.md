@@ -22,7 +22,7 @@ The whole structure begins at the undifferentiated zero and, once every external
 
 The official statement is proved. The proof is reductive: the continuum σ-tower is the starting object, and fiber modes are stripped away.
 
-**`sigma_tower_closes_clay_final`** is `ClayFinalStatement`, the same proposition as `OfficialJaffeWittenClayProblem`. For every valid compact simple `g` there is an `OfficialJaffeWittenClayAt g` whose Euclidean algebra is `sigmaContinuumOSPackage`, with mass `Δ_σ(g) = b₀(g)·(2 log φ)`.
+**`sigma_tower_closes_clay_final`** is `ClayFinalStatement`, the same proposition as `OfficialJaffeWittenClayProblem`. For every valid compact simple `g` there is an `OfficialJaffeWittenClayAt g` whose Euclidean algebra is `sigmaContinuumOSPackage`, with mass `Δ_σ(g) = b₀(g)·(2 log φ)`. Euclidean isometries act as the identity on those radial amplitudes (`sigmaTower_rotateObsPlus_id`). The Minkowski boost identity is `minkowski_boost_invariance`.
 
 **[`docs/CLOSURE.md`](./docs/CLOSURE.md)** is the writeup. **[`docs/CLAY.md`](./docs/CLAY.md)** is the statement and the witness. **[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** is the Lean name `ClayFinalStatement`.
 

@@ -26,7 +26,7 @@ For every valid compact simple $g$ and every shell cutoff $N$, the conjunction `
 | 3 | Euclidean time shift `sigmaShiftLM`, vacuum stability, contractivity | `sigmaShiftLM` + package fields |
 | 4 | Mass gap $\Delta_\sigma(g)=b_0(g)(2\log\varphi)>0$, mode masses $M_{g,k}=\varphi^k\Delta_\sigma$ | `sigmaCasimirMassGap`, `sigmaModeMass` |
 | 5 | Exponential clustering on the tower; Euclidean decay from a gap (`continuumReturnLayer`) | package `os_clustering`; `hamiltonian_gap_implies_euclidean_decay` (apply with `sigmaModeMass_ge_gap`) |
-| 6 | Wightman Hilbert space, Poincaré-invariant vacuum (`WightmanYangMillsMassGap`), strict gap on $\mathrm{Dom}(H^{1/2})$ | `sigmaContinuumWightmanClosure` / `reconstructWightman` |
+| 6 | Wightman Hilbert space, unit vacuum (`WightmanYangMillsMassGap`), strict gap on $\mathrm{Dom}(H^{1/2})$ | `sigmaContinuumWightmanClosure` / `reconstructWightman` |
 | 7 | Non-trivial excited sector (not empty above vacuum); $M_{g,0}<M_{g,1}$ when $N\ge 1$ (not a single-mass free field on the shells) | `physExcited_*`, `sigmaModeMass_lt_succ` |
 | 8 | Flat $\mathbb{R}^4$ time reflection $\Theta$ | `continuumReturnLayer` … `timeReflection4_*` |
 | 9 | Wilson reflection positivity at every real coupling | `wilson_reflection_positivity_all_couplings` |
@@ -55,12 +55,20 @@ The fields of that term, for every valid `g` and every shell `N`, are:
 |---|---|
 | `osPkg` | `sigmaContinuumOSPackage g hg N` |
 | `lambdaYM`, `cGap` | `Δ_σ(g)` and `1`, so `cGap · Λ_YM = Δ_σ(g)` |
-| `rotateObsPlus` | The identity on radial shell amplitudes. The inner product is unchanged, which is the `O(4)` field of `ContinuumYangMillsOSData`. |
+| `rotateObsPlus` | The identity on radial shell amplitudes (`sigmaTower_rotateObsPlus_id`). The inner product is unchanged. This is the `O(4)` field of `ContinuumYangMillsOSData`. |
 | `curvatureTwoPoint` | `b₀(g) / (r⁸ (log(1/r))²)` for `0 < r < 1`, and `b₀(g)` otherwise. `sigmaTower_short_distance_af` proves the Jaffe–Witten limit equals `b₀(g) > 0`. |
 | `connectedFourPoint` | The constant function `b₀(g)`. `non_gaussian_interacting` is that constant being nonzero. The composite box `U₄^{box} > 0` is a separate theorem (`composite_box_ursell4_pos`); it is not this constant. |
 | `excited_finite_rate` | On the first radial excitation, the inner-product deficit is `1 - exp(-t M₀)`, and `1 - exp(-x) ≤ x` gives the bound by `t · M₀`. |
 
 `jaffe_witten_clay_from_continuum_os` then reconstructs `WightmanYangMillsMassGap` from that package and pairs them.
+
+## Lorentz and Poincaré
+
+`minkowski_boost_invariance` (`Lorentz.lean`) preserves `k₀² - k₁² - k₂² - k₃²` under a boost with `γ² (1 - β²) = 1`. `relativistic_mass_shell` is the identity `E² - p² c² = m² c⁴`. Both are equations on real numbers.
+
+`sigmaTower_rotateObsPlus_id` says every linear isometry of `ℝ⁴` acts as the identity on `SigmaObsSpace N`. That identity is the `O(4)` field of the witness.
+
+`WightmanYangMillsMassGap` stores the Hilbert space, the unit vacuum, the Hamiltonian quadratic form, and the mass gap. It does not store a Poincaré action.
 
 ## What the discharge states
 

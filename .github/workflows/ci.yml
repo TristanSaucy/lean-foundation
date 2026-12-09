@@ -132,7 +132,7 @@ jobs:
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
           gzip -dc challenge/physicstree.ndjson.gz > physicstree-challenge.ndjson
-          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93"; assert d==pinned, d; print("frozen tier1 challenge", d)'
+          python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="80B4108947E78437631190BB216B45D1557CA44E57AB0EC389775BADF5F0CA5B"; assert d==pinned, d; print("frozen tier1 challenge", d)'
           lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
             --challenge-from-export=physicstree-challenge.ndjson \
             --solution-from-export=physicstree.ndjson

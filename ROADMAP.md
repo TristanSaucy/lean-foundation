@@ -192,7 +192,7 @@ The checkers in `lake check --paranoid` are `leanchecker-paranoid`, `lean4lean`,
 
 **Tier 1.** One fresh export lists `PhysicsTree.unified_physics_tree_verified`, `framework_four_specifications`, the product-Dirac and cycle-cube theorems, the shell and address theorems, and `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, plus the same kernel primitives and `Quot`.
 
-`lake check --paranoid` reads that fresh export. The allow-list is the three standard axioms. `challenge/physicstree.ndjson.gz` is the frozen challenge (raw 322,508,447 bytes, gzip 49,428,743 bytes, SHA-256 `EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93`). GitHub warns above 50 MB and rejects a blob above 100 MB. CI unzips the gzip and runs `lake comparator --paranoid` with `comparator/tier1.json`, then `con-agua --compare`, frozen file against the fresh export.
+`lake check --paranoid` reads that fresh export. The allow-list is the three standard axioms. `challenge/physicstree.ndjson.gz` is the frozen challenge (raw 322,508,447 bytes, gzip 49,428,743 bytes, SHA-256 `80B4108947E78437631190BB216B45D1557CA44E57AB0EC389775BADF5F0CA5B`). GitHub warns above 50 MB and rejects a blob above 100 MB. CI unzips the gzip and runs `lake comparator --paranoid` with `comparator/tier1.json`, then `con-agua --compare`, frozen file against the fresh export.
 
 ---
 

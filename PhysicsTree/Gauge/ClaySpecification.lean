@@ -128,7 +128,7 @@ structure WightmanYangMillsMassGap (g : CartanFamily) where
   [normedGrp : NormedAddCommGroup H_phys]
   [innerSpace : InnerProductSpace ℂ H_phys]
   [complete : CompleteSpace H_phys]
-  /-- Poincare-invariant unit vacuum state `Ω ∈ H_phys`. -/
+  /-- Unit vacuum vector `Ω ∈ H_phys`. This structure stores no Poincaré action. -/
   vacuum : H_phys
   vacuum_unit : ‖vacuum‖ = 1
   /-- Non-trivial excited physical state space `Ω^⊥ ≠ {0}`. -/

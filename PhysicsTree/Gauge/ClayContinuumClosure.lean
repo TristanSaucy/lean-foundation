@@ -243,7 +243,7 @@ theorem sigma_continuum_wightman_closure_exists :
     Matches Jaffe & Witten §4 (*Quantum Yang–Mills Theory*, CMI, p. 6) directly on continuous
     Euclidean `ℝ⁴` — **with NO lattice assumed anywhere in the specification**:
       1. `osPkg`: reflection-positive positive-time observable algebra with clustering gap `Δ > 0`,
-      2. Full continuous `O(4)` Euclidean rotational invariance (`o4_invariant`),
+      2. An action of Euclidean linear isometries on the observable algebra that preserves the inner product (`rotateObsPlus`, `o4_invariant`). The σ-tower supplies the identity action,
       3. Short-distance (`r = ‖x - y‖ → 0⁺`) asymptotic-freedom scaling of the renormalized
          curvature 2-point function `⟨Tr F²(x) Tr F²(y)⟩ ~ afCoeff / (r⁸ (log(1/r))²)`,
       4. Non-zero connected 4-point cumulant `connectedFourPoint ≠ 0` (non-Gaussian interaction),
@@ -255,7 +255,7 @@ structure ContinuumYangMillsOSData (g : CartanFamily) where
   lambdaYM_pos : 0 < lambdaYM
   cGap_pos : 0 < cGap
   gap_lower_bound : cGap * lambdaYM ≤ osPkg.gap
-  /-- Continuous `O(4)` rotational action on `ObsPlus` preserving `osInner` on `ℝ⁴`. -/
+  /-- Action of a Euclidean linear isometry on `ObsPlus`. `o4_invariant` says the inner product is unchanged. -/
   rotateObsPlus : (EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4) → osPkg.ObsPlus → osPkg.ObsPlus
   o4_invariant : ∀ (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4) (x y : osPkg.ObsPlus),
     osPkg.osInner (rotateObsPlus R x) (rotateObsPlus R y) = osPkg.osInner x y
