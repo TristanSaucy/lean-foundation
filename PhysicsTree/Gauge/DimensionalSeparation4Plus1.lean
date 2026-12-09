@@ -2,8 +2,7 @@
   PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean
   ==================================================
 
-  Fiber decoupling and the composite box. The Schwartz test-function split and the
-  uninhabited spectral Schwinger limit have been removed.
+  Fiber decoupling and the composite box.
 -/
 
 import PhysicsTree.Gauge.ClaySpecification

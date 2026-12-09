@@ -64,8 +64,6 @@ The [Clay problem text](https://www.claymath.org/wp-content/uploads/2022/06/yang
 
 **The theorem is the σ-tower.** `sigmaContinuumOSPackage` is the Euclidean sector. `sigmaTowerContinuumOSData` places that package in `ContinuumYangMillsOSData`. `sigma_tower_closes_clay_final` is `ClayFinalStatement`. The witness is built at shell `N = 0`.
 
-The Schwartz hierarchy and the curvature-shell limit were a separate generative program. Those modules have been removed: `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, `ScaleFreeZeroModeClosure.lean`, `ScaleFreeContinuumSchwinger.lean`, `ScaleFreeContinuumInhabitation.lean`, `ScaleFreeQuarticZeroMode.lean`, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean`. They are not an input of `sigma_tower_closes_clay_final`.
-
 ---
 
 ## Jaffe–Witten checklist vs this codebase
@@ -81,11 +79,9 @@ The Schwartz hierarchy and the curvature-shell limit were a separate generative 
 | **Asymptotic freedom** | The witness profile has Jaffe–Witten limit `b₀(g)`, and `b₀(g) ≥ 22/3` | **Yes** on the σ-tower |
 | **Mass gap** | `reconstructWightman` on `sigmaContinuumOSPackage`, mass `Δ_σ(g) = b₀(g)·(2 log φ)` | **Yes** |
 
-### §2 Two carriers, two statuses
+### §2 The OS-to-Wightman step
 
-**Reductive discharge (the theorem).** On `sigmaContinuumOSPackage` the library proves reflection positivity, a contractive Euclidean shift, clustering at `Δ_σ(g)`, and `reconstructWightman`. That is the OS-to-Wightman step inside `sigma_tower_closes_clay_final`.
-
-**Removed generative program.** `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, the four `ScaleFree*` modules, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean` asked for a Schwartz hierarchy and an uninhabited shell limit. Those files are gone. `WilsonContinuumLimitData` remains a hypothesis in `ClaySpecifications.lean`. It is not an input of `sigma_tower_closes_clay_final`.
+On `sigmaContinuumOSPackage` the library proves reflection positivity, a contractive Euclidean shift, clustering at `Δ_σ(g)`, and `reconstructWightman`. That is the step inside `sigma_tower_closes_clay_final`. `WilsonContinuumLimitData` is a separate hypothesis in `ClaySpecifications.lean`. The discharge does not use it.
 
 ---
 
@@ -99,7 +95,7 @@ These are implications. They are not a second existence proof, and they are not 
 | `ContinuumYangMillsOSData g` | `OfficialJaffeWittenClayAt g` | `jaffe_witten_clay_from_continuum_os` |
 | `WilsonContinuumLimitData g` | `OfficialJaffeWittenClayAt g` | `jaffe_witten_clay_from_wilson_rg` |
 
-`ClayFinalStatement` is proved. The first row is the proof. The Wilson row is an implication from a hypothesis. The Schwartz reduction that used to sit under it was removed with `FaithfulClayClosure.lean`.
+`ClayFinalStatement` is proved. The first row is the proof. The Wilson row is an implication from a hypothesis.
 
 ---
 

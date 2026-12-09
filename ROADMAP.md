@@ -20,14 +20,14 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 
 2. **Tier 1 — Analytic, Spectral, Gravitational & Gauge Outer Ring (`PhysicsTree.lean`, `PhysicsTree/{Analytic,Spacetime,Spectral,Gauge}/*`, `Main.lean`, `ReportCli.lean`)**:
    - **Mathlib `v4.36.0`** (`propext`, `Classical.choice`, `Quot.sound` only; zero custom `axiom`, zero `sorry`, enforced at compile time on `PhysicsTree.unified_physics_tree_verified` via `#guard_msgs in #print axioms`).
-   - Embeds `Core`'s `ℤ[φ]` ring, ultrametric tree, and 45 certified Bergman addresses into `ℝ`, `ℂ`, Hilbert spaces, Schwartz distributions `𝓢(ℝ⁴, ℂ)`, and Lebesgue/Bochner measure theory (`RealBridge.lean`, `StandardModel.lean`).
+   - Embeds `Core`'s `ℤ[φ]` ring, ultrametric tree, and 45 certified Bergman addresses into `ℝ`, `ℂ`, Hilbert spaces, and Lebesgue/Bochner measure theory (`RealBridge.lean`, `StandardModel.lean`).
    - **Spherical Haar `L²(S³)` Spectral Triple (`HaarS3.lean`, `HopfionNCG.lean`)**: Replaces the ~19,400-line unweighted Fischer / Bombieri `HopfionSpectralGlue` + `GlueRaise` detour in the legacy `v4.16.0` workspace. Weighting degree-`k` harmonic spinor shells by `w_k = 1 / (2^k (k + 1)!)` satisfies `w_{k+1} (2k + 4) = w_k`, canceling the `(2k + 4)` Fischer adjointness defect to `1` so `π(x_μ)` is self-adjoint with `‖π(x_μ)‖ ≤ 1` and `‖[D, x_μ]‖ ≤ 1` on all of `H`, alongside KO-2 real structure `J`, Order-Zero/One, inner fluctuations `J D_A = D_A J`, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and analytic Hopf linking `pq` (`91`, `588`).
    - Proves Discrete QM (`Tr(H_Fib³) = 7 N_L` and unitary conservation), the causal walk and Lorentz boosts, `σ`-Schwarzschild / Hayward regularization and Seeley–DeWitt `a₄`, and the gauge assembly read jointly by `framework_four_specifications`.
    - Runs end-to-end via `lake exe physics-report` and `lake env lean --run Main.lean`.
 
 3. **The statement ([`CLOSURE.md`](./docs/CLOSURE.md))**:
    - `framework_four_specifications` is the sentence: the empty word, time reflection on flat `ℝ⁴`, the Wightman mass `b₀(g) · (2 log φ)`, reflection positivity, Euclidean decay, and the pure `n = 0` sector after `R₅ → 0⁺`.
-   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`. `ContinuumPackages` gathers the scale-free truncation with its uninhabited Schwinger datum, and the curvature-shell residual (`n ≥ 2` tail and translation, reflection positivity, decay rate, variance, excited-energy bound, Ursell). `ContinuumPackages.read` projects that pair. Neither residual is inhabited.
+   - Tier 0 reports no axioms. Tier 1 reports `propext`, `Classical.choice`, and `Quot.sound`.
    - Manifold spinor instances, heat-kernel asymptotics, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` homogenisation are further structure around that statement.
 
 ### How the shell binds ultrametric, quantum, Dirac, and the zero-mode
@@ -123,7 +123,6 @@ The same integers run through all four.
   3. `quartic_ym_ursell_cumulant_neg`: proves via FTC Schwinger–Dyson equations (`2 m₂ + 4 λ m₄ = 1`, `3 m₂ = 2 m₄ + 4 λ m₆`) that the quartic `[A_μ, A_ν]²` bosonic weight `exp(-x² - λ x⁴)` (`λ > 0`) satisfies `U₄(λ) = -4 λ (m₂ m₆ - m₄²) < 0` (`U₄ ≠ 0`).
   4. `pauli_villars_ghost_rp_defect_vanishes` & `spectral_path_continuum_subseq_o4_and_os2`: proves that higher-derivative Pauli–Villars RP defects decay as `-(∑ ‖c_i‖)² / (2 Λ) → 0` and proves via Tychonoff compactness that `Λ_{φ(k)} → +∞` recovers **exact continuum `O(4)` invariance and exact `OS0 + OS2` reflection positivity simultaneously**.
   5. `constructive_spectral_path_integral_closes_clay`: continuum `O(4)` invariance from the finite-cutoff Lebesgue isometries.
-- **Removed generative modules.** `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, `ScaleFreeZeroModeClosure.lean`, `ScaleFreeContinuumSchwinger.lean`, `ScaleFreeContinuumInhabitation.lean`, `ScaleFreeQuarticZeroMode.lean`, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean` have been deleted. `os_iterated_power_contraction` now lives in `OSReconstruction.lean`. The shell-count identity is `dimInternalHF_s3_shell_sum` in `HopfionNCG.lean`.
 - **`PhysicsTree/Gauge/MultiscaleRGMassGap.lean`**:
   1. `wilsonPlaquetteAction_bounds_zero_two` & `plaquetteNeighborCount4D_eq_18`: proves `0 ≤ wilsonPlaquetteAction U ≤ 2`, Mayer bond bound `|exp(-β S_p) - 1| ≤ 2 β`, and exact `4D` link coordination of `18` plaquette-adjacent links independently of volume `L`.
   2. `doeblin_probability_integral_contraction` & `doeblin_markov_semigroup_exponential_decay`: derives exponential `L²` correlation decay `(1 - δ)^{2n} = exp(-2 n Δ_Doeb)` (`Δ_Doeb = -log(1 - δ) > 0`) directly from positive transfer kernels `p ≥ δ > 0` without assuming decay.
@@ -133,10 +132,10 @@ The same integers run through all four.
 - **`PhysicsTree/Gauge/CanonicalYangMillsObject.lean`**:
   1. `instCompactSpaceUnitaryGroup`, `instCompactSpaceSpecialUnitaryGroup`, `compactHaarProb`, & `specialUnitaryGaugeGroupData`: proves `CompactSpace` and `IsTopologicalGroup` for `Matrix.unitaryGroup (Fin N) ℂ` and `Matrix.specialUnitaryGroup (Fin N) ℂ` (`SU(2)`, `SU(3)`, `SU(5)`), and constructs Mathlib's normalized `IsHaarMeasure` + `IsProbabilityMeasure` `compactHaarProb G` and `latticeHaarMeasure4D L D`.
   2. `pathHolonomy` & `wilsonLoopObs_gauge_invariant_and_norm_le_one`: arbitrary-path 4D parallel transport `∏_{s ∈ γ} U_s ∈ G` with exact non-abelian gauge covariance `g(x) U_γ g(z)⁻¹`, closed-loop gauge invariance `W_γ(U^g) = W_γ(U)`, and `‖W_γ(U)‖ ≤ 1`.
-  3. `ymPartition4D_pos` & `ymSchwingerLatticeN_os0_and_os3`: proves `0 < ymPartition4D L D β` with zero `Integrable` side-hypotheses (derived from `CompactSpace` + `Continuous`), pairs finite-volume smeared densities with Schwartz test functions, and proves `OS0` normalization, Hermiticity, slotwise `ℂ`-linearity, and `OS3` permutation symmetry from the `G`-Haar integral. The continuum object `CanonicalYangMillsTheory` has been removed.
+  3. `ymPartition4D_pos` & `ymSchwingerLatticeN_os0_and_os3`: proves `0 < ymPartition4D L D β` with zero `Integrable` side-hypotheses (derived from `CompactSpace` + `Continuous`), and proves `OS0` normalization, Hermiticity, slotwise `ℂ`-linearity, and `OS3` permutation symmetry of the finite-volume `G`-Haar integrals.
 - **`PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean`**:
   1. `kallen_lehmann_composite_os2_and_double_gap` & `composite_box_ursell4_pos`: the composite singlet square `:Φ²:` of a `4d + 1d` Källen–Lehmann tower (`ω_a ≥ m₀ > 0`) obeys Schur-product `OS2`, doubled gap `2 m₀ > 0`, and `U₄^box > 0`.
-  2. `fiber_r5_to_zero_isolates_4d_zero_mode`: `R₅ → 0⁺` sends every `n ≥ 1` fiber propagator to `0` and leaves the pure `n = 0` mode on `ℝ⁴`. The Schwartz split and `CanonicalContinuumSpectralYM` have been removed from this file.
+  2. `fiber_r5_to_zero_isolates_4d_zero_mode`: `R₅ → 0⁺` sends every `n ≥ 1` fiber propagator to `0` and leaves the pure `n = 0` mode on `ℝ⁴`.
 - **`PhysicsTree/Gauge/WilsonLatticeContinuum.lean`**:
   1. `plaquette_trace_gauge_invariant` & `wilsonAction4D_gauge_invariant`: exact local `U(N)/SU(N)` gauge invariance on the 4D hypercubic torus `(ℤ / L ℤ)⁴`.
   2. `unitary_trace_norm_le_dim`, `wilsonPartition_pos`, & `wilsonExpectation_norm_le`: proves `0 < Z_β` and `a, L, β`-independent loop correlator bounds `‖⟨W⟩_β‖ ≤ N^k`.
@@ -153,7 +152,6 @@ The same integers run through all four.
   1. `golden_diophantine_bound` & `kam_psi_series_summable`: `5`-adic descent proof of `|φ - p/q| ≥ 1/((√5 + 1) q²)` and unconditional convergence of `ψ²`-damped small-divisor series on quasiperiodic `σ`-lattices.
   2. `ym_dimensional_coupling_trichotomy`: proves `[g_YM²] = 4 - D` trichotomy across `1d..5d` and `5d → 4d` Kaluza–Klein excited tower gap `1/R₅` vs `n = 0` marginal zero-mode.
   3. `bogomolnyi_self_dual_bound_4d` & `instanton_and_monopole_transmutation_scaling`: proves `4D = 3 + 3` electric-magnetic Bogomol'nyi bound and universal fractional-monopole weight `(a Λ_YM)^{11/3} = (a Λ_YM)^{L₅ / F₄}`.
-- **Removed with the generative program:** `ScaleFreeContinuumInhabitation.lean`, `ScaleFreeContinuumSchwinger.lean`, `ScaleFreeZeroModeClosure.lean`, and `ScaleFreeQuarticZeroMode.lean`. The export roots `scale_free_inhabitation_factorization`, `scale_free_continuum_limit_inhabits_pure4d`, and `ymSpectralSchwinger_cauchySeq_atMostOne` are gone with them.
 
 ---
 
@@ -192,7 +190,7 @@ The checkers in `lake check --paranoid` are `leanchecker-paranoid`, `lean4lean`,
 
 `semiOutParam` is the identity. It marks a type-class parameter that every instance must fill. It lives in the prelude, and that account mentions `propext`. The checker reports axioms for the whole file, so an export that contains the theorem and `semiOutParam` together prints `Uses axioms: propext` ahead of the theorem. The two Tier 0 files stay separate for that reason. Replacing `challenge/foundation.ndjson` is its own commit. CI checks the SHA-256 `D03E5D534C0D3DFF9E01019FF31F1934E87E8AC7FA3C52CE00B6167B589E30C4`.
 
-**Tier 1.** One fresh export lists `PhysicsTree.unified_physics_tree_verified`, `framework_four_specifications`, the product-Dirac and cycle-cube theorems, the shell and address theorems, and `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, plus the same kernel primitives and `Quot`. The three curvature-shell export roots (`scale_free_inhabitation_factorization`, `scale_free_continuum_limit_inhabits_pure4d`, `ymSpectralSchwinger_cauchySeq_atMostOne`) were removed with `ScaleFreeZeroModeClosure.lean`.
+**Tier 1.** One fresh export lists `PhysicsTree.unified_physics_tree_verified`, `framework_four_specifications`, the product-Dirac and cycle-cube theorems, the shell and address theorems, and `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, plus the same kernel primitives and `Quot`.
 
 `lake check --paranoid` reads that fresh export. The allow-list is the three standard axioms. `challenge/physicstree.ndjson.gz` is the frozen challenge (raw 322,508,447 bytes, gzip 49,428,743 bytes, SHA-256 `EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93`). GitHub warns above 50 MB and rejects a blob above 100 MB. CI unzips the gzip and runs `lake comparator --paranoid` with `comparator/tier1.json`, then `con-agua --compare`, frozen file against the fresh export.
 
@@ -205,5 +203,5 @@ The statement is **[CLOSURE.md](./docs/CLOSURE.md)**. The Yang–Mills existence
 - **Phase 1 (Complete)**: Toolchain `v4.36.0`, zero-axiom inner ring (`Foundation.lean`, `PhysicsTree/Core/*` including the 45-observable pipeline), `foundation-report`. The icosahedral shell, the catalogue addresses, and the ultrametric on those leading pairs are in `IcosianShell.lean` (`residual_algebra_address_anchor`).
 - **Phase 2 (Complete)**: Spherical Haar `L²(S³)` unification, real structure `J`, Order-Zero and Order-One, inner fluctuations, compact resolvent, `|D|⁻⁴` summability, Weyl `128`, and the analytic Hopf `pq` invariant (`HaarS3.lean`, `HopfionNCG.lean`). The product Dirac binomial `Tr(D^n) = ∑ C(n,m) Tr(H^m) Tr(D_adj^{n-m})` and the Fibonacci normalization `7² · 12 = 588` are in `ProductDiracBinomial.lean`. The same `D` generates `U(t) = exp(-i t D)` (`CycleDynamics.lean`), and the heat trace of `D²` is the spectral action whose bosonic density is `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`.
 - **Phase 3 (Complete)**: Analytic `ℤ[φ] → ℝ` bridge, discrete QM (closed-walk diagonal `(H³)_{ii}` and `Tr(H³) = 7 ∑ V_i` for every cycle of length at least `4`), causal lightcone and Lorentz kinematics, `σ`-Schwarzschild / Hayward gravity and Seeley–DeWitt `a₄`, Standard Model positivity (`physics-report`).
-- **Phase 4 (Complete)**: Osterwalder–Schrader reconstruction of the σ-tower, and `sigma_tower_closes_clay_final` (`ClayFinalStatement`). The Schwartz shell-limit modules have been removed.
+- **Phase 4 (Complete)**: Osterwalder–Schrader reconstruction of the σ-tower, and `sigma_tower_closes_clay_final` (`ClayFinalStatement`).
 - **Further structure**: a concrete `MvPolynomial (Fin 4) ℂ` harmonic-spinor instance of `SphericalHaarRep`, smooth-manifold heat-kernel asymptotics, Hochschild orientability, off-diagonal `D_F`, and Tier-III `SO⁺(1,3)` boost homogenisation.

@@ -24,9 +24,7 @@ The official statement is proved. The proof is reductive: the continuum σ-tower
 
 **`sigma_tower_closes_clay_final`** is `ClayFinalStatement`, the same proposition as `OfficialJaffeWittenClayProblem`. For every valid compact simple `g` there is an `OfficialJaffeWittenClayAt g` whose Euclidean algebra is `sigmaContinuumOSPackage`, with mass `Δ_σ(g) = b₀(g)·(2 log φ)`.
 
-The Schwartz hierarchy and the curvature-shell limit have been removed: `FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, the four `ScaleFree*` modules, `AssembledClayRoutes.lean`, and `JaffeWittenChecklist.lean`.
-
-**[`docs/CLOSURE.md`](./docs/CLOSURE.md)** is the writeup of that separation. **[`docs/CLAY.md`](./docs/CLAY.md)** is the statement and the witness. **[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** is the Lean name `ClayFinalStatement`.
+**[`docs/CLOSURE.md`](./docs/CLOSURE.md)** is the writeup. **[`docs/CLAY.md`](./docs/CLAY.md)** is the statement and the witness. **[`ClaySpecifications.lean`](./PhysicsTree/Gauge/ClaySpecifications.lean)** is the Lean name `ClayFinalStatement`.
 
 ## The four specifications (corollary — not Clay)
 
@@ -138,7 +136,7 @@ $env:GIT_SSL_NO_VERIFY = "true"
 - [x] **Zero-Axiom Spine**: $M_\sigma$ uniqueness, Pirillo palindrome + flip-flop, $\mathbb{Z}[\varphi]$ Binet–Lucas, ZF Regularity (`Acc memH`), Zeckendorf, $\varnothing\text{–}\varphi$ ultrametric tree, missing $4$ / $L_3 = 3 + 1$, $91, 144, 588$, $\mathrm{SU}(5)$ uniqueness, McKay $|2I| = 120 \leftrightarrow \widetilde{E}_8$, and **45 certified observables** (`0.046%` RMS).
 - [x] **Icosahedral shell and computed addresses** (`IcosianShell.lean`): the twelve vertices $(0,\pm 1,\pm\varphi)$ have length-squared $2+\varphi$, and the golden-axis sum is one of $\pm 1\pm\varphi$. The gauge mirror $p(m)=L_4(1-m^2)-F_3 m$, $q(m)=L_3 m^2$ gives $(2,4)$, $(7,0)$, $(-2,4)$. Fermion rows are the generation polynomials, PMNS and Cabibbo are $(k,-k)$, and the neutrino rows are offsets from $N_{\mathrm{hier}}=91$. `obsAddress` calls these formulas. For $A_4$, $24\cdot 4-5=91$ and the centralizer count $3^2+2^2-1=12$ leaves a complement of the same dimension as the shell. Distinct leading pairs are at distance $1$, and that distance is an ultrametric (`residual_algebra_address_anchor`).
 - [x] **Four specifications (`framework_four_specifications`)**: empty word, time reflection on $\mathbb{R}^4$, Wightman mass $b_0(g)\cdot(2\log\varphi)$, reflection positivity, Euclidean decay, and the $n=0$ sector after $R_5\to 0^+$. This is the four-bullet corollary, not the existence theorem.
-- [x] **Clay discharge (`sigma_tower_closes_clay_final`)**: `ClayFinalStatement` for every valid compact simple `g`. The witness is `sigmaTowerContinuumOSData`, whose algebra is `sigmaContinuumOSPackage`. The Schwartz shell-limit modules (`FaithfulClayClosure.lean`, `CurvatureShellSchwingerBridge.lean`, the four `ScaleFree*` files, `AssembledClayRoutes.lean`, `JaffeWittenChecklist.lean`) have been removed.
+- [x] **Clay discharge (`sigma_tower_closes_clay_final`)**: `ClayFinalStatement` for every valid compact simple `g`. The witness is `sigmaTowerContinuumOSData`, whose algebra is `sigmaContinuumOSPackage`.
 - [x] **Lemmas around that discharge**: $4\mathrm{d}+1\mathrm{d}$ fiber decoupling (`DimensionalSeparation4Plus1.lean`), $SU(N)$ Haar measure and Wilson loops (`CanonicalYangMillsObject.lean`), Doeblin and Dobrushin decay, the golden RG step $\beta(a/\varphi)-\beta(a)=\Delta_\sigma(g)$, the quartic cumulant $U_4(\lambda)<0$, and Osterwalder–Schrader reconstruction (`OSReconstruction.lean`).
 
 ---

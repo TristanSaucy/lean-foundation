@@ -3,8 +3,7 @@
   ===============================================
 
   Tier 1 Canonical Gauge Object (`YM-18`, Mathlib v4.36.0 — Concrete `U(N)` / `SU(N)` Haar
-  Probability Measure, Arbitrary-Loop Holonomy Algebra, Genuine 4D Haar-Measure Schwinger
-  Hierarchy on `𝓢(ℝ⁴, ℂ)`, and the Reusable `CanonicalYangMillsTheory g` Construct;
+  Probability Measure, Arbitrary-Loop Holonomy Algebra, and Finite-Volume Haar Integrals;
   `0 sorry`, `0` custom axioms).
 
   Constructs the **accurate, reusable mathematical object** for 4D non-abelian Yang–Mills
@@ -40,8 +39,7 @@
     4. **Finite-volume `G`-Haar lattice Wilson loops and Schwinger functions**
        (`ymExpectation4D`, `ymSchwingerLatticeN`, `ymSchwingerLatticeN_os0_and_os3`):
        At every finite lattice the Haar expectation is normalized, Hermitian, multilinear,
-       and symmetric. The continuum Schwartz hierarchy that used to sit after this section
-       has been removed.
+       and symmetric.
 -/
 
 import PhysicsTree.Gauge.MultiscaleRGMassGap

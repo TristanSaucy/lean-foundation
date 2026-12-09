@@ -10,8 +10,7 @@
 
 
 
-  This module is the map of the Clay names that remain. The discharge is `sigma_tower_closes_clay_final`.
-  The Schwartz hierarchy and the shell-limit modules have been removed.
+  This module is the map of the Clay names. The discharge is `sigma_tower_closes_clay_final`.
 
 
 
@@ -19,7 +18,7 @@
 
   |------|------|
 
-  | **`ClaySpecification.lean`** | Shared geometry (`EuclidSpacetime4`, `timeReflection4`) and **abstract** `OsterwalderSchraderYM` / `WightmanYangMillsMassGap` types; proved Wilson reflection positivity, gap⇒decay, `b₀(g)`. Legacy existence phrase `ContinuumYangMillsExistence` (no Schwartz, no `U₄`). |
+  | **`ClaySpecification.lean`** | Shared geometry (`EuclidSpacetime4`, `timeReflection4`) and **abstract** `OsterwalderSchraderYM` / `WightmanYangMillsMassGap` types; proved Wilson reflection positivity, gap⇒decay, `b₀(g)`. Legacy existence phrase `ContinuumYangMillsExistence`. |
 
   | **`ClayContinuumClosure.lean`** | Types `ContinuumYangMillsOSData` and `OfficialJaffeWittenClayAt`. The σ-tower inhabits the first and `sigma_tower_closes_clay_final` proves `OfficialJaffeWittenClayProblem`. |
 

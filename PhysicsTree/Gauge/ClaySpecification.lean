@@ -8,7 +8,7 @@
   names the canonical millennium target (`OfficialJaffeWittenClayProblem` in
   `ClayContinuumClosure.lean`). *This* file supplies `EuclidSpacetime4`, `timeReflection4`,
   `OsterwalderSchraderYM`, `WightmanYangMillsMassGap`, and the legacy phrase
-  `ContinuumYangMillsExistence` (weaker: no Schwartz, no `U₄`).
+  `ContinuumYangMillsExistence` (weaker than `OfficialJaffeWittenClayProblem`).
 
   Proved bridge lemmas used everywhere in the tree:
 

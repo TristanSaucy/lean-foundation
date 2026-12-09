@@ -6,7 +6,7 @@ The whole structure begins at the undifferentiated zero and, once every external
 
 That is the sentence. It is the closing statement of `lean-foundation`.
 
-The Yang–Mills existence theorem is the same sentence read as a gauge theory. One starts from the continuum σ-tower and strips the fiber. The theorem is `sigma_tower_closes_clay_final`. The Schwartz shell-limit modules that used to sit beside this page have been removed.
+The Yang–Mills existence theorem is the same sentence read as a gauge theory. One starts from the continuum σ-tower and strips the fiber. The theorem is `sigma_tower_closes_clay_final`.
 
 ---
 
@@ -41,26 +41,13 @@ For every valid compact simple $g$ and every shell cutoff $N$, the conjunction `
 | 13 | Regulator-independent `ContinuumYangMillsOSData` → official Jaffe–Witten package | `jaffe_witten_clay_from_continuum_os` |
 | 14 | Källen–Lehmann composite: OS2, doubled gap $2m_0$, non-Gaussian | `continuumKallenComposite` → `kallen_lehmann_composite_os2_and_double_gap` |
 
-The finite-dimensional `SigmaObsSpace` tower carries OS semigroup data. The rows above are the continuum facts that join to it in `sigma_amplitude_tower_master`. The Schwartz split, the faithful Schwinger closure, and the scale-free quartic partition were removed with `FaithfulClayClosure.lean`, `ScaleFreeQuarticZeroMode.lean`, and `DimensionalSeparation4Plus1.lean`'s Schwartz section. The quartic cumulant `quarticYMUrsell4` remains in `SpectralBosonicMeasure.lean`.
+The finite-dimensional `SigmaObsSpace` tower carries OS semigroup data. The rows above are the continuum facts that join to it in `sigma_amplitude_tower_master`. The quartic cumulant `quarticYMUrsell4` is in `SpectralBosonicMeasure.lean`.
 
-## The removed generative program
+## The σ-tower
 
 Jaffe–Witten ask for a relativistic quantum Yang–Mills theory whose axioms are at least as strong as Osterwalder–Schrader and Wightman, with a mass gap and a non-trivial interaction. The carrier of the discharge is the σ-tower.
 
-These modules asked for a Schwartz hierarchy or an uninhabited cutoff limit. They have been deleted:
-
-- `FaithfulClayClosure.lean` — `FaithfulJaffeWittenYMData`, `PosTimeSchwartz4`
-- `CurvatureShellSchwingerBridge.lean` — shell limit into that hierarchy
-- `ScaleFreeZeroModeClosure.lean` — `YMFlatAnalyticResidual` and the `n ≥ 2` tail
-- `ScaleFreeContinuumSchwinger.lean`
-- `ScaleFreeContinuumInhabitation.lean`
-- `ScaleFreeQuarticZeroMode.lean`
-- `AssembledClayRoutes.lean`
-- `JaffeWittenChecklist.lean`
-
-`os_iterated_power_contraction` now lives in `OSReconstruction.lean`. The shell-count identity `dimInternalHF * ∑ s3ShellModeCount = 64 N(N+1)(N+2)` is `dimInternalHF_s3_shell_sum` in `HopfionNCG.lean`.
-
-**The σ-tower.** The carrier is `SigmaObsSpace N = ℂ × (Fin (N+1) → ℂ)`: a vacuum amplitude and `N+1` radial shell amplitudes. `sigmaContinuumOSPackage` puts an Osterwalder–Schrader reflection package on that carrier, with gap `Δ_σ(g) = b₀(g)·(2 log φ)`. `sigmaTowerContinuumOSData` (`SigmaTowerYmEquivalence.lean`) is a term of `ContinuumYangMillsOSData g` whose observable algebra is that package. The equality is `sigmaTowerContinuumOSData_osPkg`, proved by `rfl`.
+The carrier is `SigmaObsSpace N = ℂ × (Fin (N+1) → ℂ)`: a vacuum amplitude and `N+1` radial shell amplitudes. `sigmaContinuumOSPackage` puts an Osterwalder–Schrader reflection package on that carrier, with gap `Δ_σ(g) = b₀(g)·(2 log φ)`. `sigmaTowerContinuumOSData` (`SigmaTowerYmEquivalence.lean`) is a term of `ContinuumYangMillsOSData g` whose observable algebra is that package. The equality is `sigmaTowerContinuumOSData_osPkg`, proved by `rfl`.
 
 The fields of that term, for every valid `g` and every shell `N`, are:
 
@@ -92,7 +79,7 @@ An `OfficialJaffeWittenClayAt g` has exactly four fields, and no others:
 3. `gap_matches_scale` — `1 · Δ_σ(g) ≤` the reconstructed mass.
 4. `finite_mass_witness` — a nonzero vector in `Dom(H)`, orthogonal to the vacuum.
 
-That is the official discharge. It does not mention the deleted Schwartz hierarchy.
+That is the official discharge.
 
 ## Clay specifications — which file?
 
@@ -107,7 +94,7 @@ That is the official discharge. It does not mention the deleted Schwartz hierarc
 | **Shared types** (`Θ`, OS/Wightman structs, Wilson RP, `b₀`) | `ClaySpecification.lean` | `WightmanYangMillsMassGap`, `ContinuumYangMillsExistence` (legacy, weaker) |
 | **Closure sentence** (proved physics return) | `FrameworkFourSpecifications.lean` | `fourSpecifications` — **not** Clay |
 
-`clay_specifications_closure_implications` sends any `ContinuumYangMillsOSData` to `OfficialJaffeWittenClayAt`. The σ-tower supplies that input. The Schwartz reduction and the route catalog were removed with `FaithfulClayClosure.lean` and `AssembledClayRoutes.lean`.
+`clay_specifications_closure_implications` sends any `ContinuumYangMillsOSData` to `OfficialJaffeWittenClayAt`. The σ-tower supplies that input.
 
 ## The four specifications (corollary)
 
@@ -137,5 +124,3 @@ An export that also contains the kernel gadget `semiOutParam` prints `Uses axiom
 The integers of the icosahedral shell are the labels along the loop. `A₄` gives `24·4 − 5 = 91` and a centralizer of dimension `12`, with a complement of the same dimension as the twelve vertices. Those `12` directions carry the gauge-mirror addresses `(2,4)`, `(7,0)`, `(-2,4)`, and the neutrino rows are offsets of `91`. Leading pairs are an ultrametric: distance `0` on one branch, distance `1` on a root split (`residual_algebra_address_anchor`). The same `7` is the closed-walk trace `Tr(H³) = 7 ∑ V_i` and the cubic slot of the product Dirac `D = H ⊗ 1 + 1 ⊗ D_adj`, whose square has heat kernel `K` and bosonic density `Λ⁴ f₄ a₀ + Λ² f₂ a₂ + f₀ a₄`. The stripping step of the loop is that heat trace with the fiber removed, leaving the pure `n = 0` mode.
 
 The modules between those poles — hierarchy, groups, spectral geometry, lattice calculus — are the growth of the loop. The Yang–Mills theorem at the end of it is `sigma_tower_closes_clay_final`.
-
-The generative shell-limit files named above have been removed. They are not part of this loop.

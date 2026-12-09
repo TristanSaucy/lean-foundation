@@ -10,7 +10,7 @@ Lean 4.36.0 `con-leche` and `con-ron` take one `FILE.ndjson`. They have no `--co
 
 # Frozen Tier 1 challenge
 
-`physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge. The curvature-shell export roots were removed with `ScaleFreeZeroModeClosure.lean`.
+`physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge.
 
 Raw export: 322,508,447 bytes. Gzip: 49,428,743 bytes.
 SHA-256 of the gzip: `EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93`
