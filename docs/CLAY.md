@@ -48,6 +48,16 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 
 `WightmanYangMillsMassGap` is that reconstruction certificate. It is not a separate file that lists every Wightman axiom W0–W6 as its own field.
 
+## Lorentz and Poincaré
+
+Three statements sit next to the witness.
+
+**Kinematic boost.** `minkowski_boost_invariance` in `Lorentz.lean`: if `γ² (1 - β²) = 1`, the boost `(γ(k₀ - β k₃), k₁, k₂, γ(k₃ - β k₀))` preserves `k₀² - k₁² - k₂² - k₃²`. `relativistic_mass_shell` is the same kind of identity for `E² - p² c² = m² c⁴`. Both are equations on real numbers, and both are conjuncts of `unified_physics_tree_verified`. They are not an action on the σ-tower.
+
+**Euclidean singlet.** `sigmaTower_rotateObsPlus_id`: every linear isometry of `ℝ⁴` acts as the identity on `SigmaObsSpace N`. The inner product is unchanged because the action sends each amplitude to itself. That is the `O(4)` field of `ContinuumYangMillsOSData`.
+
+**Wightman record.** `WightmanYangMillsMassGap` stores a Hilbert space, a unit vacuum vector, a Hamiltonian quadratic form, and the mass gap `Δ_σ(g)`. The fields stop there. There is no boost operator, no translation unitary, and no Poincaré group in that structure.
+
 ---
 
 ## “At least as strong as” OS / Wightman (Jaffe–Witten wording)

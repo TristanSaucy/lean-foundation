@@ -147,6 +147,12 @@ noncomputable def sigmaTowerContinuumOSData (g : CartanFamily) (hg : isValidComp
 theorem sigmaTowerContinuumOSData_osPkg (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
     (sigmaTowerContinuumOSData g hg N).osPkg = sigmaContinuumOSPackage g hg N := rfl
 
+/-- Every Euclidean linear isometry acts as the identity on the radial carrier. -/
+theorem sigmaTower_rotateObsPlus_id
+    (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4) (x : SigmaObsSpace N) :
+    (sigmaTowerContinuumOSData g hg N).rotateObsPlus R x = x := rfl
+
 noncomputable def sigmaTowerYmIdentification (g : CartanFamily) (hg : isValidCompactSimple g)
     (N : ℕ) : SigmaTowerYmIdentification g hg N where
   rotateObsPlus := fun _ x => x

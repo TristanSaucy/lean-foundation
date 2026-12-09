@@ -13,7 +13,7 @@
   3. Osterwalder–Schrader data on that tower: `sigmaOSInner`, reflection positivity,
      Euclidean time shift `sigmaShiftLM`, Casimir gap `Δ_σ(g)`, and exponential clustering.
   4. Wightman reconstruction: `sigmaContinuumWightmanClosure` — complete Hilbert space,
-     Poincaré-invariant vacuum (`WightmanYangMillsMassGap`), Dirichlet domain, strict mass gap.
+     unit vacuum (`WightmanYangMillsMassGap`), Dirichlet domain, strict mass gap.
   5. Euclidean decay on shell indices; mode masses `M_{g,k} = φ^k Δ_σ` (not one mass when
      `N ≥ 1`).
   6. Return to flat `ℝ⁴`: time reflection on `EuclidSpacetime4`, Wilson reflection positivity,
