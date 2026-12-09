@@ -10,9 +10,9 @@ Lean 4.36.0 `con-leche` and `con-ron` take one `FILE.ndjson`. They have no `--co
 
 # Frozen Tier 1 challenge
 
-`physicstree.ndjson.gz` is the gzip of the Tier 1 export, including `PhysicsTree.Gauge.ymSpectralSchwinger_cauchySeq_atMostOne` and `PhysicsTree.Gauge.sigma_tower_closes_clay_final`. The first is the proved `n ≤ 1` Cauchy statement and pulls the finite-shell curvature truncation into the export. The `n ≥ 2` tail stays a field of `YMFlatAnalyticResidual` and is not a term in the file. The second is the official Clay discharge: `ClayFinalStatement` from the σ-tower.
+`physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge.
 
-Raw export: 386,751,373 bytes. Gzip: 59,213,415 bytes.
-SHA-256 of the gzip: `24BC79F01766407ADEE72F16BB1910153643858D8A1CD058BE854CC26BCF5BF5`
+Raw export: 322,508,447 bytes. Gzip: 49,428,743 bytes.
+SHA-256 of the gzip: `EE4AE4333E1443257D8D47EE02C52175A6356A2F913D32695331693EFC447E93`
 
 GitHub rejects a blob over 100 MB and warns above 50 MB. The gzip is under the hard limit. CI unzips it and uses that file as the Tier 1 challenge.

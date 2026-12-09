@@ -10,7 +10,7 @@
 
   **This is not the Clay millennium specification.** For Clay targets and witness types,
   use `ClaySpecifications.lean` → `OfficialJaffeWittenClayProblem` /
-  `FaithfulJaffeWittenYMData`.
+  `OfficialJaffeWittenClayProblem`.
 
   Read the σ-tower master first; `fourSpecifications` is the four-bullet closure *sentence*
   (generator, Θ on `ℝ⁴`, σ-Wightman mass, Wilson positivity + fiber zero-mode) extracted from

@@ -6,10 +6,9 @@
 
   **Which file is “the” Clay spec?** Read **`ClaySpecifications.lean`** first. That module
   names the canonical millennium target (`OfficialJaffeWittenClayProblem` in
-  `ClayContinuumClosure.lean`) and the Schwartz faithful input (`FaithfulJaffeWittenYMData` in
-  `FaithfulClayClosure.lean`). *This* file supplies `EuclidSpacetime4`, `timeReflection4`,
+  `ClayContinuumClosure.lean`). *This* file supplies `EuclidSpacetime4`, `timeReflection4`,
   `OsterwalderSchraderYM`, `WightmanYangMillsMassGap`, and the legacy phrase
-  `ContinuumYangMillsExistence` (weaker: no Schwartz, no `U₄`).
+  `ContinuumYangMillsExistence` (weaker than `OfficialJaffeWittenClayProblem`).
 
   Proved bridge lemmas used everywhere in the tree:
 
@@ -432,5 +431,20 @@ theorem rg_dimensional_transmutation_continuum_gap
     have ha_ne : a ≠ 0 := ne_of_gt ha_pos
     field_simp
   rwa [hcancel] at hdiv_le
+
+/-- Every valid compact simple Lie algebra `g` has dimension `3 ≤ lieDim g`. -/
+theorem valid_lieDim_ge_three (g : CartanFamily) (hg : isValidCompactSimple g) :
+    3 ≤ lieDim g := by
+  cases g with
+  | A r => simp [isValidCompactSimple] at hg; simp [lieDim]; nlinarith
+  | B r => simp [isValidCompactSimple] at hg; simp [lieDim]; nlinarith
+  | C r => simp [isValidCompactSimple] at hg; simp [lieDim]; nlinarith
+  | D r =>
+    simp [isValidCompactSimple] at hg
+    simp only [lieDim]
+    have h5 : 5 ≤ 2 * r - 1 := by omega
+    calc 3 ≤ 3 * 5 := by decide
+      _ ≤ r * (2 * r - 1) := Nat.mul_le_mul hg h5
+  | G2 | F4 | E6 | E7 | E8 => decide
 
 end PhysicsTree.Gauge

@@ -94,6 +94,13 @@ theorem s3_cumulative_mode_count (m : ℕ) :
     unfold s3ShellModeCount
     ring
 
+theorem dimInternalHF_s3_shell_sum (N : ℕ) :
+    dimInternalHF * (∑ k ∈ Finset.range N, s3ShellModeCount k) =
+      64 * N * (N + 1) * (N + 2) := by
+  have h96 : dimInternalHF = 32 * 3 := by decide
+  rw [h96, mul_assoc, s3_cumulative_mode_count N]
+  ring
+
 /-- Leading Weyl spectral-action coefficient on the even doubled `H_F` (`dim = 96`) triple:
     `2 (doubling) * 96 (internal) * (2 / 3) (S³ Weyl density) = 128`! -/
 theorem weyl_even_doubled_96_eq_128 :

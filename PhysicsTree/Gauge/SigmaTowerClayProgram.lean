@@ -18,20 +18,16 @@ import PhysicsTree.Gauge.SigmaComplexAmplitudeTower
 import PhysicsTree.Gauge.SigmaTowerYangMillsEquivalence
 import PhysicsTree.Gauge.SigmaTowerYmEquivalence
 import PhysicsTree.Gauge.ClaySpecifications
-import PhysicsTree.Gauge.JaffeWittenChecklist
 
 namespace PhysicsTree.Gauge
 
 open PhysicsTree.Core PhysicsTree.Analytic
-open JaffeWittenChecklist
 
 noncomputable abbrev sigmaSpineMass (g : CartanFamily) : ℝ := sigmaCasimirMassGap g
 
-noncomputable abbrev scaleFreeSpineMass (g : CartanFamily) : ℝ := scaleFreeMassGap g
-
-theorem sigma_and_scalefree_spine_masses_pos (g : CartanFamily) (hg : isValidCompactSimple g) :
-    0 < sigmaSpineMass g ∧ 0 < scaleFreeSpineMass g :=
-  ⟨sigmaCasimirMassGap_pos g hg, (scaleFreeMassGap_pos g hg).1⟩
+theorem sigma_spine_mass_pos (g : CartanFamily) (hg : isValidCompactSimple g) :
+    0 < sigmaSpineMass g :=
+  sigmaCasimirMassGap_pos g hg
 
 theorem sigma_tower_unconditional (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) :
     sigmaAmplitudeTowerMaster g hg N :=

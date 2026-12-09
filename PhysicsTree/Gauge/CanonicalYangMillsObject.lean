@@ -3,8 +3,7 @@
   ===============================================
 
   Tier 1 Canonical Gauge Object (`YM-18`, Mathlib v4.36.0 — Concrete `U(N)` / `SU(N)` Haar
-  Probability Measure, Arbitrary-Loop Holonomy Algebra, Genuine 4D Haar-Measure Schwinger
-  Hierarchy on `𝓢(ℝ⁴, ℂ)`, and the Reusable `CanonicalYangMillsTheory g` Construct;
+  Probability Measure, Arbitrary-Loop Holonomy Algebra, and Finite-Volume Haar Integrals;
   `0 sorry`, `0` custom axioms).
 
   Constructs the **accurate, reusable mathematical object** for 4D non-abelian Yang–Mills
@@ -37,20 +36,14 @@
        proves **OS0 unit normalization, OS0 slotwise `ℂ`-multilinearity, OS0 Hermiticity, and
        OS3 permutation symmetry** directly from the Haar integral at every `(L, a, β)`!
 
-    4. **Canonical Continuum 4D Yang–Mills Theory Object (`CanonicalYangMillsTheory g`,
-       `canonicalYM_provides_wightman_and_wilson_calculus`)**:
-       Packages a concrete `CompactGaugeGroupData` for `g : CartanFamily`, the UV/infinite-volume
-       trajectory `(a_k → 0⁺, L_k a_k → +∞, β_k = 2 b₀(g) log(1/(a_k Λ_YM)) → +∞)` converging
-       from the genuine `G`-Haar Schwinger integrals `ymSchwingerLatticeN` to
-       `FaithfulJaffeWittenYMData g`, and exposes in one self-contained construct:
-         * Reconstructed relativistic `WightmanYangMillsMassGap g` Hilbert space `H_phys`,
-         * Spatial `O(3)` unitary operators fixing the vacuum `Ω`,
-         * Strict finite mass gap `0 < c_gap Λ_YM ≤ Δ ≤ m < ∞`,
-         * Non-Gaussian `ursellCumulant4 ≠ 0` and `(lieDim g)` short-distance AF, and
-         * Concrete `G`-Haar lattice Wilson-loop & Schwinger evaluation at every scale `k`!
+    4. **Finite-volume `G`-Haar lattice Wilson loops and Schwinger functions**
+       (`ymExpectation4D`, `ymSchwingerLatticeN`, `ymSchwingerLatticeN_os0_and_os3`):
+       At every finite lattice the Haar expectation is normalized, Hermitian, multilinear,
+       and symmetric.
 -/
 
 import PhysicsTree.Gauge.MultiscaleRGMassGap
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -527,6 +520,13 @@ noncomputable def ymExpectation4D (L : ℕ) [NeZero L] (D : CompactGaugeGroupDat
     ∫ U : LatticeGaugeConfig4D L D.G,
       F U * ((Real.exp (-β * ymAction4D D U) : ℝ) : ℂ) ∂(latticeHaarMeasure4D L D)
 
+noncomputable def conjSchwartzCLM : 𝓢(EuclidSpacetime4, ℂ) →L[ℝ] 𝓢(EuclidSpacetime4, ℂ) :=
+  SchwartzMap.postcompCLM (𝕜 := ℝ) Complex.conjCLE.toContinuousLinearMap
+
+@[simp]
+theorem conjSchwartzCLM_apply (f : 𝓢(EuclidSpacetime4, ℂ)) (x : EuclidSpacetime4) :
+    conjSchwartzCLM f x = (starRingEnd ℂ) (f x) := rfl
+
 /-- Embed lattice site `x : Site4D L` at spacing `a` into continuum `EuclidSpacetime4 = ℝ⁴`. -/
 noncomputable def embedSite4D (L : ℕ) (a : ℝ) (x : Site4D L) : EuclidSpacetime4 :=
   WithLp.equiv 2 (Fin 4 → ℝ) |>.symm fun μ => a * ((ZMod.val (x μ) : ℕ) : ℝ)
@@ -667,133 +667,5 @@ theorem ymSchwingerLatticeN_os0_and_os3 (L : ℕ) [NeZero L] (D : CompactGaugeGr
     rw [hpt, integral_add (hint1.const_mul c) hint2, integral_const_mul]
     ring
 
--- =====================================================================
--- 4.  The Reusable Canonical 4D Yang–Mills Construct (`CanonicalYangMillsTheory g`)
--- =====================================================================
-
-/-- **Canonical 4D Continuum Yang–Mills Object (`CanonicalYangMillsTheory g`)**:
-    The exact, Goodhart-proof, reusable construct tying:
-      1. Concrete compact matrix/Lie gauge group `gaugeGroup : CompactGaugeGroupData`
-         with representation dimension `repDim = lieMinRepDim g` (e.g. `SU(N)` via
-         `specialUnitaryGaugeGroupData N`),
-      2. Continuum scaling sequence `spacingSeq k → 0⁺`, physical box length
-         `(boxSeq k : ℝ) * spacingSeq k → +∞`, and 1-loop asymptotic-freedom bare coupling
-         `ymBareBeta g lambdaYM (spacingSeq k) → +∞`,
-      3. Pointwise convergence of the **genuine `G`-Haar Schwinger integrals**
-         `ymSchwingerLatticeN (boxSeq k) gaugeGroup (spacingSeq k) β_k` (with renormalization
-         factors `renormFactor k n`) to `continuumSchwinger : FaithfulJaffeWittenYMData g`
-         on `𝓢(EuclidSpacetime4, ℂ)`! -/
-structure CanonicalYangMillsTheory (g : CartanFamily) where
-  gaugeGroup : CompactGaugeGroupData
-  repDim_matches_cartan : gaugeGroup.repDim = lieMinRepDim g
-  boxSeq : ℕ → ℕ
-  [box_neZero : ∀ k : ℕ, NeZero (boxSeq k)]
-  spacingSeq : ℕ → ℝ
-  spacing_pos : ∀ k : ℕ, 0 < spacingSeq k
-  spacing_tendsto_zero : Filter.Tendsto spacingSeq Filter.atTop (nhds 0)
-  phys_volume_tendsto_top :
-    Filter.Tendsto (fun k : ℕ => ((boxSeq k : ℕ) : ℝ) * spacingSeq k) Filter.atTop Filter.atTop
-  continuumSchwinger : FaithfulJaffeWittenYMData g
-  renormFactor : ℕ → ℕ → ℂ
-  /-- Every continuum `n`-point Schwinger distribution on `𝓢(ℝ⁴, ℂ)` IS the `k → ∞` limit
-      of the genuine `G`-Haar 4D Yang–Mills path integral! -/
-  haar_schwinger_converges : ∀ (n : ℕ) (f : Fin n → 𝓢(EuclidSpacetime4, ℂ)),
-    Filter.Tendsto
-      (fun k : ℕ =>
-        let β_k := ymBareBeta g continuumSchwinger.lambdaYM (spacingSeq k)
-        renormFactor k n * ymSchwingerLatticeN (boxSeq k) gaugeGroup (spacingSeq k) β_k n f)
-      Filter.atTop
-      (nhds (continuumSchwinger.schwingerN n f))
-
-attribute [instance] CanonicalYangMillsTheory.box_neZero
-
-namespace CanonicalYangMillsTheory
-
-variable {g : CartanFamily} (YM : CanonicalYangMillsTheory g)
-
-/-- Reconstructed physical Wightman QFT + mass-gap Hilbert space of `YM`. -/
-noncomputable def wightmanQFT : WightmanYangMillsMassGap g :=
-  OSReconstruction.reconstructWightman g YM.continuumSchwinger.toOSReflectionPackage
-
-/-- Evaluate any closed-loop Wilson observable `W_γ` in the concrete `G`-Haar Yang–Mills
-    measure at UV approximation level `k : ℕ`. -/
-noncomputable def wilsonLoopExpectationAt (k : ℕ)
-    (γ : List (OrientedStep4D (YM.boxSeq k))) : ℂ :=
-  let β_k := ymBareBeta g YM.continuumSchwinger.lambdaYM (YM.spacingSeq k)
-  ymExpectation4D (YM.boxSeq k) YM.gaugeGroup β_k (wilsonLoopObs YM.gaugeGroup γ)
-
-end CanonicalYangMillsTheory
-
-/-- **Master Theorem YM-18 (`canonicalYM_provides_wightman_and_wilson_calculus`, `0 sorry`)**:
-    Every `YM : CanonicalYangMillsTheory g` (`isValidCompactSimple g`) simultaneously provides:
-      1. Complete `FaithfulJaffeWittenClayClosure g` (`WightmanYangMillsMassGap g`, spatial `O(3)`
-         unitaries on `H_phys`, `0 < cGap * lambdaYM ≤ Δ ≤ m < ∞`, `ursellCumulant4 ≠ 0`, and
-         `(lieDim g)` short-distance asymptotic freedom), AND
-      2. At every UV approximation level `k`, strictly positive Haar partition function `0 < Z_k`
-         and gauge-invariant closed Wilson-loop expectations `‖⟨W_γ⟩_k‖ ≤ 1`! -/
-theorem canonicalYM_provides_wightman_and_wilson_calculus
-    (g : CartanFamily) (hg : isValidCompactSimple g)
-    (YM : CanonicalYangMillsTheory g) :
-    Nonempty (FaithfulJaffeWittenClayClosure g) ∧
-    (∀ k : ℕ, 0 < ymPartition4D (YM.boxSeq k) YM.gaugeGroup
-      (ymBareBeta g YM.continuumSchwinger.lambdaYM (YM.spacingSeq k))) ∧
-    (∀ (k : ℕ) (x : Site4D (YM.boxSeq k)) (γ : List (OrientedStep4D (YM.boxSeq k))),
-      IsValidPath4D x x γ → ‖YM.wilsonLoopExpectationAt k γ‖ ≤ 1) := by
-  refine ⟨faithfulYM_closes_clay_with_o3_unitarity g hg YM.continuumSchwinger,
-          fun k => ymPartition4D_pos (YM.boxSeq k) YM.gaugeGroup _, ?_⟩
-  intro k x γ hγ
-  unfold CanonicalYangMillsTheory.wilsonLoopExpectationAt ymExpectation4D
-  set β_k := ymBareBeta g YM.continuumSchwinger.lambdaYM (YM.spacingSeq k)
-  have hne : Nonempty (LatticeGaugeConfig4D (YM.boxSeq k) YM.gaugeGroup.G) := ⟨fun _ => 1⟩
-  have hZ_pos : 0 < ymPartition4D (YM.boxSeq k) YM.gaugeGroup β_k :=
-    ymPartition4D_pos (YM.boxSeq k) YM.gaugeGroup β_k
-  have hcont_W : Continuous (wilsonLoopObs YM.gaugeGroup γ) := by
-    unfold wilsonLoopObs
-    refine continuous_const.mul ?_
-    have hcont_tr : Continuous (fun M : Matrix (Fin YM.gaugeGroup.repDim)
-        (Fin YM.gaugeGroup.repDim) ℂ => Matrix.trace M) := by
-      refine cont_finset_sum (A := ℂ) (Finset.univ : Finset (Fin YM.gaugeGroup.repDim)) _ fun i _ => ?_
-      have hrow : Continuous (fun M : Matrix (Fin YM.gaugeGroup.repDim)
-          (Fin YM.gaugeGroup.repDim) ℂ => M i) := continuous_apply i
-      exact (continuous_apply i).comp hrow
-    have hcont_path : ∀ p : List (OrientedStep4D (YM.boxSeq k)),
-        Continuous (fun U : LatticeGaugeConfig4D (YM.boxSeq k) YM.gaugeGroup.G =>
-          pathHolonomy U p) := by
-      intro p
-      induction p with
-      | nil => exact continuous_const
-      | cons s tl ih =>
-        have hs : Continuous (fun U : LatticeGaugeConfig4D (YM.boxSeq k) YM.gaugeGroup.G =>
-            stepHolonomy U s) := by
-          cases s with
-          | fwd y μ => exact continuous_apply (y, μ)
-          | bwd y μ => exact (continuous_apply (shiftSiteBack4D y μ, μ)).inv
-        exact hs.mul ih
-    exact hcont_tr.comp (continuous_subtype_val.comp
-      (YM.gaugeGroup.rep_continuous.comp (hcont_path γ)))
-  have hintW : Integrable (fun U => ‖wilsonLoopObs YM.gaugeGroup γ U‖ *
-      Real.exp (-β_k * ymAction4D YM.gaugeGroup U))
-      (latticeHaarMeasure4D (YM.boxSeq k) YM.gaugeGroup) :=
-    integrable_of_continuous_compact_prob _
-      ((continuous_norm.comp hcont_W).mul
-        (Real.continuous_exp.comp (continuous_const.mul (continuous_ymAction4D YM.gaugeGroup))))
-  have hintZ : Integrable (fun U => Real.exp (-β_k * ymAction4D YM.gaugeGroup U))
-      (latticeHaarMeasure4D (YM.boxSeq k) YM.gaugeGroup) :=
-    integrable_of_continuous_compact_prob _
-      (Real.continuous_exp.comp (continuous_const.mul (continuous_ymAction4D YM.gaugeGroup)))
-  have hdiv_eq : (((ymPartition4D (YM.boxSeq k) YM.gaugeGroup β_k : ℂ)⁻¹) *
-      ∫ U, wilsonLoopObs YM.gaugeGroup γ U *
-        ((Real.exp (-β_k * ymAction4D YM.gaugeGroup U) : ℝ) : ℂ)
-        ∂(latticeHaarMeasure4D (YM.boxSeq k) YM.gaugeGroup)) =
-      (∫ U, wilsonLoopObs YM.gaugeGroup γ U *
-        ((Real.exp (-β_k * ymAction4D YM.gaugeGroup U) : ℝ) : ℂ)
-        ∂(latticeHaarMeasure4D (YM.boxSeq k) YM.gaugeGroup)) /
-      ((ymPartition4D (YM.boxSeq k) YM.gaugeGroup β_k : ℝ) : ℂ) := by
-    rw [div_eq_inv_mul]
-  rw [hdiv_eq]
-  exact wilsonExpectation_norm_le (latticeHaarMeasure4D (YM.boxSeq k) YM.gaugeGroup)
-    β_k 1 zero_le_one (ymAction4D YM.gaugeGroup) (wilsonLoopObs YM.gaugeGroup γ)
-    (fun U => (wilsonLoopObs_gauge_invariant_and_norm_le_one YM.gaugeGroup hγ (fun _ => 1) U).2)
-    hintW hintZ hZ_pos
 
 end PhysicsTree.Gauge

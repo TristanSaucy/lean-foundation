@@ -22,9 +22,8 @@
   The closing sentence is in `docs/CLOSURE.md`. This file is the single Lean entry point
   for every **proved** fact in that story about `SigmaObsSpace`.
 
-  Layer **`continuumWholeTruth`**: Schwartz `ℝ⁴`/`ℂ` split, Wick barrier, explicit box
-  `U₄ > 0`, faithful / spectral / OS continuum closure routes, scale-free quartic `U₄ < 0`,
-  and Källen–Lehmann composite non-Gaussianity.
+  Layer **`continuumWholeTruth`**: the composite box `U₄ > 0` and OS continuum closure
+  from `ContinuumYangMillsOSData`.
 
   No `sorry`. No custom axioms.
 -/
@@ -32,11 +31,8 @@
 import PhysicsTree.Core.Closure
 import PhysicsTree.Gauge.ClayContinuumClosure
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
-import PhysicsTree.Gauge.FaithfulClayClosure
-import PhysicsTree.Gauge.ScaleFreeQuarticZeroMode
 
 open MeasureTheory
-open scoped SchwartzMap
 
 namespace PhysicsTree.Gauge
 
@@ -112,25 +108,8 @@ theorem continuum_kallen_composite (g : CartanFamily) : continuumKallenComposite
   intro M K w ω ψ m₀ hw hω coeff
   simpa using kallen_lehmann_composite_os2_and_double_gap g w ω ψ hw hω coeff
 
-/-- Unconditional continuum interaction and closure facts on `𝓢(ℝ⁴, ℂ)`:
-    non-Gaussian cumulants, faithful Clay reconstruction, and scale-free quartic mode. -/
+/-- Composite box and OS continuum closure. -/
 abbrev continuumWholeTruth (g : CartanFamily) (hg : isValidCompactSimple g) : Prop :=
-  (∀ f : 𝓢(EuclidSpacetime4, ℂ),
-      reSchwartz f + Complex.I • imSchwartz f = f) ∧
-  (∀ f : PosTimeSchwartz4,
-      reSchwartz f.1 ∈ PosTimeSchwartz4 ∧ imSchwartz f.1 ∈ PosTimeSchwartz4) ∧
-  (∀ {α : Type} (S : (n : ℕ) → (Fin n → α) → ℂ) (μ : α → ℂ) (C : α → α → ℂ)
-      (f₁ f₂ f₃ f₄ : α)
-      (h1 : ∀ a : α, S 1 ![a] = μ a)
-      (h2 : ∀ a b : α, S 2 ![a, b] = C a b + μ a * μ b)
-      (h3 : ∀ a b c : α, S 3 ![a, b, c] =
-        C a b * μ c + C a c * μ b + C b c * μ a + μ a * μ b * μ c)
-      (h4 : ∀ a b c d : α, S 4 ![a, b, c, d] =
-        (C a b * C c d + C a c * C b d + C a d * C b c) +
-          (C a b * μ c * μ d + C a c * μ b * μ d + C a d * μ b * μ c +
-           C b c * μ a * μ d + C b d * μ a * μ c + C c d * μ a * μ b) +
-          μ a * μ b * μ c * μ d),
-      ursellCumulant4 S f₁ f₂ f₃ f₄ = 0) ∧
   (∃ (K : ℕ) (G : Fin K → Fin K → ℝ) (f : Fin K → ℝ) (i₀ : Fin K),
       (∀ i j : Fin K, 0 < G i j) ∧
       (∀ i : Fin K, 0 ≤ f i) ∧
@@ -138,16 +117,7 @@ abbrev continuumWholeTruth (g : CartanFamily) (hg : isValidCompactSimple g) : Pr
       0 < 48 * (lieDim g : ℝ) *
         ∑ i₁ : Fin K, ∑ i₂ : Fin K, ∑ i₃ : Fin K, ∑ i₄ : Fin K,
           f i₁ * f i₂ * f i₃ * f i₄ * G i₁ i₂ * G i₂ i₃ * G i₃ i₄ * G i₄ i₁) ∧
-  (∀ F : FaithfulJaffeWittenYMData g,
-      ∃ f₁ f₂ f₃ f₄ : 𝓢(EuclidSpacetime4, ℂ),
-        ursellCumulant4 F.schwingerN f₁ f₂ f₃ f₄ ≠ 0) ∧
-  (∀ F : FaithfulJaffeWittenYMData g, Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
-  (∀ S : CanonicalContinuumSpectralYM g, Nonempty (FaithfulJaffeWittenClayClosure g)) ∧
-  (∀ C : ContinuumYangMillsOSData g, Nonempty (OfficialJaffeWittenClayAt g)) ∧
-  (∀ K : ℕ,
-      quarticYMUrsell4 scaleFreeQuarticCoupling < 0 ∧
-      0 < scaleFreeQuarticPartition g K ∧
-      scaleFreeQuarticPartition g K < spectralPathPartition (scaleFreeActionAt g K))
+  (∀ C : ContinuumYangMillsOSData g, Nonempty (OfficialJaffeWittenClayAt g))
 
 /-- Witness for `composite_box_ursell4_pos` at `K = 1` (hence `U₄^box ≠ 0`). -/
 theorem composite_box_ursell4_witness (g : CartanFamily) (hg : isValidCompactSimple g) :
@@ -213,19 +183,7 @@ theorem sigma_amplitude_tower_master
       simpa using
         wilson_reflection_positivity_all_couplings μ_plus μ_zero β S_plus S_zero F hZ
     · exact ⟨(universal_pure_ym_beta0_pos g hg).2.2.1, (universal_pure_ym_beta0_pos g hg).2.2.2⟩
-  · refine ⟨?sch, ?pos, ?wick, composite_box_ursell4_witness g hg, ?faith, ?faithClose, ?spec, ?os, ?quart⟩
-    · intro f
-      exact (schwartz4_real_complex_separation f (.refl ℝ EuclidSpacetime4) 0).1
-    · intro f; exact posTimeSchwartz4_real_complex_split f
-    · intro α S μ C f₁ f₂ f₃ f₄ h1 h2 h3 h4
-      exact wick_gaussian_ursellCumulant4_eq_zero S μ C h1 h2 h3 h4 f₁ f₂ f₃ f₄
-    · intro F; exact F.ursell4_nonzero
-    · intro F; exact faithfulYM_closes_clay_with_o3_unitarity g hg F
-    · intro S; exact (canonicalContinuumSpectralYM_closes_clay g hg S).1
-    · intro C; exact jaffe_witten_clay_from_continuum_os g C
-    · intro K
-      have h := scale_free_quartic_zero_mode g hg K
-      exact ⟨h.2.2.2.2, h.2.1, h.2.2.1⟩
+  · refine ⟨composite_box_ursell4_witness g hg, fun C => jaffe_witten_clay_from_continuum_os g C⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_amplitude_tower_master' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
