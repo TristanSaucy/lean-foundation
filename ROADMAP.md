@@ -134,7 +134,7 @@ The same integers run through all four.
   2. `pathHolonomy` & `wilsonLoopObs_gauge_invariant_and_norm_le_one`: arbitrary-path 4D parallel transport `∏_{s ∈ γ} U_s ∈ G` with exact non-abelian gauge covariance `g(x) U_γ g(z)⁻¹`, closed-loop gauge invariance `W_γ(U^g) = W_γ(U)`, and `‖W_γ(U)‖ ≤ 1`.
   3. `ymPartition4D_pos` & `ymSchwingerLatticeN_os0_and_os3`: proves `0 < ymPartition4D L D β` with zero `Integrable` side-hypotheses (derived from `CompactSpace` + `Continuous`), and proves `OS0` normalization, Hermiticity, slotwise `ℂ`-linearity, and `OS3` permutation symmetry of the finite-volume `G`-Haar integrals.
 - **`PhysicsTree/Gauge/DimensionalSeparation4Plus1.lean`**:
-  1. `kallen_lehmann_composite_os2_and_double_gap` & `composite_box_ursell4_pos`: the composite singlet square `:Φ²:` of a `4d + 1d` Källen–Lehmann tower (`ω_a ≥ m₀ > 0`) obeys Schur-product `OS2`, doubled gap `2 m₀ > 0`, and `U₄^box > 0`.
+  1. `kallen_lehmann_composite_os2_and_double_gap` & `composite_box_ursell4_pos`: the composite singlet square `:Φ²:` of a `4d + 1d` Källén–Lehmann tower (`ω_a ≥ m₀ > 0`) obeys Schur-product `OS2`, doubled gap `2 m₀ > 0`, and `U₄^box > 0`.
   2. `fiber_r5_to_zero_isolates_4d_zero_mode`: `R₅ → 0⁺` sends every `n ≥ 1` fiber propagator to `0` and leaves the pure `n = 0` mode on `ℝ⁴`.
 - **`PhysicsTree/Gauge/WilsonLatticeContinuum.lean`**:
   1. `plaquette_trace_gauge_invariant` & `wilsonAction4D_gauge_invariant`: exact local `U(N)/SU(N)` gauge invariance on the 4D hypercubic torus `(ℤ / L ℤ)⁴`.

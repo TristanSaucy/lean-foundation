@@ -39,7 +39,7 @@ For every valid compact simple $g$ and every shell cutoff $N$, the conjunction `
 |---|---|---|
 | 12 | Explicit composite box $U_4^{\mathrm{box}} > 0$ | `composite_box_ursell4_witness`, `composite_box_ursell4_pos` |
 | 13 | Regulator-independent `ContinuumYangMillsOSData` → official Jaffe–Witten package | `jaffe_witten_clay_from_continuum_os` |
-| 14 | Källen–Lehmann composite: OS2, doubled gap $2m_0$, non-Gaussian | `continuumKallenComposite` → `kallen_lehmann_composite_os2_and_double_gap` |
+| 14 | Källén–Lehmann composite: OS2, doubled gap $2m_0$, non-Gaussian | `continuumKallenComposite` → `kallen_lehmann_composite_os2_and_double_gap` |
 
 The finite-dimensional `SigmaObsSpace` tower carries OS semigroup data. The rows above are the continuum facts that join to it in `sigma_amplitude_tower_master`. The quartic cumulant `quarticYMUrsell4` is in `SpectralBosonicMeasure.lean`.
 
