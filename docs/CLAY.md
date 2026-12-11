@@ -48,6 +48,31 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 
 `WightmanYangMillsMassGap` is that reconstruction certificate. It is not a separate file that lists every Wightman axiom W0–W6 as its own field.
 
+## The super record
+
+`ClayFinalStatement` is still existence of `OfficialJaffeWittenClayAt`. `SuperClayAt` in `SuperClay.lean` stores that four-field package in `clay` and adds the facts proved for this witness. `sigma_tower_closes_super_clay` produces one for every valid `g`, at shell `N = 0` for the core and for every shell where the fact is quantified.
+
+| Field | Fact |
+|-------|------|
+| `clay` | The four fields above. |
+| `gramDetNeg` | `G(0)² − G(1/2)² < 0`. |
+| `screenedGramDetNeg` | The same test for `screenedCurvature` at `0` and `exp(-(Δ_σ+1))`. |
+| `shortDistanceExact` | `r⁸ (log(1/r))² G(r) = b₀(g)` for every `r ∈ (0,1)`. |
+| `noEndomorphism` | No shell endomorphism has vacuum sandwich `G(r)` for every such `r`. |
+| `operatorProduct` | `O² = 0`, `O Hⁿ = 0` for `n ≥ 1`, and `Hⁿ O = M₀ⁿ O`. |
+| `shiftNotUnitary` | For `t > 0` the shell shift multiplies shell `0` by `exp(-t M₀) < 1` and does not preserve the inner product. |
+| `positiveForm` | `b₀(g) exp(-t Δ_σ)` times the shell norm is nonnegative, has coefficient `b₀(g)` at `t = 0`, and tends to `0`. |
+| `characterScalar` | Translation, boost, and rotation of a real link leave the holonomy character unchanged. |
+| `supportCommutator` | Bumping a link of a timelike plaquette does not change the other plaquette. |
+| `plaquetteFinite` | Plaquette entries lie in `{0,1,2,3,4}` among the `625` matrices. The identity connection is the identity matrix of character `2`. |
+| `identityCharacterNeProfile` | `2 ≠ G(1/2)`. |
+| `spectraDistinct` | `M₁/M₀ = φ`, and the first two positive excitation counts have ratio `2`. |
+| `wilsonCharacterConstant` | A rectangular loop on the identity connection has character `2` at every area, so the character does not tend to `0`. |
+| `isolatedShellMasses` | `M₀ = Δ_σ(g) > 0` and `M₀ < M₁`. |
+| `boostFixesShells` | A boost fixes the shell vector. |
+
+The generic map `jaffe_witten_clay_from_continuum_os` still produces only the four-field package. It does not produce `SuperClayAt`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.

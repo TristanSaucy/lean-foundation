@@ -72,7 +72,7 @@ The fields of that term, for every valid `g` and every shell `N`, are:
 
 ## Further properties of the same witness
 
-The four fields of `OfficialJaffeWittenClayAt` stay the discharge. `SigmaTowerWightmanStrength.lean` adds three facts read from `sigmaShiftLM`.
+The four fields of `OfficialJaffeWittenClayAt` stay the Jaffe–Witten core inside `SuperClayAt`. `SigmaTowerWightmanStrength.lean` adds three facts read from `sigmaShiftLM`.
 
 A vector fixed by every positive-time shift has vanishing shell amplitudes (`sigmaShiftLM_fixed_shell_zero`). Shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`). The first two masses satisfy `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`), and `M_{k+1} = φ M_k` (`sigmaModeMass_succ`). Euclidean clustering remains `os_clustering`.
 
@@ -88,14 +88,14 @@ The icosahedral shell is twelve vertices and a finite rotation cover of order `1
 
 `sigma_tower_closes_clay_final` is the same proposition under the name `ClayFinalStatement`. The witness is built at shell `N = 0`; `sigmaTowerContinuumOSData` is defined at every `N`.
 
-An `OfficialJaffeWittenClayAt g` has exactly four fields, and no others:
+An `OfficialJaffeWittenClayAt g` has four fields:
 
 1. `continuumOS : ContinuumYangMillsOSData g` — the σ-tower package above.
 2. `wightman : WightmanYangMillsMassGap g` — `reconstructWightman` applied to that package: Hilbert space, vacuum, Dirichlet domain, and `Δ_σ(g) > 0` on the orthogonal complement of the vacuum.
 3. `gap_matches_scale` — `1 · Δ_σ(g) ≤` the reconstructed mass.
 4. `finite_mass_witness` — a nonzero vector in `Dom(H)`, orthogonal to the vacuum.
 
-That is the official discharge.
+That is the Jaffe–Witten core. `ClayFinalStatement` is still existence of this package. `SuperClayAt` in `SuperClay.lean` stores it in the field `clay` and adds the branch facts: `G` and `screenedCurvature` are indefinite, the short-distance identity is exact, no shell endomorphism reproduces `G`, the curvature-energy product is the finite table, the shell shift contracts, the positive shell form decays, real-link transport preserves the character, a timelike pair of plaquettes commutes by support, plaquette entries are finite, the identity character is not `G(1/2)`, the shell and counting ratios differ, the identity Wilson character does not decay with area, the shell masses are isolated, and a boost fixes the shell vector. `sigma_tower_closes_super_clay` builds one for every valid `g`. The generic continuum map does not.
 
 ## Clay specifications — which file?
 
