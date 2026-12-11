@@ -70,7 +70,7 @@ Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices
 
 `McKayGaugeClosure.lean` identifies that cover with the binary icosahedral group `2I ≅ SL(2, 𝔽₅)`. `|2I| = 120`, the quotient by the central kernel has order `60`, and the irrep dimensions `[1, 2, 3, 4, 5, 6, 4, 2, 3]` are the affine `E₈` null-vector, with `dim E₈ = 248`. That is a finite subgroup of `SU(2)`. For every `r ≥ 1`, the curvature profile equals the positive constant `b₀(g)`, so it exceeds `exp(-C r)`. The pointwise densities commute at every separation. `T_{0i} = 0` for `i ≠ 0`. A boost fixes every shell amplitude. On each vector, `H` multiplies shell `k` by `M_k` and sends the vacuum component to `0`.
 
-`ConnectionHilbert.lean` completes a different space: finitely supported `2I`-connections on links of `ℚ⁴`, with Hilbert space `ℓ²` of those configurations. The link character and the plaquette holonomy multiply the basis vector of a configuration by its trace. On the identity connection both equal `2`, and `2 ≠ G(1/2)`.
+`ConnectionHilbert.lean` completes a different space: finitely supported `2I`-connections on links of `ℚ⁴`, with Hilbert space `ℓ²` of those configurations. The link character and the plaquette holonomy multiply the basis vector of a configuration by its trace. On the identity connection both equal `2`, and `2 ≠ G(1/2)`. Translating every link by a rational vector fixes the identity connection and moves a one-link configuration. The character at a link commutes with a bump of a different link, and the character values `2` and `0` at holonomy `0` and `1` make the same-link bump fail to commute. The number of non-identity links takes every value `0, 1, 2, …`.
 
 ---
 
