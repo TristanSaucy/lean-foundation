@@ -48,6 +48,31 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 
 `WightmanYangMillsMassGap` is that reconstruction certificate. It is not a separate file that lists every Wightman axiom W0–W6 as its own field.
 
+## The super record
+
+`ClayFinalStatement` is still existence of `OfficialJaffeWittenClayAt`. `SuperClayAt` in `SuperClay.lean` stores that four-field package in `clay` and adds the facts proved for this witness. `sigma_tower_closes_super_clay` produces one for every valid `g`, at shell `N = 0` for the core and for every shell where the fact is quantified.
+
+| Field | Fact |
+|-------|------|
+| `clay` | The four fields above. |
+| `gramDetNeg` | `G(0)² − G(1/2)² < 0`. |
+| `screenedGramDetNeg` | The same test for `screenedCurvature` at `0` and `exp(-(Δ_σ+1))`. |
+| `shortDistanceExact` | `r⁸ (log(1/r))² G(r) = b₀(g)` for every `r ∈ (0,1)`. |
+| `noEndomorphism` | No shell endomorphism has vacuum sandwich `G(r)` for every such `r`. |
+| `operatorProduct` | `O² = 0`, `O Hⁿ = 0` for `n ≥ 1`, and `Hⁿ O = M₀ⁿ O`. |
+| `shiftNotUnitary` | For `t > 0` the shell shift multiplies shell `0` by `exp(-t M₀) < 1` and does not preserve the inner product. |
+| `positiveForm` | `b₀(g) exp(-t Δ_σ)` times the shell norm is nonnegative, has coefficient `b₀(g)` at `t = 0`, and tends to `0`. |
+| `characterScalar` | Translation, boost, and rotation of a real link leave the holonomy character unchanged. |
+| `supportCommutator` | Bumping a link of a timelike plaquette does not change the other plaquette. |
+| `plaquetteFinite` | Plaquette entries lie in `{0,1,2,3,4}` among the `625` matrices. The identity connection is the identity matrix of character `2`. |
+| `identityCharacterNeProfile` | `2 ≠ G(1/2)`. |
+| `spectraDistinct` | `M₁/M₀ = φ`, and the first two positive excitation counts have ratio `2`. |
+| `wilsonCharacterConstant` | A rectangular loop on the identity connection has character `2` at every area, so the character does not tend to `0`. |
+| `isolatedShellMasses` | `M₀ = Δ_σ(g) > 0` and `M₀ < M₁`. |
+| `boostFixesShells` | A boost fixes the shell vector. |
+
+The generic map `jaffe_witten_clay_from_continuum_os` still produces only the four-field package. It does not produce `SuperClayAt`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
@@ -57,6 +82,24 @@ Three statements sit next to the witness.
 **Euclidean singlet.** `sigmaTower_rotateObsPlus_id`: every linear isometry of `ℝ⁴` acts as the identity on `SigmaObsSpace N`. The inner product is unchanged because the action sends each amplitude to itself. That is the `O(4)` field of `ContinuumYangMillsOSData`.
 
 **Wightman record.** `WightmanYangMillsMassGap` stores a Hilbert space, a unit vacuum vector, a Hamiltonian quadratic form, and the mass gap `Δ_σ(g)`. The fields stop there. There is no boost operator, no translation unitary, and no Poincaré group in that structure.
+
+## Further properties of the same witness
+
+`OfficialJaffeWittenClayAt` still has its four fields. `SigmaTowerWightmanStrength.lean` reads three more facts off `sigmaShiftLM`.
+
+- If the shift fixes a vector for every `t > 0`, the shell amplitudes vanish (`sigmaShiftLM_fixed_shell_zero`). The invariant vectors are the multiples of `(1, 0)`.
+- The vector with a `1` in shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`).
+- `M_0 = Δ_σ(g)` and `M_1 = φ Δ_σ(g)`, so `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`). Each later shell is the previous mass times `φ` (`sigmaModeMass_succ`).
+
+Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices and the order-`120` rotation cover are a finite subgroup of spatial rotations, not the Poincaré group. `SigmaTowerLocalOperators.lean` assigns to each pair of points the tower curvature profile `sigmaTowerCurvatureTwoPoint` of their distance, sends the vacuum amplitude to the first shell, and proves that operators on two different copies of the tower commute. `FlatR4LocalOperators.lean` labels those insertions by points of the flat `ℝ⁴` isolated by `fiber_r5_to_zero_isolates_4d_zero_mode`. Translating the label translates the insertion, time reflection `Θ` preserves the two-point, separated closed balls are disjoint, and a finite smear multiplies `curvatureEnd` by the total weight. The fiber limit supplies the coordinate space. `SigmaTowerStressOpe.lean` is the stress and product layer. The Euclidean time generator `sigmaEnergyEnd` satisfies `H Ω = 0`, has shell eigenvalue `M_k`, has nonnegative expectation `∑ M_k ‖a_k‖²`, and on the vacuum-orthogonal subspace is at least `Δ_σ ‖x‖²`. It is the unique endomorphism with those eigenvalues. The derivative of the shift on shell `k` at time `0` is `-M_k`. The curvature insertion obeys `O² = 0`, `O Hⁿ = 0` for `n ≥ 1`, and `Hⁿ O = M_0ⁿ O`. For every `r ∈ (0,1)`, `r⁸ (log(1/r))²` times the curvature two-point equals `b₀(g)`. A common translation of that two-point has derivative zero. `G(1/2) ≠ G(1/4)`, and `G(1/2) > b₀(g)`. No single endomorphism has vacuum sandwich equal to `G(r)` at every such `r`. The shift is a semigroup: `sigmaShiftLM` at time `0` is the identity, and times add. `H` is symmetric for `sigmaOSInner`. `stressAt` is the pointwise density `T_{μν}(x) = δ_{μν} w H` at a labeled point of flat `ℝ⁴`. It is symmetric, off-diagonal zero, has trace `4 w H`, and kills the vacuum. Weights that sum to `1` recover `H` on the `00` component. The operator does not read the point, and its vacuum sandwich is `0`, so it is not `G(1/2)`. No rank-one kernel `f̄(x) f(y)` matches both the diagonal value `b₀(g)` and `G(1/2)`.
+
+`McKayGaugeClosure.lean` identifies that cover with the binary icosahedral group `2I ≅ SL(2, 𝔽₅)`. `|2I| = 120`, the quotient by the central kernel has order `60`, and the irrep dimensions `[1, 2, 3, 4, 5, 6, 4, 2, 3]` are the affine `E₈` null-vector, with `dim E₈ = 248`. That is a finite subgroup of `SU(2)`. For every `r ≥ 1`, the curvature profile equals the positive constant `b₀(g)`, so it exceeds `exp(-C r)`. The pointwise densities commute at every separation. `T_{0i} = 0` for `i ≠ 0`. A boost fixes every shell amplitude. On each vector, `H` multiplies shell `k` by `M_k` and sends the vacuum component to `0`.
+
+`ConnectionHilbert.lean` completes a different space: finitely supported `2I`-connections on links of `ℚ⁴`, with Hilbert space `ℓ²` of those configurations. The link character and the plaquette holonomy multiply the basis vector of a configuration by its trace. On the identity connection both equal `2`, and `2 ≠ G(1/2)`. Translating every link by a rational vector fixes the identity connection and moves a one-link configuration. The character at a link commutes with a bump of a different link, and the character values `2` and `0` at holonomy `0` and `1` make the same-link bump fail to commute. The number of non-identity links takes every value `0, 1, 2, …`. `SharedSymmetry.lean` identifies the two carriers by symmetry. `|2I| = 120` is the spin cover of the twelve-vertex shell, the irrep dimensions are the affine `E₈` null-vector, and the identity-holonomy character equals the McKay spinor dimension `2`. Link basepoints lie in the flat `ℝ⁴` isolated by the fiber limit. Shell masses satisfy `M_{k+1} = φ M_k`. The character `2` is not `G(1/2)`. `PoincareConnection.lean` enlarges the basepoints from `ℚ⁴` to the forced `ℝ⁴`. Translation by any vector of that `ℝ⁴`, and a boost with `γ²(1-β²)=1`, permute the real links, fix the identity connection, and preserve the norm of each basis vector. A nonzero translation moves a link. The boost with velocity `-β` inverts the boost with velocity `β`, and translation and boost obey the semidirect rule. A spatial rotation with orthonormal columns acts on the same links. Its transpose is the inverse, it fixes the identity connection, and translation followed by rotation is rotation followed by translation along the rotated vector. The holonomy integer is carried with the link, so the character is unchanged by translation, boost, and rotation.
+
+`PositiveShortDistance.lean` separates the indefinite profile from a positive decaying form. The Gram determinant `G(0)² - G(1/2)²` is negative, so `G` is not a vacuum two-point. `positiveDecayForm` is `b₀(g) exp(-t Δ_σ)` times the shell norm. It is nonnegative, its value at `t = 0` has coefficient `b₀(g)`, and it tends to `0` as `t → ∞`. `screenedCurvature` multiplies the short-distance profile by `exp(-Δ_σ r)` and uses that exponential for `r ≥ 1`. The scaled short-distance limit is still `b₀(g)`, and the tail tends to `0`. That screened function is not claimed to be a positive kernel.
+
+`ClayCarrierClosure.lean` closes the remaining reader questions on these two carriers. For `r = exp(-(Δ_σ(g) + 1))`, `screenedCurvature g r > screenedCurvature g 0`, so the screened Gram determinant is negative. The product of `curvatureEnd` and `sigmaEnergyEnd` is the table `O² = 0`, `O Hⁿ = 0` for `n ≥ 1`, and `Hⁿ O = M₀ⁿ O`. On shell `0` the shift multiplies by `exp(-t M_0) < 1` for `t > 0`, so it does not preserve the inner product. Translations, boosts, and rotations of real links preserve the link character. Plaquette characters commute when their links are disjoint, including a timelike pair. Every plaquette value has entries in `{0,1,2,3,4}`, there are `625` such matrices, and the identity connection gives the identity matrix of character `2`. The shell-mass ratio `M_1 / M_0` is `φ`, while the first two positive excitation counts have ratio `2`. A rectangular loop on the identity connection has character `2` for every width and height, so the character does not tend to `0` as the area tends to infinity. Shell masses are strictly increasing, and a boost fixes the shell vector.
 
 ---
 
