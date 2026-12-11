@@ -10,9 +10,11 @@
   `M_{k+1} = φ M_k`.
 
   The icosahedral shell is twelve vertices and a finite rotation cover of order
-  `120`. That is not the Poincaré group. These shell amplitudes do not determine
-  a Poincaré action with momentum operators, local operators `Tr F_{ij} F_{kl}(x)`,
-  spacelike commutativity, a stress tensor, or an operator product expansion.
+  `120`. That is not the Poincaré group. The integrated time generator, its
+  commutator with the curvature insertion, and the exact short-distance
+  identity of the curvature two-point are in `SigmaTowerStressOpe.lean`.
+  A pointwise density `T_{μν}(x)` is not defined there. The vacuum sandwich of
+  one endomorphism is not that two-point.
   `OfficialJaffeWittenClayAt` is unchanged.
 -/
 
