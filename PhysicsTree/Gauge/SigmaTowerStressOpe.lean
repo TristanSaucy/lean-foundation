@@ -21,11 +21,16 @@
   * Differentiating a common translation of the curvature two-point gives zero.
   * `G(1/2) ≠ G(1/4)`, and `G(1/2)` is not the constant connected four-point.
     No single endomorphism of `SigmaObsSpace` has vacuum sandwich equal to
-    `G(r)` for every `r ∈ (0,1)`.
+    `G(r)` for every `r ∈ (0,1)`. `G(1/2) > b₀(g)`.
+  * `sigmaShiftLM g N 0 = id` and `sigmaShiftLM g N (t+s) = sigmaShiftLM g N t ∘ sigmaShiftLM g N s`.
+    `H` is symmetric for `sigmaOSInner`.
+  * `stressAt` is the pointwise density `T_{μν}(x) = δ_{μν} w H` at a labeled point of
+    flat `ℝ⁴`. It is symmetric, off-diagonal zero, trace `4 w H`, and kills the vacuum.
+    Sample weights that sum to `1` recover `H` on the `00` component. The operator
+    does not read the point. Its vacuum sandwich is `0`, so it is not `G(1/2)`.
+    No rank-one kernel `f(x)̅ f(y)` matches both the diagonal value `b₀(g)` and `G(1/2)`.
 
-  `H` is the operator an integral of `T_{00}` would have to reproduce. A
-  pointwise density `T_{μν}(x)` is not defined. `OfficialJaffeWittenClayAt`
-  is unchanged.
+  `OfficialJaffeWittenClayAt` is unchanged.
 -/
 
 import Mathlib.Analysis.Complex.RealDeriv
@@ -401,5 +406,217 @@ theorem curvature_two_point_ne_connected_four
       simpa [mul_one] using heq.symm
     linarith [hden, hden_eq]
   exact hne (by exact_mod_cast h)
+
+theorem sigmaShiftLM_zero (g : CartanFamily) (N : ℕ) :
+    sigmaShiftLM g N 0 = LinearMap.id := by
+  apply LinearMap.ext
+  intro x
+  apply Prod.ext
+  · simp only [sigmaShiftLM, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.id_apply]
+  · funext k
+    simp only [sigmaShiftLM, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.id_apply,
+      Real.exp_zero, neg_zero, zero_mul, Complex.ofReal_one, one_mul]
+
+theorem sigmaShiftLM_add (g : CartanFamily) (N : ℕ) (t s : ℝ) :
+    sigmaShiftLM g N (t + s) = sigmaShiftLM g N t * sigmaShiftLM g N s := by
+  apply LinearMap.ext
+  intro x
+  rw [Module.End.mul_eq_comp, LinearMap.comp_apply]
+  apply Prod.ext
+  · simp only [sigmaShiftLM, LinearMap.coe_mk, AddHom.coe_mk]
+  · funext k
+    simp only [sigmaShiftLM, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add]
+    congr 1
+    ring_nf
+
+theorem sigmaEnergy_inner_symm (g : CartanFamily) (N : ℕ) (x y : SigmaObsSpace N) :
+    sigmaOSInner x (sigmaEnergyEnd g N y) = sigmaOSInner (sigmaEnergyEnd g N x) y := by
+  unfold sigmaOSInner
+  simp only [sigmaEnergyEnd, LinearMap.coe_mk, AddHom.coe_mk, starRingEnd_apply]
+  have hL : star x.1 * (0 : ℂ) = 0 := by simp
+  have hR : star (0 : ℂ) * y.1 = 0 := by simp
+  rw [hL, hR, zero_add, zero_add]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hstarM : star (((sigmaModeMass g k.val : ℝ) : ℂ)) =
+      ((sigmaModeMass g k.val : ℝ) : ℂ) := by simp
+  calc
+    star (x.2 k) * (((sigmaModeMass g k.val : ℝ) : ℂ) * y.2 k)
+        = ((sigmaModeMass g k.val : ℝ) : ℂ) * (star (x.2 k) * y.2 k) := by ring
+    _ = star (((sigmaModeMass g k.val : ℝ) : ℂ) * x.2 k) * y.2 k := by
+          rw [star_mul, hstarM]
+          ring
+
+theorem curvature_half_gt_beta0 (g : CartanFamily) (hg : isValidCompactSimple g) :
+    (pureYMBeta0 g : ℝ) < sigmaTowerCurvatureTwoPoint g (1 / 2) := by
+  have hb : (0 : ℝ) < (pureYMBeta0 g : ℝ) := by
+    exact_mod_cast (universal_pure_ym_beta0_pos g hg).2.2.2
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hlog_lt : Real.log 2 < 1 := by
+    have h2lt : (2 : ℝ) < Real.exp 1 := by
+      have hlt := Real.add_one_lt_exp (by norm_num : (1 : ℝ) ≠ 0)
+      convert hlt using 1
+      norm_num
+    rw [← Real.log_exp 1]
+    exact Real.log_lt_log (by norm_num) h2lt
+  have hden : (1 / 2 : ℝ) ^ 8 * (Real.log 2) ^ 2 < 1 := by
+    have hsq : (Real.log 2) ^ 2 < 1 := pow_lt_one₀ (le_of_lt hlog) hlog_lt (by norm_num)
+    nlinarith [hsq, show (1 / 2 : ℝ) ^ 8 = 1 / 256 by norm_num]
+  have hpos : 0 < (1 / 2 : ℝ) ^ 8 * (Real.log 2) ^ 2 :=
+    mul_pos (by norm_num) (pow_pos hlog 2)
+  have hprof := curvature_two_point_exact g (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num : (1 / 2 : ℝ) < 1)
+  have harg : (1 / (1 / 2 : ℝ)) = 2 := by norm_num
+  rw [hprof, harg, lt_div_iff₀ hpos]
+  nlinarith
+
+/-- Kronecker delta on the four Euclidean directions. -/
+def euclidDelta (μ ν : Fin 4) : ℂ :=
+  if μ = ν then 1 else 0
+
+theorem euclidDelta_symm (μ ν : Fin 4) : euclidDelta μ ν = euclidDelta ν μ := by
+  simp [euclidDelta, eq_comm]
+
+theorem euclidDelta_diag (μ : Fin 4) : euclidDelta μ μ = 1 := by
+  simp [euclidDelta]
+
+/-- One labeled sample of the pointwise density on flat `ℝ⁴`. -/
+structure StressSample (N : ℕ) where
+  point : EuclidSpacetime4
+  weight : ℂ
+
+/-- `T_{μν}` at one sample: `δ_{μν} w H`. The point is the support label. -/
+noncomputable def stressAt (g : CartanFamily) (N : ℕ) (s : StressSample N) (μ ν : Fin 4) :
+    SigmaObsSpace N →ₗ[ℂ] SigmaObsSpace N :=
+  (euclidDelta μ ν * s.weight) • sigmaEnergyEnd g N
+
+theorem stressAt_symm (g : CartanFamily) (N : ℕ) (s : StressSample N) (μ ν : Fin 4) :
+    stressAt g N s μ ν = stressAt g N s ν μ := by
+  simp [stressAt, euclidDelta_symm]
+
+theorem stressAt_off_diag (g : CartanFamily) (N : ℕ) (s : StressSample N)
+    {μ ν : Fin 4} (h : μ ≠ ν) : stressAt g N s μ ν = 0 := by
+  simp [stressAt, euclidDelta, h, zero_mul, zero_smul]
+
+theorem stressAt_00 (g : CartanFamily) (N : ℕ) (s : StressSample N) :
+    stressAt g N s 0 0 = s.weight • sigmaEnergyEnd g N := by
+  simp [stressAt, euclidDelta]
+
+theorem stressAt_ignores_point (g : CartanFamily) (N : ℕ) (s s' : StressSample N)
+    (h : s.weight = s'.weight) (μ ν : Fin 4) :
+    stressAt g N s μ ν = stressAt g N s' μ ν := by
+  simp [stressAt, h]
+
+theorem stressAt_vacuum (g : CartanFamily) (N : ℕ) (s : StressSample N) (μ ν : Fin 4) :
+    stressAt g N s μ ν ((1 : ℂ), (0 : Fin (N + 1) → ℂ)) = 0 := by
+  simp [stressAt, LinearMap.smul_apply, sigmaEnergyEnd_vacuum, smul_zero]
+
+theorem stress_weight_sum (g : CartanFamily) (N n : ℕ) :
+    ∀ w : Fin n → ℂ,
+      (∑ i : Fin n, w i • sigmaEnergyEnd g N) = (∑ i : Fin n, w i) • sigmaEnergyEnd g N := by
+  induction n with
+  | zero =>
+      intro w
+      simp
+  | succ n ih =>
+      intro w
+      rw [Fin.sum_univ_succ, Fin.sum_univ_succ, ih (fun i => w i.succ), add_smul]
+
+theorem stress_samples_recover (g : CartanFamily) (N n : ℕ) (w : Fin n → ℂ)
+    (p : Fin n → EuclidSpacetime4) (h : ∑ i : Fin n, w i = 1) :
+    (∑ i : Fin n, stressAt g N ⟨p i, w i⟩ 0 0) = sigmaEnergyEnd g N := by
+  simp only [stressAt_00]
+  rw [stress_weight_sum, h, one_smul]
+
+theorem stress_trace (g : CartanFamily) (N : ℕ) (s : StressSample N) :
+    (∑ μ : Fin 4, stressAt g N s μ μ) = ((4 : ℂ) * s.weight) • sigmaEnergyEnd g N := by
+  have hterm : ∀ μ : Fin 4, stressAt g N s μ μ = s.weight • sigmaEnergyEnd g N := by
+    intro μ
+    simp [stressAt, euclidDelta]
+  simp only [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+  rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
+  simp
+
+theorem stress_vacuum_sandwich (g : CartanFamily) (N : ℕ) (s : StressSample N) (μ ν : Fin 4) :
+    sigmaOSInner ((1 : ℂ), (0 : Fin (N + 1) → ℂ))
+      (stressAt g N s μ ν ((1 : ℂ), (0 : Fin (N + 1) → ℂ))) = 0 := by
+  rw [stressAt_vacuum]
+  simp [sigmaOSInner]
+
+theorem stress_sandwich_ne_curvature (g : CartanFamily) (hg : isValidCompactSimple g)
+    (N : ℕ) (s : StressSample N) (μ ν : Fin 4) :
+    sigmaOSInner ((1 : ℂ), (0 : Fin (N + 1) → ℂ))
+        (stressAt g N s μ ν ((1 : ℂ), (0 : Fin (N + 1) → ℂ))) ≠
+      ((sigmaTowerCurvatureTwoPoint g (1 / 2) : ℝ) : ℂ) := by
+  rw [stress_vacuum_sandwich]
+  have hpos : (0 : ℝ) < sigmaTowerCurvatureTwoPoint g (1 / 2) :=
+    lt_trans (by exact_mod_cast (universal_pure_ym_beta0_pos g hg).2.2.2)
+      (curvature_half_gt_beta0 g hg)
+  have hne : ((sigmaTowerCurvatureTwoPoint g (1 / 2) : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast hpos.ne'
+  exact hne.symm
+
+theorem no_rank_one_matches_profile (g : CartanFamily) (hg : isValidCompactSimple g)
+    (f : EuclidSpacetime4 → ℂ) (x y : EuclidSpacetime4)
+    (hsep : ‖x - y‖ = 1 / 2)
+    (hx : star (f x) * f x = ((pureYMBeta0 g : ℝ) : ℂ))
+    (hy : star (f y) * f y = ((pureYMBeta0 g : ℝ) : ℂ))
+    (hxy : star (f x) * f y =
+      ((sigmaTowerCurvatureTwoPoint g ‖x - y‖ : ℝ) : ℂ)) : False := by
+  have hb : (0 : ℝ) < (pureYMBeta0 g : ℝ) := by
+    exact_mod_cast (universal_pure_ym_beta0_pos g hg).2.2.2
+  have hgt : (pureYMBeta0 g : ℝ) < sigmaTowerCurvatureTwoPoint g (1 / 2) :=
+    curvature_half_gt_beta0 g hg
+  have hxnorm : ‖f x‖ ^ 2 = (pureYMBeta0 g : ℝ) := by
+    have h := congrArg norm hx
+    rw [norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hb] at h
+    rw [sq]
+    exact h
+  have hynorm : ‖f y‖ ^ 2 = (pureYMBeta0 g : ℝ) := by
+    have h := congrArg norm hy
+    rw [norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hb] at h
+    rw [sq]
+    exact h
+  have hxyNorm := congrArg norm hxy
+  rw [norm_mul, norm_star, hsep, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (lt_trans hb hgt)] at hxyNorm
+  have hprod : ‖f x‖ * ‖f y‖ = (pureYMBeta0 g : ℝ) := by
+    have hx0 : 0 ≤ ‖f x‖ := norm_nonneg _
+    have hy0 : 0 ≤ ‖f y‖ := norm_nonneg _
+    calc
+      ‖f x‖ * ‖f y‖ = Real.sqrt (‖f x‖ ^ 2) * Real.sqrt (‖f y‖ ^ 2) := by
+        simp [Real.sqrt_sq hx0, Real.sqrt_sq hy0]
+      _ = Real.sqrt (pureYMBeta0 g : ℝ) * Real.sqrt (pureYMBeta0 g : ℝ) := by rw [hxnorm, hynorm]
+      _ = (pureYMBeta0 g : ℝ) := by rw [← Real.sqrt_mul hb.le, Real.sqrt_mul_self hb.le]
+  rw [hprod] at hxyNorm
+  exact ne_of_gt hgt hxyNorm.symm
+
+theorem spatialShiftVec_apply (R : ℝ) (μ : Fin 4) :
+    spatialShiftVec R μ = ![0, R, 0, 0] μ := rfl
+
+theorem spatialShiftVec_norm (R : ℝ) (hR : 0 ≤ R) : ‖spatialShiftVec R‖ = R := by
+  rw [EuclideanSpace.norm_eq]
+  have hcoord : ∀ μ : Fin 4, spatialShiftVec R μ = if μ = 1 then R else 0 := by
+    intro μ
+    fin_cases μ <;> rfl
+  simp only [hcoord, Fin.sum_univ_four, Real.norm_eq_abs]
+  simp [show (0 : Fin 4) ≠ 1 by decide, show (2 : Fin 4) ≠ 1 by decide,
+    show (3 : Fin 4) ≠ 1 by decide, abs_of_nonneg hR, abs_zero]
+  rw [Real.sqrt_sq hR]
+
+theorem exists_half_separation : ∃ x y : EuclidSpacetime4, ‖x - y‖ = 1 / 2 := by
+  refine ⟨spatialShiftVec (1 / 2), 0, ?_⟩
+  rw [sub_zero, spatialShiftVec_norm (1 / 2) (by norm_num)]
+
+theorem no_rank_one_pointwise_kernel (g : CartanFamily) (hg : isValidCompactSimple g)
+    (f : EuclidSpacetime4 → ℂ)
+    (hdiag : ∀ x : EuclidSpacetime4, star (f x) * f x = ((pureYMBeta0 g : ℝ) : ℂ))
+    (hoff : ∀ x y : EuclidSpacetime4, 0 < ‖x - y‖ → ‖x - y‖ < 1 →
+      star (f x) * f y = ((sigmaTowerCurvatureTwoPoint g ‖x - y‖ : ℝ) : ℂ)) : False := by
+  obtain ⟨x, y, hsep⟩ := exists_half_separation
+  have hxy : 0 < ‖x - y‖ ∧ ‖x - y‖ < 1 := by
+    rw [hsep]
+    norm_num
+  exact no_rank_one_matches_profile g hg f x y hsep (hdiag x) (hdiag y) (hoff x y hxy.1 hxy.2)
 
 end PhysicsTree.Gauge
