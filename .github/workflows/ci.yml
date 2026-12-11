@@ -138,3 +138,11 @@ jobs:
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/physicstree.ndjson" "$PWD/physicstree-challenge.ndjson"
+          # The super record names `plaquetteHolonomy`, which the Wilson module
+          # already defines, so it stays out of the PhysicsTree umbrella.
+          lake build PhysicsTree.Gauge.SuperClay
+          lake env leanexport PhysicsTree.Gauge.SuperClay -- \
+            PhysicsTree.Gauge.sigma_tower_closes_super_clay \
+            propext Classical.choice Quot.sound \
+            > superclay.ndjson
+          lake check --paranoid "${SANDBOX[@]}" --from-export=superclay.ndjson

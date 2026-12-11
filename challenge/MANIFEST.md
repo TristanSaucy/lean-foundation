@@ -10,7 +10,7 @@ Lean 4.36.0 `con-leche` and `con-ron` take one `FILE.ndjson`. They have no `--co
 
 # Frozen Tier 1 challenge
 
-`physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge.
+`physicstree.ndjson.gz` is the gzip of the Tier 1 export. It includes `PhysicsTree.Gauge.sigma_tower_closes_clay_final`, the official Clay discharge. `PhysicsTree.Gauge.sigma_tower_closes_super_clay` is exported on its own as `superclay.ndjson` and kernel-checked there. It is not part of this gzip: its plaquette name is already used by the Wilson lattice module in the umbrella.
 
 Raw export: 322,508,447 bytes. Gzip: 49,428,743 bytes.
 SHA-256 of the gzip: `80B4108947E78437631190BB216B45D1557CA44E57AB0EC389775BADF5F0CA5B`
