@@ -74,9 +74,9 @@ The fields of that term, for every valid `g` and every shell `N`, are:
 
 The four fields of `OfficialJaffeWittenClayAt` stay the discharge. `SigmaTowerWightmanStrength.lean` adds three facts read from `sigmaShiftLM`.
 
-A vector fixed by every positive-time shift has vanishing shell amplitudes (`sigmaShiftLM_fixed_shell_zero`). Shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`). The first two masses satisfy `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`). Euclidean clustering remains `os_clustering`.
+A vector fixed by every positive-time shift has vanishing shell amplitudes (`sigmaShiftLM_fixed_shell_zero`). Shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`). The first two masses satisfy `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`), and `M_{k+1} = φ M_k` (`sigmaModeMass_succ`). Euclidean clustering remains `os_clustering`.
 
-Shell amplitudes do not determine local operators `Tr F_{ij} F_{kl}(x)`, a stress tensor, or an operator product expansion.
+The icosahedral shell is twelve vertices and a finite rotation cover of order `120`. The Clay text does ask for local operators `Tr F_{ij} F_{kl}(x)`, a stress tensor, and an operator product expansion. Shell amplitudes do not determine those operators, and the icosahedron does not determine the Poincaré group.
 
 ## What the discharge states
 

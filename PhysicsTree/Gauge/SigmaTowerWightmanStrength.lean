@@ -6,13 +6,14 @@
 
   Proved here: the only vectors fixed by every positive-time shift are the
   complex multiples of the vacuum `(1, 0)`; shell `k` is an eigenvector with
-  factor `e^{-t M_k}`; and `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0`.
+  factor `e^{-t M_k}`; `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0`; and
+  `M_{k+1} = φ M_k`.
 
-  Euclidean clustering is already `os_clustering` on `sigmaContinuumOSPackage`.
-  These shell amplitudes do not determine a Poincaré action with momentum
-  operators, local operators `Tr F_{ij} F_{kl}(x)`, spacelike commutativity,
-  a stress tensor, or an operator product expansion. `OfficialJaffeWittenClayAt`
-  is unchanged.
+  The icosahedral shell is twelve vertices and a finite rotation cover of order
+  `120`. That is not the Poincaré group. These shell amplitudes do not determine
+  a Poincaré action with momentum operators, local operators `Tr F_{ij} F_{kl}(x)`,
+  spacelike commutativity, a stress tensor, or an operator product expansion.
+  `OfficialJaffeWittenClayAt` is unchanged.
 -/
 
 import PhysicsTree.Gauge.ClayContinuumClosure
@@ -77,5 +78,9 @@ theorem sigma_shell_mass_gap (g : CartanFamily) (hg : isValidCompactSimple g) :
   have hphi : (1 : ℝ) < phi := phi_bounds.1
   have hΔ : 0 < sigmaCasimirMassGap g := sigmaCasimirMassGap_pos g hg
   nlinarith
+
+theorem sigmaModeMass_succ (g : CartanFamily) (k : ℕ) :
+    sigmaModeMass g (k + 1) = phi * sigmaModeMass g k := by
+  simp [sigmaModeMass, pow_succ, mul_left_comm, mul_assoc]
 
 end PhysicsTree.Gauge
