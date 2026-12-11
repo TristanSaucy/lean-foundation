@@ -5,7 +5,9 @@
   vector of `EuclidSpacetime4` and boosts act by permuting links. Both fix the
   identity connection. A nonzero translation moves a link. The boost with
   velocity `-β` inverts the boost with velocity `β` when `γ² (1 - β²) = 1`.
-  Translation and boost obey the semidirect rule.
+  Translation and boost obey the semidirect rule. A spatial rotation with
+  orthonormal columns acts the same way, and its transpose is the inverse.
+  The holonomy integer is carried along, so the link character is unchanged.
 
   This is not an action on `SigmaObsSpace`, and it does not make the plaquette
   trace equal `G`.
@@ -178,6 +180,142 @@ theorem boost_preserves_basis_norm (axis : Fin 3) (γ β : ℝ) (c : RConn) :
   have h2 :=
     lp.norm_single (p := (2 : ENNReal)) (E := fun _ : RConn => ℂ) hp c (1 : ℂ)
   simp [realBasisNorm, h1, h2, norm_one]
+
+def rotTranspose (R : Fin 3 → Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ :=
+  fun i j => R j i
+
+theorem rotateMomentum_add (R : Fin 3 → Fin 3 → ℝ) (p q : Fin 4 → ℝ) :
+    rotateMomentum R (fun μ => p μ + q μ) =
+      fun μ => rotateMomentum R p μ + rotateMomentum R q μ := by
+  ext μ
+  fin_cases μ <;> simp [rotateMomentum, rotApp] <;> ring
+
+theorem rotateMomentum_inverse (R : Fin 3 → Fin 3 → ℝ)
+    (hR : IsSpatialRotation R) (p : Fin 4 → ℝ) :
+    rotateMomentum (rotTranspose R) (rotateMomentum R p) = p := by
+  obtain ⟨h00, h11, h22, h01, h02, h12⟩ := hR
+  simp only [Fin.sum_univ_three] at h00 h11 h22 h01 h02 h12
+  ext μ
+  fin_cases μ
+  · simp [rotateMomentum]
+  · simp [rotateMomentum, rotTranspose, rotApp]
+    have hpoly :
+        R 0 0 * (R 0 0 * p 1 + R 0 1 * p 2 + R 0 2 * p 3) +
+            R 1 0 * (R 1 0 * p 1 + R 1 1 * p 2 + R 1 2 * p 3) +
+            R 2 0 * (R 2 0 * p 1 + R 2 1 * p 2 + R 2 2 * p 3) - p 1 =
+          (R 0 0 * R 0 0 + R 1 0 * R 1 0 + R 2 0 * R 2 0 - 1) * p 1 +
+            (R 0 0 * R 0 1 + R 1 0 * R 1 1 + R 2 0 * R 2 1) * p 2 +
+            (R 0 0 * R 0 2 + R 1 0 * R 1 2 + R 2 0 * R 2 2) * p 3 := by ring
+    rw [← sub_eq_zero, hpoly, h00, h01, h02]
+    ring
+  · simp [rotateMomentum, rotTranspose, rotApp]
+    have hpoly :
+        R 0 1 * (R 0 0 * p 1 + R 0 1 * p 2 + R 0 2 * p 3) +
+            R 1 1 * (R 1 0 * p 1 + R 1 1 * p 2 + R 1 2 * p 3) +
+            R 2 1 * (R 2 0 * p 1 + R 2 1 * p 2 + R 2 2 * p 3) - p 2 =
+          (R 0 0 * R 0 1 + R 1 0 * R 1 1 + R 2 0 * R 2 1) * p 1 +
+            (R 0 1 * R 0 1 + R 1 1 * R 1 1 + R 2 1 * R 2 1 - 1) * p 2 +
+            (R 0 1 * R 0 2 + R 1 1 * R 1 2 + R 2 1 * R 2 2) * p 3 := by ring
+    rw [← sub_eq_zero, hpoly, h01, h11, h12]
+    ring
+  · simp [rotateMomentum, rotTranspose, rotApp]
+    have hpoly :
+        R 0 2 * (R 0 0 * p 1 + R 0 1 * p 2 + R 0 2 * p 3) +
+            R 1 2 * (R 1 0 * p 1 + R 1 1 * p 2 + R 1 2 * p 3) +
+            R 2 2 * (R 2 0 * p 1 + R 2 1 * p 2 + R 2 2 * p 3) - p 3 =
+          (R 0 0 * R 0 2 + R 1 0 * R 1 2 + R 2 0 * R 2 2) * p 1 +
+            (R 0 1 * R 0 2 + R 1 1 * R 1 2 + R 2 1 * R 2 2) * p 2 +
+            (R 0 2 * R 0 2 + R 1 2 * R 1 2 + R 2 2 * R 2 2 - 1) * p 3 := by ring
+    rw [← sub_eq_zero, hpoly, h02, h12, h22]
+    ring
+
+def rotateRLink (R : Fin 3 → Fin 3 → ℝ) (ℓ : RLink) : RLink where
+  base := ofCoord (rotateMomentum R (toCoord ℓ.base))
+  dir := ofCoord (rotateMomentum R (toCoord ℓ.dir))
+
+theorem rotateRLink_inverse (R : Fin 3 → Fin 3 → ℝ)
+    (hR : IsSpatialRotation R) (ℓ : RLink) :
+    rotateRLink (rotTranspose R) (rotateRLink R ℓ) = ℓ := by
+  cases ℓ
+  simp [rotateRLink, toCoord_ofCoord, rotateMomentum_inverse R hR, ofCoord_toCoord]
+
+noncomputable def rotateRConn (R : Fin 3 → Fin 3 → ℝ) (c : RConn) : RConn :=
+  c.mapDomain (rotateRLink R)
+
+theorem rotateRConn_inverse (R : Fin 3 → Fin 3 → ℝ)
+    (hR : IsSpatialRotation R) (c : RConn) :
+    rotateRConn (rotTranspose R) (rotateRConn R c) = c := by
+  have hfun : rotateRLink (rotTranspose R) ∘ rotateRLink R = id := by
+    ext ℓ
+    exact rotateRLink_inverse R hR ℓ
+  rw [rotateRConn, rotateRConn, ← Finsupp.mapDomain_comp, hfun, Finsupp.mapDomain_id]
+
+theorem rotateRConn_zero (R : Fin 3 → Fin 3 → ℝ) : rotateRConn R 0 = 0 := by
+  simp [rotateRConn]
+
+theorem rotate_fixes_real_vacuum (R : Fin 3 → Fin 3 → ℝ) :
+    lp.single (2 : ENNReal) (rotateRConn R 0) (1 : ℂ) = realConnectionVacuum := by
+  simp [rotateRConn_zero, realConnectionVacuum]
+
+theorem rotate_preserves_basis_norm (R : Fin 3 → Fin 3 → ℝ) (c : RConn) :
+    realBasisNorm (rotateRConn R c) = realBasisNorm c := by
+  have hp : (0 : ENNReal) < 2 := by norm_num
+  have h1 :=
+    lp.norm_single (p := (2 : ENNReal)) (E := fun _ : RConn => ℂ) hp
+      (rotateRConn R c) (1 : ℂ)
+  have h2 :=
+    lp.norm_single (p := (2 : ENNReal)) (E := fun _ : RConn => ℂ) hp c (1 : ℂ)
+  simp [realBasisNorm, h1, h2, norm_one]
+
+theorem rotate_translate_semidirect (R : Fin 3 → Fin 3 → ℝ)
+    (a : EuclidSpacetime4) (ℓ : RLink) :
+    rotateRLink R (translateRLink a ℓ) =
+      translateRLink (ofCoord (rotateMomentum R (toCoord a))) (rotateRLink R ℓ) := by
+  cases ℓ with
+  | mk base dir =>
+      have hadd : toCoord (base + a) = fun μ => toCoord base μ + toCoord a μ := by
+        funext μ
+        rfl
+      simp [rotateRLink, translateRLink, hadd, rotateMomentum_add, ofCoord_add]
+
+theorem translateRLink_injective (a : EuclidSpacetime4) :
+    Function.Injective (translateRLink a) := by
+  intro ℓ ℓ' h
+  simpa [translateRLink_inverse] using congrArg (translateRLink (-a)) h
+
+theorem boostRLink_injective (axis : Fin 3) (γ β : ℝ)
+    (hγ : γ ^ 2 * (1 - β ^ 2) = 1) :
+    Function.Injective (boostRLink axis γ β) := by
+  intro ℓ ℓ' h
+  simpa [boostRLink_inverse axis γ β hγ] using congrArg (boostRLink axis γ (-β)) h
+
+theorem rotateRLink_injective (R : Fin 3 → Fin 3 → ℝ) (hR : IsSpatialRotation R) :
+    Function.Injective (rotateRLink R) := by
+  intro ℓ ℓ' h
+  simpa [rotateRLink_inverse R hR] using congrArg (rotateRLink (rotTranspose R)) h
+
+theorem character_transported
+    (f : RLink → RLink) (hf : Function.Injective f) (c : RConn) (ℓ : RLink) :
+    linkCharacter ((c.mapDomain f) (f ℓ)) = linkCharacter (c ℓ) := by
+  rw [Finsupp.mapDomain_apply_of_injective hf]
+
+theorem character_translate (a : EuclidSpacetime4) (c : RConn) (ℓ : RLink) :
+    linkCharacter ((translateRConn a c) (translateRLink a ℓ)) = linkCharacter (c ℓ) := by
+  simpa [translateRConn] using
+    character_transported (translateRLink a) (translateRLink_injective a) c ℓ
+
+theorem character_boost (axis : Fin 3) (γ β : ℝ)
+    (hγ : γ ^ 2 * (1 - β ^ 2) = 1) (c : RConn) (ℓ : RLink) :
+    linkCharacter ((boostRConn axis γ β c) (boostRLink axis γ β ℓ)) =
+      linkCharacter (c ℓ) := by
+  simpa [boostRConn] using
+    character_transported (boostRLink axis γ β) (boostRLink_injective axis γ β hγ) c ℓ
+
+theorem character_rotate (R : Fin 3 → Fin 3 → ℝ) (hR : IsSpatialRotation R)
+    (c : RConn) (ℓ : RLink) :
+    linkCharacter ((rotateRConn R c) (rotateRLink R ℓ)) = linkCharacter (c ℓ) := by
+  simpa [rotateRConn] using
+    character_transported (rotateRLink R) (rotateRLink_injective R hR) c ℓ
 
 def rationalLink (ℓ : QLink) : RLink where
   base := qEmbed ℓ.1
