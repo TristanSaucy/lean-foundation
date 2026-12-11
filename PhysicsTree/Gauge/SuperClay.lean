@@ -10,9 +10,14 @@
   commute, plaquette entries are finite, the identity character is not `G(1/2)`,
   the shell and counting ratios differ, the identity Wilson character does not
   decay with area, the shell masses are isolated, and a boost fixes shell vectors.
+  The link holonomy is an integer in a finite matrix group, while the gauge
+  algebra has dimension at least 3. The stress density ignores the point.
+  No rank-one kernel reproduces `G`. Shell rotations and zero-momentum
+  translations fix the shell vector. The Wilson continuum limit is a hypothesis.
 -/
 
 import PhysicsTree.Gauge.ClayCarrierClosure
+import PhysicsTree.Gauge.ReaderGaps
 
 namespace PhysicsTree.Gauge
 
@@ -88,6 +93,39 @@ structure SuperClayAt (g : CartanFamily) where
   boostFixesShells :
     ∀ (N : ℕ) (γ β : ℝ) (s : LocalizedTower N),
       (jointBoost N γ β s).global = s.global
+  finiteHolonomyConnection :
+    ∀ (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fin 4),
+      (∃ n : ℤ, c (q, μ) = n) ∧
+        binaryIcosahedral2I.length = 120 ∧
+        (plaquetteHolonomy c q μ ν).a < 5 ∧
+        (plaquetteHolonomy c q μ ν).b < 5 ∧
+        (plaquetteHolonomy c q μ ν).c < 5 ∧
+        (plaquetteHolonomy c q μ ν).d < 5 ∧
+        (isValidCompactSimple g → 3 ≤ lieDim g)
+  stressIgnoresPoint :
+    ∀ (N : ℕ) (s s' : StressSample N), s.weight = s'.weight →
+      ∀ μ ν : Fin 4, stressAt g N s μ ν = stressAt g N s' μ ν
+  stressOffDiagonal :
+    ∀ (N : ℕ) (s : StressSample N) (μ ν : Fin 4), μ ≠ ν → stressAt g N s μ ν = 0
+  stressVacuumZero :
+    ∀ (N : ℕ) (s : StressSample N) (μ ν : Fin 4),
+      sigmaOSInner ((1 : ℂ), (0 : Fin (N + 1) → ℂ))
+        (stressAt g N s μ ν ((1 : ℂ), (0 : Fin (N + 1) → ℂ))) = 0
+  rankOneKernel :
+    ∀ f : EuclidSpacetime4 → ℂ,
+      (∀ x : EuclidSpacetime4, star (f x) * f x = ((pureYMBeta0 g : ℝ) : ℂ)) →
+        (∀ x y : EuclidSpacetime4, 0 < ‖x - y‖ → ‖x - y‖ < 1 →
+          star (f x) * f y = ((sigmaTowerCurvatureTwoPoint g ‖x - y‖ : ℝ) : ℂ)) →
+          False
+  shellRotationIdentity :
+    ∀ (hg : isValidCompactSimple g) (N : ℕ)
+      (R : EuclidSpacetime4 ≃ₗᵢ[ℝ] EuclidSpacetime4) (x : SigmaObsSpace N),
+      (sigmaTowerContinuumOSData g hg N).rotateObsPlus R x = x
+  zeroMomentumTranslationFixes :
+    ∀ (N : ℕ) (a : Fin 4 → ℝ) (x : SigmaObsSpace N),
+      (jointTranslate a { global := x, momentum := zeroMomentum }).global = x
+  wilsonRouteRequiresData :
+    ∀ W : WilsonContinuumLimitData g, Nonempty (OfficialJaffeWittenClayAt g)
 
 noncomputable def sigmaTowerSuperClay (g : CartanFamily) (hg : isValidCompactSimple g) :
     SuperClayAt g where
@@ -111,6 +149,14 @@ noncomputable def sigmaTowerSuperClay (g : CartanFamily) (hg : isValidCompactSim
   wilsonCharacterConstant := rectangle_trace_not_area_decay
   isolatedShellMasses := shell_masses_isolated g hg
   boostFixesShells := boost_fixes_shell_carrier
+  finiteHolonomyConnection := connection_not_continuum_curvature g
+  stressIgnoresPoint := stress_ignores_point g
+  stressOffDiagonal := stress_off_diagonal g
+  stressVacuumZero := stress_vacuum_zero g
+  rankOneKernel := no_rank_one_pointwise_kernel g hg
+  shellRotationIdentity := shell_rotation_identity g
+  zeroMomentumTranslationFixes := zero_momentum_translation_fixes
+  wilsonRouteRequiresData := wilson_route_requires_data g
 
 def SuperClayProblem : Prop :=
   ∀ g : CartanFamily, isValidCompactSimple g → Nonempty (SuperClayAt g)

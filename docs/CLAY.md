@@ -70,6 +70,14 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 | `wilsonCharacterConstant` | A rectangular loop on the identity connection has character `2` at every area, so the character does not tend to `0`. |
 | `isolatedShellMasses` | `M₀ = Δ_σ(g) > 0` and `M₀ < M₁`. |
 | `boostFixesShells` | A boost fixes the shell vector. |
+| `finiteHolonomyConnection` | A link value is an integer, `|2I| = 120`, plaquette entries lie in `{0,1,2,3,4}`, and a valid gauge algebra has dimension at least `3`. |
+| `stressIgnoresPoint` | Equal weights give the same stress operator at every point. |
+| `stressOffDiagonal` | `T_{μν} = 0` when `μ ≠ ν`. |
+| `stressVacuumZero` | The vacuum sandwich of `T_{μν}` is `0`. |
+| `rankOneKernel` | No rank-one kernel `f̄(x) f(y)` matches both `b₀(g)` on the diagonal and `G(‖x−y‖)` for separations in `(0,1)`. |
+| `shellRotationIdentity` | Every Euclidean isometry acts as the identity on shell vectors. |
+| `zeroMomentumTranslationFixes` | A translation at zero momentum fixes the shell vector. |
+| `wilsonRouteRequiresData` | The Wilson continuum limit produces the four-field package only from a `WilsonContinuumLimitData` hypothesis. The tower discharge does not take that hypothesis. |
 
 The generic map `jaffe_witten_clay_from_continuum_os` still produces only the four-field package. It does not produce `SuperClayAt`.
 
