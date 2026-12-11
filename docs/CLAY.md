@@ -66,7 +66,7 @@ Three statements sit next to the witness.
 - The vector with a `1` in shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`).
 - `M_0 = Δ_σ(g)` and `M_1 = φ Δ_σ(g)`, so `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`). Each later shell is the previous mass times `φ` (`sigmaModeMass_succ`).
 
-Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices and the order-`120` rotation cover are a finite subgroup of spatial rotations, not the Poincaré group. Shell amplitudes do not determine local operators `Tr F_{ij} F_{kl}(x)`, a stress tensor, or an operator product expansion. The Clay text asks for those operators. This carrier does not supply them.
+Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices and the order-`120` rotation cover are a finite subgroup of spatial rotations, not the Poincaré group. `SigmaTowerLocalOperators.lean` assigns to each pair of points the tower curvature profile `sigmaTowerCurvatureTwoPoint` of their distance, sends the vacuum amplitude to the first shell, and proves that operators on two different copies of the tower commute. A stress tensor and a general operator product expansion are not constructed.
 
 ---
 
