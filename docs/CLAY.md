@@ -58,6 +58,16 @@ Three statements sit next to the witness.
 
 **Wightman record.** `WightmanYangMillsMassGap` stores a Hilbert space, a unit vacuum vector, a Hamiltonian quadratic form, and the mass gap `Δ_σ(g)`. The fields stop there. There is no boost operator, no translation unitary, and no Poincaré group in that structure.
 
+## Further properties of the same witness
+
+`OfficialJaffeWittenClayAt` still has its four fields. `SigmaTowerWightmanStrength.lean` reads three more facts off `sigmaShiftLM`.
+
+- If the shift fixes a vector for every `t > 0`, the shell amplitudes vanish (`sigmaShiftLM_fixed_shell_zero`). The invariant vectors are the multiples of `(1, 0)`.
+- The vector with a `1` in shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`).
+- `M_0 = Δ_σ(g)` and `M_1 = φ Δ_σ(g)`, so `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`).
+
+Euclidean clustering is already `os_clustering`. Shell amplitudes do not determine local operators `Tr F_{ij} F_{kl}(x)`, a stress tensor, or an operator product expansion.
+
 ---
 
 ## “At least as strong as” OS / Wightman (Jaffe–Witten wording)

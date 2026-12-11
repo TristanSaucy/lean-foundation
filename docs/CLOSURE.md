@@ -70,6 +70,14 @@ The fields of that term, for every valid `g` and every shell `N`, are:
 
 `WightmanYangMillsMassGap` stores the Hilbert space, the unit vacuum, the Hamiltonian quadratic form, and the mass gap. It does not store a Poincaré action.
 
+## Further properties of the same witness
+
+The four fields of `OfficialJaffeWittenClayAt` stay the discharge. `SigmaTowerWightmanStrength.lean` adds three facts read from `sigmaShiftLM`.
+
+A vector fixed by every positive-time shift has vanishing shell amplitudes (`sigmaShiftLM_fixed_shell_zero`). Shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`). The first two masses satisfy `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`). Euclidean clustering remains `os_clustering`.
+
+Shell amplitudes do not determine local operators `Tr F_{ij} F_{kl}(x)`, a stress tensor, or an operator product expansion.
+
 ## What the discharge states
 
 `sigma_tower_closes_official_clay` (`SigmaTowerYmEquivalence.lean`) is the proposition
