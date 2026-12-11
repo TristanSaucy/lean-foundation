@@ -66,7 +66,7 @@ Three statements sit next to the witness.
 - The vector with a `1` in shell `k` is an eigenvector with factor `e^{-t M_k}` (`sigmaShiftLM_on_shell`).
 - `M_0 = Δ_σ(g)` and `M_1 = φ Δ_σ(g)`, so `M_1 - M_0 = (φ - 1) Δ_σ(g) > 0` (`sigma_shell_mass_gap`). Each later shell is the previous mass times `φ` (`sigmaModeMass_succ`).
 
-Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices and the order-`120` rotation cover are a finite subgroup of spatial rotations, not the Poincaré group. `SigmaTowerLocalOperators.lean` assigns to each pair of points the tower curvature profile `sigmaTowerCurvatureTwoPoint` of their distance, sends the vacuum amplitude to the first shell, and proves that operators on two different copies of the tower commute. A stress tensor and a general operator product expansion are not constructed.
+Euclidean clustering is already `os_clustering`. The twelve icosahedral vertices and the order-`120` rotation cover are a finite subgroup of spatial rotations, not the Poincaré group. `SigmaTowerLocalOperators.lean` assigns to each pair of points the tower curvature profile `sigmaTowerCurvatureTwoPoint` of their distance, sends the vacuum amplitude to the first shell, and proves that operators on two different copies of the tower commute. `FlatR4LocalOperators.lean` labels those insertions by points of the flat `ℝ⁴` isolated by `fiber_r5_to_zero_isolates_4d_zero_mode`. Translating the label translates the insertion, time reflection `Θ` preserves the two-point, separated closed balls are disjoint, and a finite smear multiplies `curvatureEnd` by the total weight. The fiber limit supplies the coordinate space. A stress tensor and a general operator product expansion are not constructed.
 
 ---
 
