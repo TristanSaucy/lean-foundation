@@ -17,7 +17,9 @@
   the transport `g(x)⁻¹ g(x+μ)`, has identity curvature. The six faces of a
   cube, carried back to one corner, multiply to the identity. A face is the
   identity exactly when the two paths around it agree. Opposite edges that
-  carry the same value make the face their commutator.
+  carry the same value make the face their commutator. The boundary of two
+  adjacent faces is the far face, carried back along the near edge, times the
+  near face.
 -/
 
 import PhysicsTree.Gauge.ContinuumConnection
@@ -717,6 +719,105 @@ theorem connection_commuting_sides_are_flat
   rw [connection_matched_sides_are_commutator c q μ ν hμ hν]
   exact commuting_face_is_identity
     (linkMatrix_mem_2I (c (q, μ))) (linkMatrix_mem_2I (c (q, ν))) hcomm
+
+theorem inv_then_mul {b c : Mat2F5}
+    (hb : b ∈ binaryIcosahedral2I) (hc : c ∈ binaryIcosahedral2I) :
+    mulMat2F5 (invMat2F5 b) (mulMat2F5 b c) = c := by
+  rw [(mul_assoc_2I (invMat2F5 b) b c (inv_mem_2I hb) hb hc).symm, inv_mul_self_2I hb,
+    mul_id_left_2I hc]
+
+/-- The boundary of two adjacent faces is the far face, carried back along the
+    near edge, times the near face. -/
+theorem two_face_boundary
+    {a b f g d top e : Mat2F5}
+    (ha : a ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I)
+    (hf : f ∈ binaryIcosahedral2I) (hg : g ∈ binaryIcosahedral2I)
+    (hd : d ∈ binaryIcosahedral2I) (htop : top ∈ binaryIcosahedral2I)
+    (he : e ∈ binaryIcosahedral2I) :
+    mulMat2F5 (conjTransport a (plaquetteLinkHol b g d f)) (plaquetteLinkHol a f top e) =
+      mulMat2F5
+        (mulMat2F5
+          (mulMat2F5 (mulMat2F5 (mulMat2F5 a b) g) (invMat2F5 d))
+          (invMat2F5 top))
+        (invMat2F5 e) := by
+  have hbg : mulMat2F5 b g ∈ binaryIcosahedral2I := mul_mem_2I hb hg
+  have hxmem : mulMat2F5 (mulMat2F5 b g) (invMat2F5 d) ∈ binaryIcosahedral2I :=
+    mul_mem_2I hbg (inv_mem_2I hd)
+  have hif : invMat2F5 f ∈ binaryIcosahedral2I := inv_mem_2I hf
+  have haf : mulMat2F5 a f ∈ binaryIcosahedral2I := mul_mem_2I ha hf
+  have hitop : invMat2F5 top ∈ binaryIcosahedral2I := inv_mem_2I htop
+  have hie : invMat2F5 e ∈ binaryIcosahedral2I := inv_mem_2I he
+  have hymem : mulMat2F5 (invMat2F5 top) (invMat2F5 e) ∈ binaryIcosahedral2I :=
+    mul_mem_2I hitop hie
+  set x := mulMat2F5 (mulMat2F5 b g) (invMat2F5 d)
+  set y := mulMat2F5 (invMat2F5 top) (invMat2F5 e)
+  have hP2 : plaquetteLinkHol b g d f = mulMat2F5 x (invMat2F5 f) := by
+    unfold plaquetteLinkHol x
+    rfl
+  have hP1 : plaquetteLinkHol a f top e = mulMat2F5 (mulMat2F5 a f) y := by
+    unfold plaquetteLinkHol y
+    exact mul_assoc_2I (mulMat2F5 a f) (invMat2F5 top) (invMat2F5 e) haf hitop hie
+  have hmid :
+      mulMat2F5 (conjTransport a (mulMat2F5 x (invMat2F5 f)))
+          (mulMat2F5 (mulMat2F5 a f) y) =
+        mulMat2F5 (mulMat2F5 a x) y := by
+    unfold conjTransport
+    have haxf :
+        mulMat2F5 a (mulMat2F5 x (invMat2F5 f)) =
+          mulMat2F5 (mulMat2F5 a x) (invMat2F5 f) :=
+      (mul_assoc_2I a x (invMat2F5 f) ha hxmem hif).symm
+    rw [haxf]
+    have hax : mulMat2F5 a x ∈ binaryIcosahedral2I := mul_mem_2I ha hxmem
+    have hleft : mulMat2F5 (mulMat2F5 a x) (invMat2F5 f) ∈ binaryIcosahedral2I :=
+      mul_mem_2I hax hif
+    have hia : invMat2F5 a ∈ binaryIcosahedral2I := inv_mem_2I ha
+    have hright : mulMat2F5 (mulMat2F5 a f) y ∈ binaryIcosahedral2I := mul_mem_2I haf hymem
+    rw [mul_assoc_2I (mulMat2F5 (mulMat2F5 a x) (invMat2F5 f)) (invMat2F5 a)
+      (mulMat2F5 (mulMat2F5 a f) y) hleft hia hright]
+    have hinner :
+        mulMat2F5 (invMat2F5 a) (mulMat2F5 (mulMat2F5 a f) y) = mulMat2F5 f y := by
+      rw [(mul_assoc_2I (invMat2F5 a) (mulMat2F5 a f) y hia haf hymem).symm,
+        inv_then_mul ha hf]
+    rw [hinner]
+    have hre :=
+      reassoc_pair (a := mulMat2F5 a x) (b := invMat2F5 f) (c := f) (d := y) hax hif hf hymem
+    rw [hre, inv_mul_self_2I hf, mul_id_right_2I hax]
+  rw [hP2, hP1, hmid]
+  have hp :
+      mulMat2F5 a x =
+        mulMat2F5 (mulMat2F5 (mulMat2F5 a b) g) (invMat2F5 d) := by
+    unfold x
+    rw [(mul_assoc_2I a (mulMat2F5 b g) (invMat2F5 d) ha hbg (inv_mem_2I hd)).symm,
+      (mul_assoc_2I a b g ha hb hg).symm]
+  rw [hp]
+  unfold y
+  have hpmem :
+      mulMat2F5 (mulMat2F5 (mulMat2F5 a b) g) (invMat2F5 d) ∈ binaryIcosahedral2I :=
+    mul_mem_2I (mul_mem_2I (mul_mem_2I ha hb) hg) (inv_mem_2I hd)
+  rw [(mul_assoc_2I (mulMat2F5 (mulMat2F5 (mulMat2F5 a b) g) (invMat2F5 d))
+      (invMat2F5 top) (invMat2F5 e) hpmem hitop hie).symm]
+
+theorem connection_two_face_boundary (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fin 4) :
+    mulMat2F5
+        (conjTransport (linkMatrix (c (q, μ))) (plaquetteHolonomy c (shiftQ q μ) μ ν))
+        (plaquetteHolonomy c q μ ν) =
+      mulMat2F5
+        (mulMat2F5
+          (mulMat2F5
+            (mulMat2F5 (mulMat2F5 (linkMatrix (c (q, μ))) (linkMatrix (c (shiftQ q μ, μ))))
+              (linkMatrix (c (shiftQ (shiftQ q μ) μ, ν))))
+            (invMat2F5 (linkMatrix (c (shiftQ (shiftQ q μ) ν, μ)))))
+          (invMat2F5 (linkMatrix (c (shiftQ q ν, μ)))))
+        (invMat2F5 (linkMatrix (c (q, ν)))) := by
+  rw [plaquetteHolonomy_eq_links, plaquetteHolonomy_eq_links]
+  exact two_face_boundary
+    (linkMatrix_mem_2I (c (q, μ)))
+    (linkMatrix_mem_2I (c (shiftQ q μ, μ)))
+    (linkMatrix_mem_2I (c (shiftQ q μ, ν)))
+    (linkMatrix_mem_2I (c (shiftQ (shiftQ q μ) μ, ν)))
+    (linkMatrix_mem_2I (c (shiftQ (shiftQ q μ) ν, μ)))
+    (linkMatrix_mem_2I (c (shiftQ q ν, μ)))
+    (linkMatrix_mem_2I (c (q, ν)))
 
 end PhysicsTree.Gauge
 
