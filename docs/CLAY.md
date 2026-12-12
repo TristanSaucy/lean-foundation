@@ -97,6 +97,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `PlaquetteIntegral.lean` is the sum over the four links of one plaquette, each link in `2I`. The action is `Δ_YM` times the defect of the plaquette holonomy, so the summand is `e^{-S}`. The identity holonomy has defect `0` and weight `1`. Of the `120` group elements, `17` have character `2` and the characters sum to `500`. The partition sum is `120³ (17 + 103 ψ²)`. The character-weighted sum is `120³ (34 + 466 ψ²)`. The normalized character is `(34 + 466 ψ²) / (17 + 103 ψ²)`.
 
+`StripIntegral.lean` makes that sum a probability measure. Exactly `17 · 120³` assignments have action `0`, against `120³` whose holonomy is the identity. The normalized character sits strictly above `2` and strictly above `2ψ²`, and strictly below `500/120`. Disjoint plaquettes multiply, and each one keeps that same character ratio. A strip of `n` plaquettes that share vertical links has partition sum `120^(2n+1) (17 + 103 ψ²)^n`. The probability that every plaquette in the strip is flat is `(17 / (17 + 103 ψ²))^n`. The character of the first plaquette stays the one-plaquette ratio.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
