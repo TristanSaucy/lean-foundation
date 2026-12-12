@@ -19,7 +19,8 @@
   identity exactly when the two paths around it agree. Opposite edges that
   carry the same value make the face their commutator. The boundary of two
   adjacent faces is the far face, carried back along the near edge, times the
-  near face.
+  near face. A strip of faces has the same shape: its boundary is the product
+  of the faces, each carried back along the bottom to the base corner.
 -/
 
 import PhysicsTree.Gauge.ContinuumConnection
@@ -818,6 +819,201 @@ theorem connection_two_face_boundary (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fi
     (linkMatrix_mem_2I (c (shiftQ (shiftQ q μ) ν, μ)))
     (linkMatrix_mem_2I (c (shiftQ q ν, μ)))
     (linkMatrix_mem_2I (c (q, ν)))
+
+def openStrip : List Mat2F5 → List Mat2F5 → List Mat2F5 → List Mat2F5
+  | [], [], [] => []
+  | [b], [t], [f] => [b, f, invMat2F5 t]
+  | b :: bs, t :: ts, _f :: fs => b :: openStrip bs ts fs ++ [invMat2F5 t]
+  | _, _, _ => []
+
+def stripLoop (v0 : Mat2F5) : List Mat2F5 → List Mat2F5 → List Mat2F5 → Mat2F5
+  | [], [], [] => idMat2F5
+  | bottom, top, far => wordProd (openStrip bottom top far ++ [invMat2F5 v0])
+
+def faceProduct (v0 : Mat2F5) : List Mat2F5 → List Mat2F5 → List Mat2F5 → Mat2F5
+  | [], [], [] => idMat2F5
+  | b :: bs, t :: ts, f :: fs =>
+      mulMat2F5 (conjTransport b (faceProduct f bs ts fs)) (plaquetteLinkHol b f t v0)
+  | _, _, _ => idMat2F5
+
+theorem conj_id {g : Mat2F5} (hg : g ∈ binaryIcosahedral2I) :
+    conjTransport g idMat2F5 = idMat2F5 := by
+  unfold conjTransport
+  rw [mul_id_right_2I hg, mul_inv_self_2I hg]
+
+theorem carry_open_word
+    {b t f v0 : Mat2F5} {o : List Mat2F5}
+    (hb : b ∈ binaryIcosahedral2I) (ht : t ∈ binaryIcosahedral2I)
+    (hf : f ∈ binaryIcosahedral2I) (hv0 : v0 ∈ binaryIcosahedral2I)
+    (ho : ∀ x ∈ o, x ∈ binaryIcosahedral2I) :
+    wordProd ((b :: o ++ [invMat2F5 t]) ++ [invMat2F5 v0]) =
+      mulMat2F5 (conjTransport b (wordProd (o ++ [invMat2F5 f])))
+        (plaquetteLinkHol b f t v0) := by
+  have hif : invMat2F5 f ∈ binaryIcosahedral2I := inv_mem_2I hf
+  have hit : invMat2F5 t ∈ binaryIcosahedral2I := inv_mem_2I ht
+  have hiv : invMat2F5 v0 ∈ binaryIcosahedral2I := inv_mem_2I hv0
+  have hib : invMat2F5 b ∈ binaryIcosahedral2I := inv_mem_2I hb
+  have ho' : ∀ x ∈ o ++ [invMat2F5 f], x ∈ binaryIcosahedral2I :=
+    forall_mem_append ho (singleton_mem (invMat2F5 f) hif)
+  have hleft : ∀ x ∈ [b] ++ (o ++ [invMat2F5 f]) ++ [invMat2F5 b],
+      x ∈ binaryIcosahedral2I :=
+    forall_mem_append
+      (forall_mem_append (singleton_mem b hb) ho') (singleton_mem (invMat2F5 b) hib)
+  have hright : ∀ x ∈ [b, f, invMat2F5 t, invMat2F5 v0], x ∈ binaryIcosahedral2I := by
+    intro x hx
+    simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [hb, hf, hit, hiv]
+  rw [conj_word b (o ++ [invMat2F5 f]) hb ho', plaquette_word hb hf ht hv0,
+    wordProd_mul ([b] ++ (o ++ [invMat2F5 f]) ++ [invMat2F5 b])
+      [b, f, invMat2F5 t, invMat2F5 v0] hleft hright]
+  symm
+  have hshape :
+      [b] ++ (o ++ [invMat2F5 f]) ++ [invMat2F5 b] ++ [b, f, invMat2F5 t, invMat2F5 v0] =
+        ([b] ++ (o ++ [invMat2F5 f])) ++ invMat2F5 b :: b :: [f, invMat2F5 t, invMat2F5 v0] := by
+    simp [List.append_assoc]
+  rw [hshape, wordProd_cancel_inv b ([b] ++ (o ++ [invMat2F5 f]))
+      [f, invMat2F5 t, invMat2F5 v0] hb (forall_mem_append (singleton_mem b hb) ho')]
+  have hshape2 :
+      ([b] ++ (o ++ [invMat2F5 f])) ++ [f, invMat2F5 t, invMat2F5 v0] =
+        ([b] ++ o) ++ invMat2F5 f :: f :: [invMat2F5 t, invMat2F5 v0] := by
+    simp [List.append_assoc]
+  rw [hshape2, wordProd_cancel_inv f ([b] ++ o) [invMat2F5 t, invMat2F5 v0] hf
+      (forall_mem_append (singleton_mem b hb) ho)]
+  simp [List.append_assoc]
+
+theorem openStrip_mem {bs ts fs : List Mat2F5}
+    (hbs : ∀ x ∈ bs, x ∈ binaryIcosahedral2I)
+    (hts : ∀ x ∈ ts, x ∈ binaryIcosahedral2I)
+    (hfs : ∀ x ∈ fs, x ∈ binaryIcosahedral2I)
+    (hlenT : ts.length = bs.length) (hlenF : fs.length = bs.length) :
+    ∀ x ∈ openStrip bs ts fs, x ∈ binaryIcosahedral2I := by
+  induction bs generalizing ts fs with
+  | nil =>
+    cases ts <;> cases fs <;> simp [openStrip] at hlenT hlenF ⊢
+  | cons bHead bTail ih =>
+    cases ts with
+    | nil => simp at hlenT
+    | cons tHead tTail =>
+      cases fs with
+      | nil => simp at hlenF
+      | cons fHead fTail =>
+        have hbH : bHead ∈ binaryIcosahedral2I := hbs bHead List.mem_cons_self
+        have htH : tHead ∈ binaryIcosahedral2I := hts tHead List.mem_cons_self
+        have hfH : fHead ∈ binaryIcosahedral2I := hfs fHead List.mem_cons_self
+        have hbTail : ∀ x ∈ bTail, x ∈ binaryIcosahedral2I :=
+          fun x hx => hbs x (List.mem_cons_of_mem bHead hx)
+        have htTail : ∀ x ∈ tTail, x ∈ binaryIcosahedral2I :=
+          fun x hx => hts x (List.mem_cons_of_mem tHead hx)
+        have hfTail : ∀ x ∈ fTail, x ∈ binaryIcosahedral2I :=
+          fun x hx => hfs x (List.mem_cons_of_mem fHead hx)
+        have hlenT' : tTail.length = bTail.length := by simpa using hlenT
+        have hlenF' : fTail.length = bTail.length := by simpa using hlenF
+        clear hbs hts hfs hlenT hlenF
+        cases bTail with
+        | nil =>
+          cases tTail with
+          | nil =>
+            cases fTail with
+            | nil =>
+              intro x hx
+              simp [openStrip] at hx
+              rcases hx with rfl | rfl | rfl
+              · exact hbH
+              · exact hfH
+              · exact inv_mem_2I htH
+            | cons _ _ => simp at hlenF'
+          | cons _ _ => simp at hlenT'
+        | cons bNext bRest =>
+          intro x hx
+          have hop : openStrip (bHead :: bNext :: bRest) (tHead :: tTail) (fHead :: fTail) =
+              bHead :: openStrip (bNext :: bRest) tTail fTail ++ [invMat2F5 tHead] := rfl
+          rw [hop] at hx
+          rcases List.mem_append.mp hx with h | h
+          · rcases List.mem_cons.mp h with rfl | h
+            · exact hbH
+            · exact ih hbTail htTail hfTail hlenT' hlenF' x h
+          · rcases List.mem_cons.mp h with rfl | hempty
+            · exact inv_mem_2I htH
+            · exact (List.not_mem_nil hempty).elim
+
+theorem stripLoop_step
+    {v0 b t f : Mat2F5} {bs ts fs : List Mat2F5}
+    (hv0 : v0 ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I)
+    (ht : t ∈ binaryIcosahedral2I) (hf : f ∈ binaryIcosahedral2I)
+    (hbs : ∀ x ∈ bs, x ∈ binaryIcosahedral2I)
+    (hts : ∀ x ∈ ts, x ∈ binaryIcosahedral2I)
+    (hfs : ∀ x ∈ fs, x ∈ binaryIcosahedral2I)
+    (hlenT : ts.length = bs.length) (hlenF : fs.length = bs.length) :
+    stripLoop v0 (b :: bs) (t :: ts) (f :: fs) =
+      mulMat2F5 (conjTransport b (stripLoop f bs ts fs)) (plaquetteLinkHol b f t v0) := by
+  cases bs with
+  | nil =>
+    cases ts with
+    | nil =>
+      cases fs with
+      | nil =>
+        simp [stripLoop, openStrip]
+        rw [conj_id hb, plaquette_word hb hf ht hv0]
+        exact (mul_id_left_2I (foldl_mul_mem idMat2F5 [b, f, invMat2F5 t, invMat2F5 v0]
+          id_mem_2I (by
+            intro x hx
+            simp [List.mem_cons] at hx
+            rcases hx with rfl | rfl | rfl | rfl
+            exacts [hb, hf, inv_mem_2I ht, inv_mem_2I hv0]))).symm
+      | cons _ _ => simp at hlenF
+    | cons _ _ => simp at hlenT
+  | cons b2 bs2 =>
+    cases ts with
+    | nil => simp at hlenT
+    | cons t2 ts2 =>
+      cases fs with
+      | nil => simp at hlenF
+      | cons f2 fs2 =>
+        have hbs' : ∀ x ∈ b2 :: bs2, x ∈ binaryIcosahedral2I := hbs
+        have hts' : ∀ x ∈ t2 :: ts2, x ∈ binaryIcosahedral2I := hts
+        have hfs' : ∀ x ∈ f2 :: fs2, x ∈ binaryIcosahedral2I := hfs
+        have hlenT' : (t2 :: ts2).length = (b2 :: bs2).length := hlenT
+        have hlenF' : (f2 :: fs2).length = (b2 :: bs2).length := hlenF
+        have ho := openStrip_mem hbs' hts' hfs' hlenT' hlenF'
+        dsimp only [stripLoop]
+        exact carry_open_word hb ht hf hv0 ho
+
+theorem strip_loop_eq_faces
+    (v0 : Mat2F5) (bottom top far : List Mat2F5)
+    (hv0 : v0 ∈ binaryIcosahedral2I)
+    (hb : ∀ x ∈ bottom, x ∈ binaryIcosahedral2I)
+    (ht : ∀ x ∈ top, x ∈ binaryIcosahedral2I)
+    (hf : ∀ x ∈ far, x ∈ binaryIcosahedral2I)
+    (hlenT : top.length = bottom.length) (hlenF : far.length = bottom.length) :
+    stripLoop v0 bottom top far = faceProduct v0 bottom top far := by
+  induction bottom generalizing v0 top far with
+  | nil =>
+    cases top with
+    | nil =>
+      cases far with
+      | nil => rfl
+      | cons _ _ => simp at hlenF
+    | cons _ _ => simp at hlenT
+  | cons b bs ih =>
+    cases top with
+    | nil => simp at hlenT
+    | cons t ts =>
+      cases far with
+      | nil => simp at hlenF
+      | cons f fs =>
+        have hb' : ∀ x ∈ bs, x ∈ binaryIcosahedral2I :=
+          fun x hx => hb x (List.mem_cons_of_mem b hx)
+        have ht' : ∀ x ∈ ts, x ∈ binaryIcosahedral2I :=
+          fun x hx => ht x (List.mem_cons_of_mem t hx)
+        have hf' : ∀ x ∈ fs, x ∈ binaryIcosahedral2I :=
+          fun x hx => hf x (List.mem_cons_of_mem f hx)
+        have hlenT' : ts.length = bs.length := by simpa using hlenT
+        have hlenF' : fs.length = bs.length := by simpa using hlenF
+        rw [stripLoop_step hv0 (hb b List.mem_cons_self) (ht t List.mem_cons_self)
+            (hf f List.mem_cons_self) hb' ht' hf' hlenT' hlenF',
+          ih f ts fs (hf f List.mem_cons_self) hb' ht' hf' hlenT' hlenF']
+        rfl
 
 end PhysicsTree.Gauge
 
