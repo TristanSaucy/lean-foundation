@@ -89,6 +89,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `FixedPointClosure.lean` joins the empty word and the tower vacuum as fixed points of their own shifts. An orbit word is never empty, and a nonzero shell vector is not fixed, because `exp(-t M_k) < 1`. `G(0) = b₀(g)` is not the vacuum sandwich of the insertion or of the stress density. For every valid `g`, `Δ_σ(g) > 13/4`.
 
+`PsiWeightedLoop.lean` keeps the identity-connection rectangle character at `2` and multiplies by `(ψ²)` once per unit of area. The weighted value is `2 exp(-(m n) · Δ_YM)` and tends to `0` along squares. This is the transfer weight on the area, not an integral of `e^{-S(A)}` over all `2I` connections.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
