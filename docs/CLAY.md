@@ -103,6 +103,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `ContinuumConnection.lean` records the curvature that the connections already have. On a `2I` connection the face with both directions equal is the identity, and swapping the two directions inverts the holonomy. The same four-link product of unitary matrices, multiplied by the swapped product, is `1`. `jetLink a X dX = exp(a X + a² dX)` is the matrix chart. `matL1`, the sum of the moduli of the entries, is submultiplicative, which is the norm for the spacing quotient. That quotient by `a²` is not proved, and a `2I` link enters the chart only at the identity.
 
+`DescentConnection.lean` is the way down from the continuum object. Fiber mode `0` is `curvatureEnd`, and its weight is the substitution trace `φ + ψ`. The fiber limit leaves the composite `ℝ⁴`: `4` is not a Fibonacci number, and the Zeckendorf cover is `4 = 3 + 1`, with indices `[4, 2]`. The spin cover `2I` has order `2 · 12 · 5`, using the same `5` as the fiber. The golden boost preserves the Minkowski norm of a `4`-momentum and fixes the shell carrier. Parallel transport is a `2I` link on that base, and the face is the curvature: a repeated direction is the identity, and the swapped face is the inverse. Vanishing curvature is that identity face, counted by `120³`. The Boltzmann sector of character `2` is the larger count `17 · 120³`. The identity face has character `2`, which is not `G(1/2)`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
