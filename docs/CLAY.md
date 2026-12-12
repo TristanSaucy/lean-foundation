@@ -93,6 +93,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `PsiPartition.lean` sums one transfer channel over every separation. `∑_r (ψ²)^r = 1 / (1 - ψ²) = φ`, because `1 - ψ² = φ⁻¹`. The sum of the contraction powers is the expanding root. A strip of height `1` sums to `2φ`. The identity plaquette has character `2` and defect `0`. This series is not the sum of `e^{-S(A)}` over every `2I` connection.
 
+`ZeroCenter.lean` reads that channel in both directions. The shared center is separation `0`: its weight is `1`, and the identity plaquette there has defect `0`. Either direction ends at weight `0`. The signed average of the two directions is `0`, so the center of mass sits on that same separation. Counting the center once, the two directions sum to `φ - ψ = √5`. This is still one transfer channel, not a sum over every connection.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
