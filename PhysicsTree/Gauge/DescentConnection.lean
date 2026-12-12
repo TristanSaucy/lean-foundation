@@ -15,8 +15,9 @@
   product back into `ℤ[φ]`, as `3 + 1` writes `4`. On the face, a `2I`-valued
   gauge multiplies the four links and conjugates the holonomy. A pure gauge,
   the transport `g(x)⁻¹ g(x+μ)`, has identity curvature. The six faces of a
-  cube, carried back to one corner, multiply to the identity. This file does
-  not take a logarithm of a link.
+  cube, carried back to one corner, multiply to the identity. A face is the
+  identity exactly when the two paths around it agree. Opposite edges that
+  carry the same value make the face their commutator.
 -/
 
 import PhysicsTree.Gauge.ContinuumConnection
@@ -639,6 +640,83 @@ theorem connection_cube_faces_round_to_identity
     (linkMatrix_mem_2I (conn (shiftQ (shiftQ q μ) ν, ρ)))
     (linkMatrix_mem_2I (conn (shiftQ (shiftQ q μ) ρ, ν)))
     (linkMatrix_mem_2I (conn (shiftQ (shiftQ q ν) ρ, μ)))
+
+def groupCommutator (u v : Mat2F5) : Mat2F5 :=
+  mulMat2F5 (mulMat2F5 (mulMat2F5 u v) (invMat2F5 u)) (invMat2F5 v)
+
+theorem mul_right_inv {a b : Mat2F5}
+    (ha : a ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I) :
+    mulMat2F5 (mulMat2F5 a b) (invMat2F5 b) = a := by
+  rw [mul_assoc_2I a b (invMat2F5 b) ha hb (inv_mem_2I hb), mul_inv_self_2I hb,
+    mul_id_right_2I ha]
+
+theorem mul_inv_then_self {a b : Mat2F5}
+    (ha : a ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I) :
+    mulMat2F5 (mulMat2F5 a (invMat2F5 b)) b = a := by
+  rw [mul_assoc_2I a (invMat2F5 b) b ha (inv_mem_2I hb) hb, inv_mul_self_2I hb,
+    mul_id_right_2I ha]
+
+/-- The face is the identity exactly when `μ` then `ν` agrees with `ν` then `μ`. -/
+theorem flat_face_iff_paths_agree
+    {u1 u2 u3 u4 : Mat2F5}
+    (h1 : u1 ∈ binaryIcosahedral2I) (h2 : u2 ∈ binaryIcosahedral2I)
+    (h3 : u3 ∈ binaryIcosahedral2I) (h4 : u4 ∈ binaryIcosahedral2I) :
+    plaquetteLinkHol u1 u2 u3 u4 = idMat2F5 ↔
+      mulMat2F5 u1 u2 = mulMat2F5 u4 u3 := by
+  rw [hol_eq_id_iff h1 h2 h3 h4]
+  constructor
+  · intro h
+    rw [h, mul_inv_then_self (mul_mem_2I h1 h2) h3]
+  · intro h
+    have hmul := congrArg (fun X => mulMat2F5 X (invMat2F5 u3)) h
+    rw [mul_right_inv h4 h3] at hmul
+    exact hmul.symm
+
+theorem constant_face_is_commutator (u v : Mat2F5) :
+    plaquetteLinkHol u v u v = groupCommutator u v := rfl
+
+theorem commuting_face_is_identity {u v : Mat2F5}
+    (hu : u ∈ binaryIcosahedral2I) (hv : v ∈ binaryIcosahedral2I)
+    (hcomm : mulMat2F5 u v = mulMat2F5 v u) :
+    groupCommutator u v = idMat2F5 := by
+  unfold groupCommutator
+  rw [hcomm]
+  have hstep : mulMat2F5 (mulMat2F5 v u) (invMat2F5 u) = v := by
+    rw [mul_assoc_2I v u (invMat2F5 u) hv hu (inv_mem_2I hu), mul_inv_self_2I hu,
+      mul_id_right_2I hv]
+  rw [hstep, mul_inv_self_2I hv]
+
+theorem connection_flat_face_iff_paths_agree
+    (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fin 4) :
+    plaquetteHolonomy c q μ ν = idMat2F5 ↔
+      mulMat2F5 (linkMatrix (c (q, μ))) (linkMatrix (c (shiftQ q μ, ν))) =
+        mulMat2F5 (linkMatrix (c (q, ν))) (linkMatrix (c (shiftQ q ν, μ))) := by
+  rw [plaquetteHolonomy_eq_links]
+  exact flat_face_iff_paths_agree
+    (linkMatrix_mem_2I (c (q, μ)))
+    (linkMatrix_mem_2I (c (shiftQ q μ, ν)))
+    (linkMatrix_mem_2I (c (shiftQ q ν, μ)))
+    (linkMatrix_mem_2I (c (q, ν)))
+
+theorem connection_matched_sides_are_commutator
+    (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fin 4)
+    (hμ : linkMatrix (c (q, μ)) = linkMatrix (c (shiftQ q ν, μ)))
+    (hν : linkMatrix (c (q, ν)) = linkMatrix (c (shiftQ q μ, ν))) :
+    plaquetteHolonomy c q μ ν =
+      groupCommutator (linkMatrix (c (q, μ))) (linkMatrix (c (q, ν))) := by
+  rw [plaquetteHolonomy_eq_links, ← hμ, ← hν]
+  rfl
+
+theorem connection_commuting_sides_are_flat
+    (c : QConn) (q : Fin 4 → ℚ) (μ ν : Fin 4)
+    (hμ : linkMatrix (c (q, μ)) = linkMatrix (c (shiftQ q ν, μ)))
+    (hν : linkMatrix (c (q, ν)) = linkMatrix (c (shiftQ q μ, ν)))
+    (hcomm : mulMat2F5 (linkMatrix (c (q, μ))) (linkMatrix (c (q, ν))) =
+      mulMat2F5 (linkMatrix (c (q, ν))) (linkMatrix (c (q, μ)))) :
+    plaquetteHolonomy c q μ ν = idMat2F5 := by
+  rw [connection_matched_sides_are_commutator c q μ ν hμ hν]
+  exact commuting_face_is_identity
+    (linkMatrix_mem_2I (c (q, μ))) (linkMatrix_mem_2I (c (q, ν))) hcomm
 
 end PhysicsTree.Gauge
 
