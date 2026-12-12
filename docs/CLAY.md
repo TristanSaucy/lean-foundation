@@ -91,6 +91,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `PsiWeightedLoop.lean` keeps the identity-connection rectangle character at `2` and multiplies by `(ψ²)` once per unit of area. The weighted value is `2 exp(-(m n) · Δ_YM)` and tends to `0` along squares. This is the transfer weight on the area, not an integral of `e^{-S(A)}` over all `2I` connections.
 
+`PsiPartition.lean` sums one transfer channel over every separation. `∑_r (ψ²)^r = 1 / (1 - ψ²) = φ`, because `1 - ψ² = φ⁻¹`. The sum of the contraction powers is the expanding root. A strip of height `1` sums to `2φ`. The identity plaquette has character `2` and defect `0`. This series is not the sum of `e^{-S(A)}` over every `2I` connection.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
