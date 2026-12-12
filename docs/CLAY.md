@@ -87,6 +87,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `HolographicClosure.lean` reads the substitution `A ↦ AB`, `B ↦ A`. Its trace is `1`, and that equals both `φ + ψ` and the weight of fiber mode `0`. The mass number `13` is the length of `wOrbit 5` and the number of `A`s in `wOrbit 6`. The empty word is the only word fixed by the substitution, and its length is `0`, so it is not that weight. Every generated orbit word has positive Fibonacci length.
 
+`FixedPointClosure.lean` joins the empty word and the tower vacuum as fixed points of their own shifts. An orbit word is never empty, and a nonzero shell vector is not fixed, because `exp(-t M_k) < 1`. `G(0) = b₀(g)` is not the vacuum sandwich of the insertion or of the stress density. For every valid `g`, `Δ_σ(g) > 13/4`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
