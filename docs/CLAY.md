@@ -101,6 +101,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `ContinuumReduction.lean` is the reduction of the continuum carrier to `ℝ⁴`, and the obstruction to a Poincaré action on the shells. The fiber limit sends every excited fiber propagator to `0` as `R₅ → 0⁺` and leaves the `4`-dimensional base. The substitution eigenvalues determine a subluminal boost on a `4`-momentum: `γ = φ` and `β = √(1 - ψ²)` satisfy `γ² (1 - β²) = 1`, because `φ² ψ² = (φ ψ)² = 1` and `1 - ψ² = φ⁻¹` lies in `(0, 1)`. That boost preserves `k₀² - k₁² - k₂² - k₃²`. The same numbers, fed to `jointBoost`, fix the shell carrier. A shell vector has no `4`-momentum. For `t > 0` the shell shift multiplies shell `k` by `exp(-t M_k)`, and the real part of its Osterwalder–Schrader product falls from `1` to `exp(-2 t M_k) < 1`. A rotation of `ℝ⁴` acts as the identity on that vector. The Gram determinant `G(0)² - G(1/2)²` stays negative. `stressAt` still ignores the basepoint. `ℓ_* → 0⁺` still sends `φ^n / ℓ_*` to `+∞`, which is the opposite of the fiber limit.
 
+`ContinuumConnection.lean` records the curvature that the connections already have. On a `2I` connection the face with both directions equal is the identity, and swapping the two directions inverts the holonomy. The same four-link product of unitary matrices, multiplied by the swapped product, is `1`. `jetLink a X dX = exp(a X + a² dX)` is the matrix chart in which a spacing expansion would isolate `dX` and `[X, Y]`. That quotient by `a²` is not proved here, and a `2I` link enters the chart only at the identity.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
