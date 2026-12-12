@@ -14,8 +14,9 @@
   The same kind of filling closes the golden ring: `φ² = φ + 1` writes a
   product back into `ℤ[φ]`, as `3 + 1` writes `4`. On the face, a `2I`-valued
   gauge multiplies the four links and conjugates the holonomy. A pure gauge,
-  the transport `g(x)⁻¹ g(x+μ)`, has identity curvature. This file does not
-  take a logarithm of a link.
+  the transport `g(x)⁻¹ g(x+μ)`, has identity curvature. The six faces of a
+  cube, carried back to one corner, multiply to the identity. This file does
+  not take a logarithm of a link.
 -/
 
 import PhysicsTree.Gauge.ContinuumConnection
@@ -93,6 +94,9 @@ theorem shiftQ_comm (q : Fin 4 → ℚ) (μ ν : Fin 4) :
 /-- Left endpoint `g0`, right endpoint `g1`, original transport `u`. -/
 def gaugeTransport (g0 g1 u : Mat2F5) : Mat2F5 :=
   mulMat2F5 (mulMat2F5 (invMat2F5 g0) u) g1
+
+def conjTransport (g p : Mat2F5) : Mat2F5 :=
+  mulMat2F5 (mulMat2F5 g p) (invMat2F5 g)
 
 theorem gaugeTransport_mem {g0 g1 u : Mat2F5}
     (hg0 : g0 ∈ binaryIcosahedral2I) (hg1 : g1 ∈ binaryIcosahedral2I)
@@ -251,4 +255,390 @@ theorem pure_gauge_face_is_identity
       (hg (shiftQ (shiftQ q μ) ν)) id_mem_2I id_mem_2I id_mem_2I id_mem_2I,
     identity_face_links, mul_id_right_2I (inv_mem_2I (hg q)), inv_mul_self_2I (hg q)]
 
+def wordProd (ws : List Mat2F5) : Mat2F5 :=
+  ws.foldl mulMat2F5 idMat2F5
+
+theorem foldl_mul_mem (acc : Mat2F5) (xs : List Mat2F5)
+    (hacc : acc ∈ binaryIcosahedral2I) (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) :
+    List.foldl mulMat2F5 acc xs ∈ binaryIcosahedral2I := by
+  induction xs generalizing acc with
+  | nil => simpa using hacc
+  | cons m ms ih =>
+    rw [List.foldl_cons]
+    exact ih (mulMat2F5 acc m) (mul_mem_2I hacc (hxs m (List.mem_cons_self)))
+      (fun y hy => hxs y (List.mem_cons_of_mem m hy))
+
+theorem foldl_cancel_inv (acc m : Mat2F5) (xs ys : List Mat2F5)
+    (hacc : acc ∈ binaryIcosahedral2I) (hm : m ∈ binaryIcosahedral2I)
+    (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) :
+    List.foldl mulMat2F5 acc (xs ++ invMat2F5 m :: m :: ys) =
+      List.foldl mulMat2F5 acc (xs ++ ys) := by
+  induction xs generalizing acc with
+  | nil =>
+    rw [List.nil_append, List.foldl_cons, List.foldl_cons]
+    exact congrArg (fun z => List.foldl mulMat2F5 z ys)
+      (by rw [mul_assoc_2I acc (invMat2F5 m) m hacc (inv_mem_2I hm) hm,
+           inv_mul_self_2I hm, mul_id_right_2I hacc])
+  | cons x xs ih =>
+    rw [List.cons_append, List.foldl_cons]
+    exact ih (mulMat2F5 acc x) (mul_mem_2I hacc (hxs x (List.mem_cons_self)))
+      (fun y hy => hxs y (List.mem_cons_of_mem x hy))
+
+theorem foldl_cancel_self_inv (acc m : Mat2F5) (xs ys : List Mat2F5)
+    (hacc : acc ∈ binaryIcosahedral2I) (hm : m ∈ binaryIcosahedral2I)
+    (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) :
+    List.foldl mulMat2F5 acc (xs ++ m :: invMat2F5 m :: ys) =
+      List.foldl mulMat2F5 acc (xs ++ ys) := by
+  induction xs generalizing acc with
+  | nil =>
+    rw [List.nil_append, List.foldl_cons, List.foldl_cons]
+    exact congrArg (fun z => List.foldl mulMat2F5 z ys)
+      (by rw [mul_assoc_2I acc m (invMat2F5 m) hacc hm (inv_mem_2I hm),
+           mul_inv_self_2I hm, mul_id_right_2I hacc])
+  | cons x xs ih =>
+    rw [List.cons_append, List.foldl_cons]
+    exact ih (mulMat2F5 acc x) (mul_mem_2I hacc (hxs x (List.mem_cons_self)))
+      (fun y hy => hxs y (List.mem_cons_of_mem x hy))
+
+theorem wordProd_cancel_inv (m : Mat2F5) (xs ys : List Mat2F5)
+    (hm : m ∈ binaryIcosahedral2I) (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) :
+    wordProd (xs ++ invMat2F5 m :: m :: ys) = wordProd (xs ++ ys) := by
+  unfold wordProd
+  exact foldl_cancel_inv idMat2F5 m xs ys id_mem_2I hm hxs
+
+theorem wordProd_cancel_self_inv (m : Mat2F5) (xs ys : List Mat2F5)
+    (hm : m ∈ binaryIcosahedral2I) (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) :
+    wordProd (xs ++ m :: invMat2F5 m :: ys) = wordProd (xs ++ ys) := by
+  unfold wordProd
+  exact foldl_cancel_self_inv idMat2F5 m xs ys id_mem_2I hm hxs
+
+theorem wordProd_append (xs ys : List Mat2F5) :
+    wordProd (xs ++ ys) = List.foldl mulMat2F5 (wordProd xs) ys := by
+  rw [wordProd, wordProd, List.foldl_append]
+
+theorem forall_mem_append {xs ys : List Mat2F5}
+    (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) (hys : ∀ y ∈ ys, y ∈ binaryIcosahedral2I) :
+    ∀ x ∈ xs ++ ys, x ∈ binaryIcosahedral2I := by
+  intro x hx
+  rcases List.mem_append.mp hx with h | h
+  · exact hxs x h
+  · exact hys x h
+
+theorem foldl_left_mul (p y : Mat2F5) (ys : List Mat2F5)
+    (hp : p ∈ binaryIcosahedral2I) (hy : y ∈ binaryIcosahedral2I)
+    (hys : ∀ z ∈ ys, z ∈ binaryIcosahedral2I) :
+    mulMat2F5 p (List.foldl mulMat2F5 y ys) =
+      List.foldl mulMat2F5 (mulMat2F5 p y) ys := by
+  induction ys generalizing y with
+  | nil =>
+    rfl
+  | cons z zs ih =>
+    have hz : z ∈ binaryIcosahedral2I := hys z List.mem_cons_self
+    have hzs : ∀ w ∈ zs, w ∈ binaryIcosahedral2I :=
+      fun w hw => hys w (List.mem_cons_of_mem z hw)
+    rw [List.foldl_cons, List.foldl_cons]
+    have hyz : mulMat2F5 y z ∈ binaryIcosahedral2I := mul_mem_2I hy hz
+    have hih := ih (mulMat2F5 y z) hyz hzs
+    rw [hih, (mul_assoc_2I p y z hp hy hz).symm]
+
+theorem wordProd_mul (xs ys : List Mat2F5)
+    (hxs : ∀ x ∈ xs, x ∈ binaryIcosahedral2I) (hys : ∀ y ∈ ys, y ∈ binaryIcosahedral2I) :
+    mulMat2F5 (wordProd xs) (wordProd ys) = wordProd (xs ++ ys) := by
+  induction ys with
+  | nil =>
+    rw [List.append_nil]
+    exact mul_id_right_2I (foldl_mul_mem idMat2F5 xs id_mem_2I hxs)
+  | cons y ys ih =>
+    have hy : y ∈ binaryIcosahedral2I := hys y List.mem_cons_self
+    have hys' : ∀ z ∈ ys, z ∈ binaryIcosahedral2I :=
+      fun z hz => hys z (List.mem_cons_of_mem y hz)
+    have hpx : wordProd xs ∈ binaryIcosahedral2I := foldl_mul_mem idMat2F5 xs id_mem_2I hxs
+    rw [wordProd_append]
+    have hhead : wordProd (y :: ys) = List.foldl mulMat2F5 y ys := by
+      rw [wordProd, List.foldl_cons, mul_id_left_2I hy]
+    rw [hhead, List.foldl_cons, foldl_left_mul (wordProd xs) y ys hpx hy hys']
+
+theorem wordProd_singleton (m : Mat2F5) (hm : m ∈ binaryIcosahedral2I) :
+    wordProd [m] = m := by
+  rw [wordProd, List.foldl_cons, List.foldl_nil, mul_id_left_2I hm]
+
+theorem plaquette_word {u1 u2 u3 u4 : Mat2F5}
+    (h1 : u1 ∈ binaryIcosahedral2I) (_h2 : u2 ∈ binaryIcosahedral2I)
+    (_h3 : u3 ∈ binaryIcosahedral2I) (_h4 : u4 ∈ binaryIcosahedral2I) :
+    plaquetteLinkHol u1 u2 u3 u4 =
+      wordProd [u1, u2, invMat2F5 u3, invMat2F5 u4] := by
+  rw [wordProd, plaquetteLinkHol, List.foldl_cons, List.foldl_cons, List.foldl_cons,
+    List.foldl_cons, List.foldl_nil, mul_id_left_2I h1]
+
+theorem singleton_mem (m : Mat2F5) (hm : m ∈ binaryIcosahedral2I) :
+    ∀ x ∈ [m], x ∈ binaryIcosahedral2I := by
+  intro x hx
+  rcases List.mem_cons.mp hx with rfl | hx
+  · exact hm
+  · exact (List.not_mem_nil hx).elim
+
+theorem conj_word (g : Mat2F5) (ws : List Mat2F5)
+    (hg : g ∈ binaryIcosahedral2I) (hws : ∀ x ∈ ws, x ∈ binaryIcosahedral2I) :
+    conjTransport g (wordProd ws) = wordProd ([g] ++ ws ++ [invMat2F5 g]) := by
+  have hgi : invMat2F5 g ∈ binaryIcosahedral2I := inv_mem_2I hg
+  have hmul : mulMat2F5 (mulMat2F5 g (wordProd ws)) (invMat2F5 g) =
+      mulMat2F5 (mulMat2F5 (wordProd [g]) (wordProd ws)) (wordProd [invMat2F5 g]) := by
+    rw [wordProd_singleton g hg, wordProd_singleton (invMat2F5 g) hgi]
+  rw [conjTransport, hmul, wordProd_mul [g] ws (singleton_mem g hg) hws,
+    wordProd_mul ([g] ++ ws) [invMat2F5 g]
+      (forall_mem_append (singleton_mem g hg) hws) (singleton_mem (invMat2F5 g) hgi)]
+
+theorem assoc4 (a b c d : Mat2F5)
+    (ha : a ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I)
+    (hc : c ∈ binaryIcosahedral2I) (hd : d ∈ binaryIcosahedral2I) :
+    mulMat2F5 (mulMat2F5 (mulMat2F5 a b) c) d =
+      mulMat2F5 a (mulMat2F5 b (mulMat2F5 c d)) := by
+  have hab : mulMat2F5 a b ∈ binaryIcosahedral2I := mul_mem_2I ha hb
+  have hcd : mulMat2F5 c d ∈ binaryIcosahedral2I := mul_mem_2I hc hd
+  rw [mul_assoc_2I (mulMat2F5 a b) c d hab hc hd,
+    mul_assoc_2I a b (mulMat2F5 c d) ha hb hcd]
+
+theorem inv_plaquetteLinkHol {u1 u2 u3 u4 : Mat2F5}
+    (h1 : u1 ∈ binaryIcosahedral2I) (h2 : u2 ∈ binaryIcosahedral2I)
+    (h3 : u3 ∈ binaryIcosahedral2I) (h4 : u4 ∈ binaryIcosahedral2I) :
+    invMat2F5 (plaquetteLinkHol u1 u2 u3 u4) = plaquetteLinkHol u4 u3 u2 u1 := by
+  unfold plaquetteLinkHol
+  have hi2 : invMat2F5 u2 ∈ binaryIcosahedral2I := inv_mem_2I h2
+  have hi3 : invMat2F5 u3 ∈ binaryIcosahedral2I := inv_mem_2I h3
+  have hi4 : invMat2F5 u4 ∈ binaryIcosahedral2I := inv_mem_2I h4
+  have h12 : mulMat2F5 u1 u2 ∈ binaryIcosahedral2I := mul_mem_2I h1 h2
+  have h123 : mulMat2F5 (mulMat2F5 u1 u2) (invMat2F5 u3) ∈ binaryIcosahedral2I :=
+    mul_mem_2I h12 hi3
+  rw [inv_mul_2I h123 hi4, inv_mul_2I h12 hi3, inv_mul_2I h1 h2, inv_inv_2I h4, inv_inv_2I h3]
+  exact (assoc4 u4 u3 (invMat2F5 u2) (invMat2F5 u1) h4 h3 hi2 (inv_mem_2I h1)).symm
+
+/-- The ordered product of the six faces of a cube is the identity.
+    Faces `(μ,ρ)` at `x+ν`, the opposite of `(μ,ν)` at `x+ρ`, and the opposite
+    of `(ν,ρ)` at `x+μ` are carried back along one edge. -/
+theorem cube_faces_round_to_identity
+    {a b c d e f g h i j k l : Mat2F5}
+    (ha : a ∈ binaryIcosahedral2I) (hb : b ∈ binaryIcosahedral2I)
+    (hc : c ∈ binaryIcosahedral2I) (hd : d ∈ binaryIcosahedral2I)
+    (he : e ∈ binaryIcosahedral2I) (hf : f ∈ binaryIcosahedral2I)
+    (hg : g ∈ binaryIcosahedral2I) (hh : h ∈ binaryIcosahedral2I)
+    (hi : i ∈ binaryIcosahedral2I) (hj : j ∈ binaryIcosahedral2I)
+    (hk : k ∈ binaryIcosahedral2I) (hl : l ∈ binaryIcosahedral2I) :
+    mulMat2F5
+        (mulMat2F5
+          (mulMat2F5
+            (mulMat2F5
+              (mulMat2F5 (plaquetteLinkHol a d f b)
+                (conjTransport b (plaquetteLinkHol f j l g)))
+              (plaquetteLinkHol b g i c))
+            (conjTransport c (plaquetteLinkHol i l k h)))
+          (plaquetteLinkHol c h e a))
+        (conjTransport a (plaquetteLinkHol e k j d)) = idMat2F5 := by
+  have hIf : invMat2F5 f ∈ binaryIcosahedral2I := inv_mem_2I hf
+  have hIb : invMat2F5 b ∈ binaryIcosahedral2I := inv_mem_2I hb
+  have hIl : invMat2F5 l ∈ binaryIcosahedral2I := inv_mem_2I hl
+  have hIg : invMat2F5 g ∈ binaryIcosahedral2I := inv_mem_2I hg
+  have hIi : invMat2F5 i ∈ binaryIcosahedral2I := inv_mem_2I hi
+  have hIc : invMat2F5 c ∈ binaryIcosahedral2I := inv_mem_2I hc
+  have hIk : invMat2F5 k ∈ binaryIcosahedral2I := inv_mem_2I hk
+  have hIh : invMat2F5 h ∈ binaryIcosahedral2I := inv_mem_2I hh
+  have hIe : invMat2F5 e ∈ binaryIcosahedral2I := inv_mem_2I he
+  have hIa : invMat2F5 a ∈ binaryIcosahedral2I := inv_mem_2I ha
+  have hIj : invMat2F5 j ∈ binaryIcosahedral2I := inv_mem_2I hj
+  have hId : invMat2F5 d ∈ binaryIcosahedral2I := inv_mem_2I hd
+  let w1 : List Mat2F5 := [a, d, invMat2F5 f, invMat2F5 b]
+  let w2 : List Mat2F5 := [b, f, j, invMat2F5 l, invMat2F5 g, invMat2F5 b]
+  let w3 : List Mat2F5 := [b, g, invMat2F5 i, invMat2F5 c]
+  let w4 : List Mat2F5 := [c, i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c]
+  let w5 : List Mat2F5 := [c, h, invMat2F5 e, invMat2F5 a]
+  let w6 : List Mat2F5 := [a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]
+  let w := w1 ++ w2 ++ w3 ++ w4 ++ w5 ++ w6
+  have hw1 : ∀ x ∈ w1, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w1, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [ha, hd, hIf, hIb]
+  have hw2 : ∀ x ∈ w2, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w2, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [hb, hf, hj, hIl, hIg, hIb]
+  have hw3 : ∀ x ∈ w3, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w3, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [hb, hg, hIi, hIc]
+  have hw4 : ∀ x ∈ w4, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w4, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [hc, hi, hl, hIk, hIh, hIc]
+  have hw5 : ∀ x ∈ w5, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w5, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [hc, hh, hIe, hIa]
+  have hw6 : ∀ x ∈ w6, x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [w6, List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [ha, he, hk, hIj, hId, hIa]
+  have hw12 := forall_mem_append hw1 hw2
+  have hw123 := forall_mem_append hw12 hw3
+  have hw1234 := forall_mem_append hw123 hw4
+  have hw12345 := forall_mem_append hw1234 hw5
+  have hf2 : ∀ x ∈ [f, j, invMat2F5 l, invMat2F5 g], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [hf, hj, hIl, hIg]
+  have hf4 : ∀ x ∈ [i, l, invMat2F5 k, invMat2F5 h], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [hi, hl, hIk, hIh]
+  have hf6 : ∀ x ∈ [e, k, invMat2F5 j, invMat2F5 d], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    exacts [he, hk, hIj, hId]
+  have hword :
+      mulMat2F5
+          (mulMat2F5
+            (mulMat2F5
+              (mulMat2F5
+                (mulMat2F5 (plaquetteLinkHol a d f b)
+                  (conjTransport b (plaquetteLinkHol f j l g)))
+                (plaquetteLinkHol b g i c))
+              (conjTransport c (plaquetteLinkHol i l k h)))
+            (plaquetteLinkHol c h e a))
+          (conjTransport a (plaquetteLinkHol e k j d)) = wordProd w := by
+    rw [plaquette_word ha hd hf hb, plaquette_word hf hj hl hg, plaquette_word hb hg hi hc,
+      plaquette_word hi hl hk hh, plaquette_word hc hh he ha, plaquette_word he hk hj hd,
+      conj_word (g := b) (hg := hb) (hws := hf2),
+      conj_word (g := c) (hg := hc) (hws := hf4),
+      conj_word (g := a) (hg := ha) (hws := hf6)]
+    rw [wordProd_mul [a, d, invMat2F5 f, invMat2F5 b]
+          ([b] ++ [f, j, invMat2F5 l, invMat2F5 g] ++ [invMat2F5 b]) hw1 hw2]
+    rw [wordProd_mul
+          ([a, d, invMat2F5 f, invMat2F5 b] ++
+            ([b] ++ [f, j, invMat2F5 l, invMat2F5 g] ++ [invMat2F5 b]))
+          [b, g, invMat2F5 i, invMat2F5 c] hw12 hw3]
+    rw [wordProd_mul
+          (([a, d, invMat2F5 f, invMat2F5 b] ++
+              ([b] ++ [f, j, invMat2F5 l, invMat2F5 g] ++ [invMat2F5 b])) ++
+            [b, g, invMat2F5 i, invMat2F5 c])
+          ([c] ++ [i, l, invMat2F5 k, invMat2F5 h] ++ [invMat2F5 c]) hw123 hw4]
+    rw [wordProd_mul
+          ((([a, d, invMat2F5 f, invMat2F5 b] ++
+                ([b] ++ [f, j, invMat2F5 l, invMat2F5 g] ++ [invMat2F5 b])) ++
+              [b, g, invMat2F5 i, invMat2F5 c]) ++
+            ([c] ++ [i, l, invMat2F5 k, invMat2F5 h] ++ [invMat2F5 c]))
+          [c, h, invMat2F5 e, invMat2F5 a] hw1234 hw5]
+    rw [wordProd_mul
+          (((([a, d, invMat2F5 f, invMat2F5 b] ++
+                  ([b] ++ [f, j, invMat2F5 l, invMat2F5 g] ++ [invMat2F5 b])) ++
+                [b, g, invMat2F5 i, invMat2F5 c]) ++
+              ([c] ++ [i, l, invMat2F5 k, invMat2F5 h] ++ [invMat2F5 c])) ++
+            [c, h, invMat2F5 e, invMat2F5 a])
+          ([a] ++ [e, k, invMat2F5 j, invMat2F5 d] ++ [invMat2F5 a]) hw12345 hw6]
+    rfl
+  have hp0 : ∀ x ∈ [a, d, invMat2F5 f], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl; exacts [ha, hd, hIf]
+  have hp1 : ∀ x ∈ [a, d], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl; exacts [ha, hd]
+  have hp2 : ∀ x ∈ [a, d, j, invMat2F5 l, invMat2F5 g], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIl, hIg]
+  have hp3 : ∀ x ∈ [a, d, j, invMat2F5 l], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIl]
+  have hp4 : ∀ x ∈ [a, d, j, invMat2F5 l, invMat2F5 i], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIl, hIi]
+  have hp6 : ∀ x ∈ [a, d, j], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl; exacts [ha, hd, hj]
+  have hp7 : ∀ x ∈ [a, d, j, invMat2F5 k, invMat2F5 h], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIk, hIh]
+  have hp8 : ∀ x ∈ [a, d, j, invMat2F5 k], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIk]
+  have hp9 : ∀ x ∈ [a, d, j, invMat2F5 k, invMat2F5 e], x ∈ binaryIcosahedral2I := by
+    intro x hx; simp [List.mem_cons] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl; exacts [ha, hd, hj, hIk, hIe]
+  have hp13 : ∀ x ∈ [a], x ∈ binaryIcosahedral2I := singleton_mem a ha
+  have hp14 : ∀ x ∈ ([] : List Mat2F5), x ∈ binaryIcosahedral2I := by
+    intro x hx; cases hx
+  rw [hword]
+  dsimp only [w, w1, w2, w3, w4, w5, w6]
+  change wordProd ([a, d, invMat2F5 f] ++ invMat2F5 b :: b :: [f, j, invMat2F5 l, invMat2F5 g, invMat2F5 b, b, g, invMat2F5 i, invMat2F5 c, c, i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv b [a, d, invMat2F5 f] _ hb hp0]
+  change wordProd ([a, d] ++ invMat2F5 f :: f :: [j, invMat2F5 l, invMat2F5 g, invMat2F5 b, b, g, invMat2F5 i, invMat2F5 c, c, i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv f [a, d] _ hf hp1]
+  change wordProd ([a, d, j, invMat2F5 l, invMat2F5 g] ++ invMat2F5 b :: b :: [g, invMat2F5 i, invMat2F5 c, c, i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv b [a, d, j, invMat2F5 l, invMat2F5 g] _ hb hp2]
+  change wordProd ([a, d, j, invMat2F5 l] ++ invMat2F5 g :: g :: [invMat2F5 i, invMat2F5 c, c, i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv g [a, d, j, invMat2F5 l] _ hg hp3]
+  change wordProd ([a, d, j, invMat2F5 l, invMat2F5 i] ++ invMat2F5 c :: c :: [i, l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv c [a, d, j, invMat2F5 l, invMat2F5 i] _ hc hp4]
+  change wordProd ([a, d, j, invMat2F5 l] ++ invMat2F5 i :: i :: [l, invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv i [a, d, j, invMat2F5 l] _ hi hp3]
+  change wordProd ([a, d, j] ++ invMat2F5 l :: l :: [invMat2F5 k, invMat2F5 h, invMat2F5 c, c, h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv l [a, d, j] _ hl hp6]
+  change wordProd ([a, d, j, invMat2F5 k, invMat2F5 h] ++ invMat2F5 c :: c :: [h, invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv c [a, d, j, invMat2F5 k, invMat2F5 h] _ hc hp7]
+  change wordProd ([a, d, j, invMat2F5 k] ++ invMat2F5 h :: h :: [invMat2F5 e, invMat2F5 a, a, e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv h [a, d, j, invMat2F5 k] _ hh hp8]
+  change wordProd ([a, d, j, invMat2F5 k, invMat2F5 e] ++ invMat2F5 a :: a :: [e, k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv a [a, d, j, invMat2F5 k, invMat2F5 e] _ ha hp9]
+  change wordProd ([a, d, j, invMat2F5 k] ++ invMat2F5 e :: e :: [k, invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv e [a, d, j, invMat2F5 k] _ he hp8]
+  change wordProd ([a, d, j] ++ invMat2F5 k :: k :: [invMat2F5 j, invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_inv k [a, d, j] _ hk hp6]
+  change wordProd ([a, d] ++ j :: invMat2F5 j :: [invMat2F5 d, invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_self_inv j [a, d] _ hj hp1]
+  change wordProd ([a] ++ d :: invMat2F5 d :: [invMat2F5 a]) = idMat2F5
+  rw [wordProd_cancel_self_inv d [a] _ hd hp13]
+  change wordProd ([] ++ a :: invMat2F5 a :: []) = idMat2F5
+  rw [wordProd_cancel_self_inv a [] _ ha hp14]
+  rfl
+
+/-- The same twelve edges, read from a connection on the forced base. -/
+theorem connection_cube_faces_round_to_identity
+    (conn : QConn) (q : Fin 4 → ℚ) (μ ν ρ : Fin 4) :
+    mulMat2F5
+        (mulMat2F5
+          (mulMat2F5
+            (mulMat2F5
+              (mulMat2F5
+                (plaquetteLinkHol (linkMatrix (conn (q, μ))) (linkMatrix (conn (shiftQ q μ, ν)))
+                  (linkMatrix (conn (shiftQ q ν, μ))) (linkMatrix (conn (q, ν))))
+                (conjTransport (linkMatrix (conn (q, ν)))
+                  (plaquetteLinkHol (linkMatrix (conn (shiftQ q ν, μ)))
+                    (linkMatrix (conn (shiftQ (shiftQ q μ) ν, ρ)))
+                    (linkMatrix (conn (shiftQ (shiftQ q ν) ρ, μ)))
+                    (linkMatrix (conn (shiftQ q ν, ρ))))))
+              (plaquetteLinkHol (linkMatrix (conn (q, ν))) (linkMatrix (conn (shiftQ q ν, ρ)))
+                (linkMatrix (conn (shiftQ q ρ, ν))) (linkMatrix (conn (q, ρ)))))
+            (conjTransport (linkMatrix (conn (q, ρ)))
+              (plaquetteLinkHol (linkMatrix (conn (shiftQ q ρ, ν)))
+                (linkMatrix (conn (shiftQ (shiftQ q ν) ρ, μ)))
+                (linkMatrix (conn (shiftQ (shiftQ q μ) ρ, ν)))
+                (linkMatrix (conn (shiftQ q ρ, μ))))))
+          (plaquetteLinkHol (linkMatrix (conn (q, ρ))) (linkMatrix (conn (shiftQ q ρ, μ)))
+            (linkMatrix (conn (shiftQ q μ, ρ))) (linkMatrix (conn (q, μ)))))
+        (conjTransport (linkMatrix (conn (q, μ)))
+          (plaquetteLinkHol (linkMatrix (conn (shiftQ q μ, ρ)))
+            (linkMatrix (conn (shiftQ (shiftQ q μ) ρ, ν)))
+            (linkMatrix (conn (shiftQ (shiftQ q μ) ν, ρ)))
+            (linkMatrix (conn (shiftQ q μ, ν))))) = idMat2F5 :=
+  cube_faces_round_to_identity
+    (linkMatrix_mem_2I (conn (q, μ)))
+    (linkMatrix_mem_2I (conn (q, ν)))
+    (linkMatrix_mem_2I (conn (q, ρ)))
+    (linkMatrix_mem_2I (conn (shiftQ q μ, ν)))
+    (linkMatrix_mem_2I (conn (shiftQ q μ, ρ)))
+    (linkMatrix_mem_2I (conn (shiftQ q ν, μ)))
+    (linkMatrix_mem_2I (conn (shiftQ q ν, ρ)))
+    (linkMatrix_mem_2I (conn (shiftQ q ρ, μ)))
+    (linkMatrix_mem_2I (conn (shiftQ q ρ, ν)))
+    (linkMatrix_mem_2I (conn (shiftQ (shiftQ q μ) ν, ρ)))
+    (linkMatrix_mem_2I (conn (shiftQ (shiftQ q μ) ρ, ν)))
+    (linkMatrix_mem_2I (conn (shiftQ (shiftQ q ν) ρ, μ)))
+
 end PhysicsTree.Gauge
+
