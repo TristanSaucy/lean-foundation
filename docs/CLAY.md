@@ -81,6 +81,8 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 
 The generic map `jaffe_witten_clay_from_continuum_os` still produces only the four-field package. It does not produce `SuperClayAt`.
 
+`FiberModeOperators.lean` treats a point of the forced `ℝ⁴` as a base label. `fiberModeEnd` at mode `0` is `curvatureEnd`. At mode `n ≥ 1` it is the same insertion multiplied by `exp(-t n / R)`, and that weight tends to `0` as `R → 0⁺`. The operator does not read the base point. `massRung = 13` and `dimGSM = massRung - 1` stay spine indices beside the shell eigenvalue `M_k = φ^k Δ_σ`. There is no operator whose eigenvalue is `13`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
