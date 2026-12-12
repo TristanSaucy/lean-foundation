@@ -99,6 +99,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `StripIntegral.lean` makes that sum a probability measure. Exactly `17 · 120³` assignments have action `0`, against `120³` whose holonomy is the identity. The normalized character sits strictly above `2` and strictly above `2ψ²`, and strictly below `500/120`. Disjoint plaquettes multiply, and each one keeps that same character ratio. A strip of `n` plaquettes that share vertical links has partition sum `120^(2n+1) (17 + 103 ψ²)^n`. The probability that every plaquette in the strip is flat is `(17 / (17 + 103 ψ²))^n`. The character of the first plaquette stays the one-plaquette ratio.
 
+`ContinuumReduction.lean` is the reduction of the continuum carrier to `ℝ⁴`, and the obstruction to a Poincaré action on the shells. The fiber limit sends every excited fiber propagator to `0` as `R₅ → 0⁺` and leaves the `4`-dimensional base. The substitution eigenvalues determine a subluminal boost on a `4`-momentum: `γ = φ` and `β = √(1 - ψ²)` satisfy `γ² (1 - β²) = 1`, because `φ² ψ² = (φ ψ)² = 1` and `1 - ψ² = φ⁻¹` lies in `(0, 1)`. That boost preserves `k₀² - k₁² - k₂² - k₃²`. The same numbers, fed to `jointBoost`, fix the shell carrier. A shell vector has no `4`-momentum. For `t > 0` the shell shift multiplies shell `k` by `exp(-t M_k)`, and the real part of its Osterwalder–Schrader product falls from `1` to `exp(-2 t M_k) < 1`. A rotation of `ℝ⁴` acts as the identity on that vector. The Gram determinant `G(0)² - G(1/2)²` stays negative. `stressAt` still ignores the basepoint. `ℓ_* → 0⁺` still sends `φ^n / ℓ_*` to `+∞`, which is the opposite of the fiber limit.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
