@@ -85,6 +85,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `MassInSpacetime.lean` records the geometric gap `(D^{ev})² ≥ 13/4 = massRung / dimSpacetime`. That ratio is not an excitation count. The flavored one-loop coefficient equals the energy number `7`, while a valid pure-glue coefficient satisfies `7 < 22/3 ≤ b₀(g)`. The stress vacuum sandwich is `0`, and the fiber zero-mode weight is `1`. As `R → 0⁺` an excited fiber weight tends to `0`. As `ℓ_* → 0⁺`, `φ^n / ℓ_*` tends to `+∞`.
 
+`HolographicClosure.lean` reads the substitution `A ↦ AB`, `B ↦ A`. Its trace is `1`, and that equals both `φ + ψ` and the weight of fiber mode `0`. The mass number `13` is the length of `wOrbit 5` and the number of `A`s in `wOrbit 6`. The empty word is the only word fixed by the substitution, and its length is `0`, so it is not that weight. Every generated orbit word has positive Fibonacci length.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
