@@ -95,6 +95,8 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `ZeroCenter.lean` reads that channel in both directions. The shared center is separation `0`: its weight is `1`, and the identity plaquette there has defect `0`. Either direction ends at weight `0`. The signed average of the two directions is `0`, so the center of mass sits on that same separation. Counting the center once, the two directions sum to `φ - ψ = √5`. This is still one transfer channel, not a sum over every connection.
 
+`PlaquetteIntegral.lean` is the sum over the four links of one plaquette, each link in `2I`. The action is `Δ_YM` times the defect of the plaquette holonomy, so the summand is `e^{-S}`. The identity holonomy has defect `0` and weight `1`. Of the `120` group elements, `17` have character `2` and the characters sum to `500`. The partition sum is `120³ (17 + 103 ψ²)`. The character-weighted sum is `120³ (34 + 466 ψ²)`. The normalized character is `(34 + 466 ψ²) / (17 + 103 ψ²)`.
+
 ## Lorentz and Poincaré
 
 Three statements sit next to the witness.
