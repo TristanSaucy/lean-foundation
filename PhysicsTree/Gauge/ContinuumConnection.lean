@@ -5,9 +5,10 @@
   equal is the identity, and swapping the two directions inverts the holonomy.
 
   On square matrices the same four-link product of unitaries is a 2-form:
-  the original plaquette times the swapped plaquette is `1`. `jetLink a X dX` is
-  `exp(a X + a² dX)`, the chart in which a spacing expansion would be stated.
-  That expansion is not proved in this file.
+  the original plaquette times the swapped plaquette is `1`. `jetLink a X dX`
+  is `exp(a X + a² dX)`. `matL1` is the sum of the moduli of the entries; it is
+  the norm in which the spacing quotient will be estimated. That quotient is
+  not proved in this file.
 
   A `2I` link is not one of these jets unless it is the identity, and
   `curvatureEnd` is not this plaquette.
@@ -172,6 +173,82 @@ noncomputable def algebraJet (a : ℝ) (X dX : Matrix (Fin n) (Fin n) ℂ) :
 noncomputable def jetLink (a : ℝ) (X dX : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   NormedSpace.exp (generatorJet a X dX)
+
+/-- Sum of the moduli of the entries. Submultiplicative, and it does not
+    replace the topology used to sum the exponential series. -/
+noncomputable def matL1 (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
+  ∑ i : Fin n, ∑ j : Fin n, ‖M i j‖
+
+theorem matL1_nonneg (M : Matrix (Fin n) (Fin n) ℂ) : 0 ≤ matL1 M := by
+  unfold matL1
+  exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+
+theorem entry_le_matL1 (M : Matrix (Fin n) (Fin n) ℂ) (i j : Fin n) :
+    ‖M i j‖ ≤ matL1 M := by
+  unfold matL1
+  have hj : ‖M i j‖ ≤ ∑ j' : Fin n, ‖M i j'‖ :=
+    Finset.single_le_sum (fun _ _ => norm_nonneg _) (Finset.mem_univ j)
+  have hi : (∑ j' : Fin n, ‖M i j'‖) ≤ ∑ i' : Fin n, ∑ j' : Fin n, ‖M i' j'‖ :=
+    Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+      (Finset.mem_univ i)
+  exact hj.trans hi
+
+theorem matL1_add (A B : Matrix (Fin n) (Fin n) ℂ) :
+    matL1 (A + B) ≤ matL1 A + matL1 B := by
+  unfold matL1
+  simp only [Matrix.add_apply, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+  exact norm_add_le _ _
+
+theorem matL1_smul (c : ℂ) (A : Matrix (Fin n) (Fin n) ℂ) :
+    matL1 (c • A) = ‖c‖ * matL1 A := by
+  unfold matL1
+  simp only [Matrix.smul_apply, norm_smul, Finset.mul_sum]
+
+theorem matL1_mul (A B : Matrix (Fin n) (Fin n) ℂ) :
+    matL1 (A * B) ≤ matL1 A * matL1 B := by
+  unfold matL1
+  have hentry : ∀ i j : Fin n,
+      ‖(A * B) i j‖ ≤ ∑ k : Fin n, ‖A i k‖ * ‖B k j‖ := by
+    intro i j
+    rw [Matrix.mul_apply]
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => norm_mul_le _ _)
+  refine (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hentry i j).trans ?_
+  have hre : ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ‖A i k‖ * ‖B k j‖ =
+      ∑ k : Fin n, (∑ i : Fin n, ‖A i k‖) * (∑ j : Fin n, ‖B k j‖) := by
+    calc
+      ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ‖A i k‖ * ‖B k j‖
+          = ∑ i : Fin n, ∑ k : Fin n, ∑ j : Fin n, ‖A i k‖ * ‖B k j‖ := by
+            refine Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ i : Fin n, ∑ k : Fin n, ‖A i k‖ * ∑ j : Fin n, ‖B k j‖ := by
+            simp_rw [← Finset.mul_sum]
+      _ = ∑ k : Fin n, ∑ i : Fin n, ‖A i k‖ * ∑ j : Fin n, ‖B k j‖ := by
+            exact Finset.sum_comm
+      _ = ∑ k : Fin n, (∑ i : Fin n, ‖A i k‖) * (∑ j : Fin n, ‖B k j‖) := by
+            simp_rw [Finset.sum_mul]
+  rw [hre]
+  have hB : ∀ k : Fin n, ∑ j : Fin n, ‖B k j‖ ≤ matL1 B := by
+    intro k
+    unfold matL1
+    exact Finset.single_le_sum (fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+      (Finset.mem_univ k)
+  have hstep : ∑ k : Fin n, (∑ i : Fin n, ‖A i k‖) * (∑ j : Fin n, ‖B k j‖) ≤
+      ∑ k : Fin n, (∑ i : Fin n, ‖A i k‖) * matL1 B := by
+    refine Finset.sum_le_sum fun k _ => ?_
+    exact mul_le_mul_of_nonneg_left (hB k) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
+  refine hstep.trans ?_
+  simp only [Finset.sum_mul]
+  unfold matL1
+  rw [Finset.sum_comm]
+
+theorem matL1_pow_succ (Z : Matrix (Fin n) (Fin n) ℂ) (m : ℕ) :
+    matL1 (Z ^ (m + 1)) ≤ matL1 Z ^ (m + 1) := by
+  induction m with
+  | zero => simp [pow_one]
+  | succ m ih =>
+    rw [show m + 1 + 1 = (m + 1) + 1 by omega, pow_succ]
+    exact (matL1_mul (Z ^ (m + 1)) Z).trans
+      (mul_le_mul_of_nonneg_right ih (matL1_nonneg Z))
 
 end MatrixJets
 
