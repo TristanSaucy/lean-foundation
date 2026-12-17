@@ -1510,21 +1510,21 @@ theorem compositeSqFamily_ursell4_nonneg (μ : Measure Event)
 
 /-- Helper constructing a `ContDiffBump`-based `Test 1` whose Fourier transform is real nonnegative
 and equals `1` on `Metric.closedBall c r`! -/
-private def mkBumpFourierTest (c : Event) {r : ℝ} (hr : 0 < r) : Test 1 :=
+def mkBumpFourierTest (c : Event) {r : ℝ} (hr : 0 < r) : Test 1 :=
   let c1 : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => c
   let b : ContDiffBump c1 := { rIn := r, rOut := 2 * r, rIn_pos := hr, rIn_lt_rOut := by linarith }
   let φ : Test 1 := (b.hasCompactSupport.comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp b.contDiff)
   𝓕⁻ φ
 
-private theorem fourier_mkBumpFourierTest_nonneg (c : Event) {r : ℝ} (hr : 0 < r) (q : Points 1) :
+theorem fourier_mkBumpFourierTest_nonneg (c : Event) {r : ℝ} (hr : 0 < r) (q : Points 1) :
     ((𝓕 (mkBumpFourierTest c hr)) q).im = 0 ∧ 0 ≤ ((𝓕 (mkBumpFourierTest c hr)) q).re := by
   unfold mkBumpFourierTest
   rw [FourierInvPair.fourier_fourierInv_eq]
   change (((_ : ℝ) : ℂ)).im = 0 ∧ 0 ≤ (((_ : ℝ) : ℂ)).re
   exact ⟨Complex.ofReal_im _, ContDiffBump.nonneg _⟩
 
-private theorem fourier_mkBumpFourierTest_one_of_dist (c q : Event) {r : ℝ} (hr : 0 < r)
+theorem fourier_mkBumpFourierTest_one_of_dist (c q : Event) {r : ℝ} (hr : 0 < r)
     (hd : ‖q - c‖ ≤ r) :
     (𝓕 (mkBumpFourierTest c hr)) (WithLp.toLp 2 fun _ : Fin 1 => q) = 1 := by
   unfold mkBumpFourierTest
@@ -1549,7 +1549,7 @@ private theorem finset_sum_pos_of_mem {α : Type*} {s : Finset α} {F : α → �
 /-- Positivity of the single connected 4D 1-loop box integral `compositeMatchingTerm4 μ f4 cm4_box`
 when `f 0, f 1, f 2, f 3` are real-nonnegative Fourier bumps equal to `1` on `2 δ`-balls around
 `2 • p0, 0, 0, -(2 • p0)`. -/
-private theorem schwartzProdTensor_one_one (g₀ g₁ : Test 1) (x : Points 2) :
+theorem schwartzProdTensor_one_one (g₀ g₁ : Test 1) (x : Points 2) :
     schwartzProdTensor g₀ g₁ x = Schwinger.prodTensor2 g₀ g₁ x := by
   change g₀ (projFirstCLM 1 1 x) * g₁ (projLastCLM 1 1 x) = _
   have h0 : projFirstCLM 1 1 x = WithLp.toLp 2 fun _ : Fin 1 => x 0 :=
@@ -1558,7 +1558,7 @@ private theorem schwartzProdTensor_one_one (g₀ g₁ : Test 1) (x : Points 2) :
     PiLp.ext fun i => by rw [Subsingleton.elim i 0]; rfl
   rw [h0, h1]; rfl
 
-private theorem schwartzProdTensor_four (f : Fin 4 → Test 1) (x : Points 4) :
+theorem schwartzProdTensor_four (f : Fin 4 → Test 1) (x : Points 4) :
     schwartzProdTensor (schwartzProdTensor (f 0) (f 1)) (schwartzProdTensor (f 2) (f 3)) x =
       Schwinger.prodTensor4 f x := by
   change schwartzProdTensor (f 0) (f 1) (projFirstCLM 2 2 x) *
@@ -2318,7 +2318,7 @@ structure TrueYMContinuumClayFrontier (g : CartanFamily)
     (L_rep : Wightman.lorentz →* (V ≃ₗ[ℝ] V))
     extends ContinuumClayFrontier g V R_rep L_rep where
   negative_quartic_witness :
-    ∃ (v : Fin 4 → V) (f : Fin 4 → Test 1) (f4 : Test 4)
+    ∃ (v₀ : V) (f : Fin 4 → Test 1) (f4 : Test 4)
       (f01 f23 f02 f13 f03 f12 : Test 2),
       (∀ (j : Fin 4) (q : Points 1), ((𝓕 (f j)) q).im = 0 ∧ 0 ≤ ((𝓕 (f j)) q).re) ∧
       (∀ x, f4 x = Schwinger.prodTensor4 f x) ∧
@@ -2329,10 +2329,10 @@ structure TrueYMContinuumClayFrontier (g : CartanFamily)
       (∀ x, f03 x = Schwinger.prodTensor2 (f 0) (f 3) x) ∧
       (∀ x, f12 x = Schwinger.prodTensor2 (f 1) (f 2) x) ∧
       (Schwinger.ursell4FromValues
-        (W 4 v f4)
-        (W 2 ![v 0, v 1] f01) (W 2 ![v 2, v 3] f23)
-        (W 2 ![v 0, v 2] f02) (W 2 ![v 1, v 3] f13)
-        (W 2 ![v 0, v 3] f03) (W 2 ![v 1, v 2] f12)).re < 0
+        (W 4 (fun _ => v₀) f4)
+        (W 2 (fun _ => v₀) f01) (W 2 (fun _ => v₀) f23)
+        (W 2 (fun _ => v₀) f02) (W 2 (fun _ => v₀) f13)
+        (W 2 (fun _ => v₀) f03) (W 2 (fun _ => v₀) f12)).re < 0
 
 /-- **Exact Free-Composite Obstruction Theorem**:
 NO `TrueYMContinuumClayFrontier` can have `W = compositeSqWightman g hg` at `v = 1`, because

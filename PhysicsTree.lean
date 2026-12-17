@@ -45,6 +45,7 @@ import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
+import PhysicsTree.Gauge.YangMillsMasterClosure
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree

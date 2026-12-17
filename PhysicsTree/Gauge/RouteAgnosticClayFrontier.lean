@@ -1268,7 +1268,7 @@ private def pointsPermIsometry {n : ℕ} (σ : Equiv.Perm (Fin n)) : Points n �
       exact Equiv.sum_comp σ fun i => ‖x i‖ ^ 2
     nlinarith [norm_nonneg (pointsPermEquiv σ x), norm_nonneg x]
 
-private theorem fourier_schwartzPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) (q : Points n) :
+theorem fourier_schwartzPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) (q : Points n) :
     (𝓕 (schwartzPerm σ f)) q = (𝓕 f) (pointsPermEquiv σ q) := by
   rw [SchwartzMap.fourier_coe, SchwartzMap.fourier_coe, Real.fourier_eq, Real.fourier_eq]
   have h1 : ∀ x : Points n, (schwartzPerm σ f) x = f (pointsPermEquiv σ x) := fun _ => rfl

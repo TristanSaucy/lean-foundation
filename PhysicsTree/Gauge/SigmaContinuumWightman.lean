@@ -14,6 +14,7 @@ import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
+import PhysicsTree.Gauge.YangMillsMasterClosure
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -401,6 +402,7 @@ structure SigmaContinuumFacts : Prop where
         ContinuumNonGaussian.covDeriv A lam (ContinuumNonGaussian.ymCurvature A μ ν) x +
         ContinuumNonGaussian.covDeriv A μ (ContinuumNonGaussian.ymCurvature A ν lam) x +
         ContinuumNonGaussian.covDeriv A ν (ContinuumNonGaussian.ymCurvature A lam μ) x = 0)
+  master_ym_closure : YangMillsMasterClosure.UnifiedSigmaYMArchitecture g hg
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -515,6 +517,7 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
        ⟨ContinuumNonGaussian.ymCurvature_gauge_covariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x,
         ContinuumNonGaussian.ymActionDensity_gauge_invariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x⟩,
      fun A hA2 lam μ ν x => ContinuumNonGaussian.ymBianchi_identity A hA2 lam μ ν x⟩
+  master_ym_closure := YangMillsMasterClosure.yang_mills_master_closure g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
