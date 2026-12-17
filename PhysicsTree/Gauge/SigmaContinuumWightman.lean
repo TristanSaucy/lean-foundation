@@ -15,6 +15,7 @@ import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
 import PhysicsTree.Gauge.YangMillsMasterClosure
+import PhysicsTree.Gauge.ConstructiveQFTResummation
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -403,6 +404,32 @@ structure SigmaContinuumFacts : Prop where
         ContinuumNonGaussian.covDeriv A μ (ContinuumNonGaussian.ymCurvature A ν lam) x +
         ContinuumNonGaussian.covDeriv A ν (ContinuumNonGaussian.ymCurvature A lam μ) x = 0)
   master_ym_closure : YangMillsMasterClosure.UnifiedSigmaYMArchitecture g hg
+  constructive_qft_resummation :
+    (∀ {lam : ℝ}, 0 < lam →
+      ∃ (r : ℝ) (_hr : 0 < r),
+        letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+          ConstructiveQFTResummation.ballMeasure4D_isFinite r
+        let S := ConstructiveQFTResummation.nonPerturbativeQuarticField4D lam
+          (ConstructiveQFTResummation.ballMeasure4D r)
+        Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+        Schwinger.E2 S ∧ Wightman.W4 S ∧
+        Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+        Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ (u : ℕ → ℝ) {R : ℝ}, 0 ≤ R → (∀ k, 0 ≤ u k) →
+      (∀ k : ℕ, 1 ≤ k → u k ≤ (Nat.factorial (k - 1) : ℝ) * R ^ k) →
+      ∀ n : ℕ, ConstructiveQFTResummation.schwingerFromCumulants u n ≤
+        (Nat.factorial n : ℝ) * (2 * R) ^ n) ∧
+    (∀ {lamMin lamMax : ℝ}, 0 < lamMin → lamMin ≤ lamMax →
+      ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ lam ∈ Set.Icc lamMin lamMax, quarticYMUrsell4 lam ≤ -c₀) ∧
+    (∀ (B : ConstructiveQFTResummation.PolymerResummedFrontierBridge g hg),
+      let F := B.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -518,6 +545,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
         ContinuumNonGaussian.ymActionDensity_gauge_invariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x⟩,
      fun A hA2 lam μ ν x => ContinuumNonGaussian.ymBianchi_identity A hA2 lam μ ν x⟩
   master_ym_closure := YangMillsMasterClosure.yang_mills_master_closure g hg
+  constructive_qft_resummation :=
+    ConstructiveQFTResummation.constructive_qft_resummation_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
