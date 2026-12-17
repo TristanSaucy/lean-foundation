@@ -99,6 +99,14 @@ jobs:
           lake exe physics-report
           lake env lean Main.lean
 
+      - name: Add swap for the large kernel replay
+        run: |
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Export, 6-kernel replay, lake comparator, and con-agua
         run: |
           TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
