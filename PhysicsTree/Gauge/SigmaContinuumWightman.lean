@@ -13,6 +13,7 @@ import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
+import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -346,6 +347,60 @@ structure SigmaContinuumFacts : Prop where
      Wightman.W2 W ∧ ContinuumClay.WightmanHasMassGap W (sigmaCasimirMassGap g) ∧ Wightman.W3 W ∧
      (∃ f : Wightman.Test 1, 0 < (W 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
      Schwinger.IsGaussian4 W ∧ ¬ Schwinger.IsInteracting4 W)
+  continuum_nongaussian_and_ym_geometry :
+    (let W := ContinuumNonGaussian.compositeSqWightman g hg
+     Wightman.W0 W ∧
+     Wightman.W1 (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) W ∧
+     Wightman.W2 W ∧
+     ContinuumClay.WightmanHasMassGap W (2 * sigmaCasimirMassGap g) ∧
+     Wightman.W3 W ∧
+     (∀ v f, W 1 v f = 0) ∧
+     (∃ f : Wightman.Test 1, 0 < (W 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
+     Schwinger.IsInteracting4 W ∧
+     ¬ Schwinger.IsGaussian4 W) ∧
+    (∀ (f : Fin 4 → Wightman.Test 1) (f4 : Wightman.Test 4)
+      (f01 f23 f02 f13 f03 f12 : Wightman.Test 2),
+      (∀ x, f4 x = Schwinger.prodTensor4 f x) →
+      (∀ x, f01 x = Schwinger.prodTensor2 (f 0) (f 1) x) →
+      (∀ x, f23 x = Schwinger.prodTensor2 (f 2) (f 3) x) →
+      (∀ x, f02 x = Schwinger.prodTensor2 (f 0) (f 2) x) →
+      (∀ x, f13 x = Schwinger.prodTensor2 (f 1) (f 3) x) →
+      (∀ x, f03 x = Schwinger.prodTensor2 (f 0) (f 3) x) →
+      (∀ x, f12 x = Schwinger.prodTensor2 (f 1) (f 2) x) →
+      (∀ (j : Fin 4) (q : Wightman.Points 1),
+        ((FourierTransform.fourier (f j)) q).im = 0 ∧
+        0 ≤ ((FourierTransform.fourier (f j)) q).re) →
+      0 ≤ (Schwinger.ursell4FromValues
+        (ContinuumNonGaussian.compositeSqWightman g hg 4 (fun _ => 1) f4)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f01)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f23)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f02)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f13)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f03)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f12)).re) ∧
+    (∀ {M : ℕ} (gMap gInv : Wightman.Event → Matrix (Fin M) (Fin M) ℂ),
+      ContinuumNonGaussian.MatrixContDiff2 gMap →
+      (∀ x, ContinuumNonGaussian.MatrixDiffAt gInv x) →
+      (∀ x, gInv x * gMap x = 1) →
+      (∀ x, gMap x * gInv x = 1) →
+      ∀ (A : ContinuumNonGaussian.Conn4D M),
+      (∀ μ x, ContinuumNonGaussian.MatrixDiffAt (A μ) x) →
+      ∀ (μ ν : Fin 4) (x : Wightman.Event),
+        ContinuumNonGaussian.ymCurvature
+          (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x =
+          gMap x * ContinuumNonGaussian.ymCurvature A μ ν x * gInv x ∧
+        Matrix.trace (ContinuumNonGaussian.ymCurvature
+          (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x *
+          ContinuumNonGaussian.ymCurvature
+            (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x) =
+        Matrix.trace (ContinuumNonGaussian.ymCurvature A μ ν x *
+          ContinuumNonGaussian.ymCurvature A μ ν x)) ∧
+    (∀ {M : ℕ} (A : ContinuumNonGaussian.Conn4D M),
+      (∀ μ, ContinuumNonGaussian.MatrixContDiff2 (A μ)) →
+      ∀ (lam μ ν : Fin 4) (x : Wightman.Event),
+        ContinuumNonGaussian.covDeriv A lam (ContinuumNonGaussian.ymCurvature A μ ν) x +
+        ContinuumNonGaussian.covDeriv A μ (ContinuumNonGaussian.ymCurvature A ν lam) x +
+        ContinuumNonGaussian.covDeriv A ν (ContinuumNonGaussian.ymCurvature A lam μ) x = 0)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -453,6 +508,13 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
       ContinuumClay.vacFamily_isGaussian4.1⟩,
      ContinuumClay.gaussian4DMassiveSchwinger_benchmark (sigmaCasimirMassGap_pos g hg),
      ContinuumClay.klAFGaussianWightman_benchmark g hg⟩
+  continuum_nongaussian_and_ym_geometry :=
+    ⟨ContinuumNonGaussian.compositeSqWightman_master g hg,
+     ContinuumNonGaussian.compositeSqWightman_obstructs_negative_quartic g hg,
+     fun gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x =>
+       ⟨ContinuumNonGaussian.ymCurvature_gauge_covariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x,
+        ContinuumNonGaussian.ymActionDensity_gauge_invariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x⟩,
+     fun A hA2 lam μ ν x => ContinuumNonGaussian.ymBianchi_identity A hA2 lam μ ν x⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
