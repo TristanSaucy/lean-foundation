@@ -16,6 +16,7 @@ import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
 import PhysicsTree.Gauge.YangMillsMasterClosure
 import PhysicsTree.Gauge.ConstructiveQFTResummation
+import PhysicsTree.Gauge.CellCoupledPolymer4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -430,6 +431,52 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  cell_coupled_polymer_4d :
+    (∀ {ι : Type} [Fintype ι] [DecidableEq ι] (z : ι → Wightman.Event) {κ lam : ℝ},
+      0 ≤ κ → 0 ≤ lam →
+      (∀ a : ι, κ * ∑ b ∈ Finset.univ.erase a,
+        Real.exp (-(sigmaCasimirMassGap g) * ‖z a - z b‖) ≤ 1 / 2) →
+      ∀ (μs : ι → MeasureTheory.Measure Wightman.Event) [∀ a, MeasureTheory.IsFiniteMeasure (μs a)],
+      (∀ a, MeasureTheory.MeasurePreserving Schwinger.eucReflEvent (μs a) (μs a)) →
+      let S := CellCoupledPolymer4D.cellCoupledSchwinger4D
+        (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S) ∧
+    (∀ b : ℝ, (Real.sqrt (2 * Real.pi))⁻¹ * ∫ s : ℝ, Real.exp (-(1 / 2 : ℝ) * s ^ 2 + b * s) =
+      Real.exp ((1 / 2 : ℝ) * b ^ 2)) ∧
+    (∀ {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] (z : ι → Wightman.Event) {lam : ℝ}, 0 < lam →
+      ∀ (μs : ι → MeasureTheory.Measure Wightman.Event) [∀ a, MeasureTheory.IsFiniteMeasure (μs a)],
+      (∀ a : ι, (CellCoupledPolymer4D.piIndexedIntegralCLM μs (fun _ : Fin 1 => a)
+        ConstructiveQFTResummation.evenBumpTest).im = 0) →
+      (∃ a₀ : ι, (CellCoupledPolymer4D.piIndexedIntegralCLM μs (fun _ : Fin 1 => a₀)
+        ConstructiveQFTResummation.evenBumpTest).re ≠ 0) →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 ≤ κ → κ < κ₀ →
+        Schwinger.IsInteracting4 (CellCoupledPolymer4D.cellCoupledSchwinger4D
+          (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs) ∧
+        ¬ Schwinger.IsGaussian4 (CellCoupledPolymer4D.cellCoupledSchwinger4D
+          (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs)) ∧
+    (∀ {lam : ℝ}, 0 < lam →
+      ∃ C : ℝ, 0 < C ∧ ∀ (z₀ z₁ : Wightman.Event) {κ : ℝ}, 0 ≤ κ → κ ≤ 1 / 2 →
+        0 ≤ CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁] κ) lam (fun x => x 0 * x 1) ∧
+        CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁] κ) lam (fun x => x 0 * x 1) ≤
+          C * κ * Real.exp (-(sigmaCasimirMassGap g) * ‖z₀ - z₁‖)) ∧
+    (∀ {lam : ℝ}, 0 < lam → ∀ (z₀ z₁ a : Wightman.Event), a ≠ 0 → ∀ {κ : ℝ}, 0 ≤ κ → κ ≤ 1 / 2 →
+      Filter.Tendsto (fun t : ℝ =>
+        (CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁ + t • a] κ) lam
+          (fun x => x 0 * x 1) : ℂ)) Filter.atTop (nhds 0)) ∧
+    (∀ (L : CellCoupledPolymer4D.CellRefinementContinuumLimit g hg),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -547,6 +594,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   master_ym_closure := YangMillsMasterClosure.yang_mills_master_closure g hg
   constructive_qft_resummation :=
     ConstructiveQFTResummation.constructive_qft_resummation_master g hg
+  cell_coupled_polymer_4d :=
+    CellCoupledPolymer4D.cell_coupled_polymer_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

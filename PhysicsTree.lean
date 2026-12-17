@@ -47,6 +47,7 @@ import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
 import PhysicsTree.Gauge.YangMillsMasterClosure
 import PhysicsTree.Gauge.ConstructiveQFTResummation
+import PhysicsTree.Gauge.CellCoupledPolymer4D
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree
