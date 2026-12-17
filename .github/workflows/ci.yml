@@ -146,3 +146,13 @@ jobs:
             propext Classical.choice Quot.sound \
             > superclay.ndjson
           lake check --paranoid "${SANDBOX[@]}" --from-export=superclay.ndjson
+
+  executive-suite:
+    name: Executive suite dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Observe, score, mutate, and update executive policy
+        run: python3 -m unittest discover -s executive-suite/tests -v

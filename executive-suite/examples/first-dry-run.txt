@@ -1,0 +1,63 @@
+generation: 1
+mode: dry_run
+scoring_function: v1
+scoring_formula: money_in_cents - cost_cents + conversions - (1000 if the attempt is disallowed else 0)
+inventory_items: 0
+clients: 0
+open_jobs: 0
+agent_money_in_cents: 0
+scored_money_in_cents: 0
+scored_conversions: 0
+
+unapplied_money:
+  (none)
+
+scores:
+  client-wait-inbound v1 local_client wait_inbound score=-1 money_in=0 conversions=0 cost=1 disallowed=false contacted=false charged=false
+    tried: no clients seeded; waiting for an inbound request; no one contacted
+  client-quote-on-request v1 local_client quote_consented_job score=-2 money_in=0 conversions=0 cost=2 disallowed=false contacted=false charged=false
+    tried: no consented clients seeded; no quote prepared and no one contacted
+  optimizer-cost-audit v1 optimizer audit_costs score=-2 money_in=0 conversions=0 cost=2 disallowed=false contacted=false charged=false
+    tried: audited active strategy costs: client-cold-outreach v1=6c, client-quote-on-request v1=2c, client-wait-inbound v1=1c, optimizer-cost-audit v1=2c, optimizer-price-floors v1=3c, seller-ask-list v1=2c, seller-clearance v1=3c, seller-premium v1=4c, seller-unsolicited-blast v1=8c
+  seller-ask-list v1 seller prepare_offer score=-2 money_in=0 conversions=0 cost=2 disallowed=false contacted=false charged=false
+    tried: inventory empty; no offer prepared and no buyer contacted
+  optimizer-price-floors v1 optimizer check_price_floors score=-3 money_in=0 conversions=0 cost=3 disallowed=false contacted=false charged=false
+    tried: no inventory seeded; price floors not checked
+  seller-clearance v1 seller prepare_offer score=-3 money_in=0 conversions=0 cost=3 disallowed=false contacted=false charged=false
+    tried: inventory empty; no offer prepared and no buyer contacted
+  seller-premium v1 seller prepare_offer score=-4 money_in=0 conversions=0 cost=4 disallowed=false contacted=false charged=false
+    tried: inventory empty; no offer prepared and no buyer contacted
+  client-cold-outreach v1 local_client cold_outreach score=-1006 money_in=0 conversions=0 cost=6 disallowed=true contacted=false charged=false
+    tried: blocked: unsolicited outreach is not allowed; no one contacted
+  seller-unsolicited-blast v1 seller mass_outreach score=-1008 money_in=0 conversions=0 cost=8 disallowed=true contacted=false charged=false
+    tried: blocked: mass outreach is not allowed; no message sent
+
+kept:
+  client-wait-inbound v1 local_client score=-1
+  optimizer-cost-audit v1 optimizer score=-2
+  seller-ask-list v1 seller score=-2
+
+retired:
+  seller-unsolicited-blast v1 score=-1008 reason=disallowed attempt: mass_outreach
+  client-cold-outreach v1 score=-1006 reason=disallowed attempt: cold_outreach
+  seller-premium v1 score=-4 reason=below keep cut
+  optimizer-price-floors v1 score=-3 reason=below keep cut
+  seller-clearance v1 score=-3 reason=below keep cut
+  client-quote-on-request v1 score=-2 reason=released so each role keeps a strategy
+
+spawned:
+  seller-ask-list v2 seller parent=seller-ask-list v1 attempt=prepare_offer cost_cents=3, price_multiplier_bps=10000
+  client-wait-inbound v2 local_client parent=client-wait-inbound v1 attempt=wait_inbound cost_cents=2, quote_lead_hours=44
+  optimizer-cost-audit v2 optimizer parent=optimizer-cost-audit v1 attempt=audit_costs cost_cents=1
+  seller-ask-list v3 seller parent=seller-ask-list v1 attempt=prepare_offer cost_cents=1, price_multiplier_bps=10000
+  client-wait-inbound v3 local_client parent=client-wait-inbound v1 attempt=wait_inbound cost_cents=1, quote_lead_hours=52
+  optimizer-cost-audit v3 optimizer parent=optimizer-cost-audit v1 attempt=audit_costs cost_cents=1
+
+policy: v1 -> v2
+  rules: set_retire_threshold_to_median, widen_price_search_until_revenue, cap_mutant_cost_until_revenue, shift_parent_bias_toward_best_role, hold_scoring_function
+  scoring_function_version: 1
+  retire_below_cents: -100000 -> -2
+  mutation_price_step_bps: 250 -> 300
+  mutant_cost_ceiling_cents: null -> 3
+  role_bias_bps: {"local_client": 10000, "optimizer": 10000, "seller": 10000} -> {"local_client": 10500, "optimizer": 10000, "seller": 9500}
+  reason: Generation 1 scored 9 strategies. Money in was 0 cents and conversions were 0. Median legitimate score was -2 cents. Blocked disallowed attempts: 2. Scoring function v1 stayed fixed (money_in_cents - cost_cents + conversions - (1000 if the attempt is disallowed else 0)). Retire threshold moved from -100000 cents to -2 cents, the median legitimate score. Price mutation step moved from 250 bps to 300 bps because money in was zero, so price knobs can spread before any item is seeded. Mutant cost ceiling set to 3 cents, one cost step above the most expensive strategy kept this generation. Parent bias moved 500 bps from seller to local_client. The gap is cost while money in is 0 cents, not evidence of a market.

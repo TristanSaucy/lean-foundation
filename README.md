@@ -150,3 +150,7 @@ git subtree split --prefix=lean-foundation -b lean-foundation-main
 ```
 
 or simply initialize Git directly inside a clean copy of `lean-foundation/`.
+
+## Executive suite
+
+`executive-suite/` is a separate dry-run program. It is not part of the Lean development and it does not import the physics library. It scores selling and client-work strategies, retires losers, and versions its own selection policy. Inventory and client files ship empty. See [`executive-suite/README.md`](./executive-suite/README.md).
