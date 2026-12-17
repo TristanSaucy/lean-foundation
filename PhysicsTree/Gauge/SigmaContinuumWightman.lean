@@ -18,6 +18,7 @@ import PhysicsTree.Gauge.YangMillsMasterClosure
 import PhysicsTree.Gauge.ConstructiveQFTResummation
 import PhysicsTree.Gauge.CellCoupledPolymer4D
 import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
+import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -524,6 +525,40 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_spectral_continuum_bridge :
+    (∀ {α C_n : ℝ}, 0 ≤ C_n → ∀ (p : ℕ → ℤ) (q : ℕ → ℕ),
+      (∀ k, 1 ≤ q k) → (∀ k, (q k : ℝ) ≤ phi ^ ((2 - α) * (k : ℝ))) → ∀ k : ℕ,
+      C_n * (psi ^ 2) ^ k / |(p k : ℝ) - (q k : ℝ) * phi| ≤
+        ((Real.sqrt 5 + 1) * C_n) * phi ^ (-(α * (k : ℝ)))) ∧
+    (∀ {K_F c_RP Λ₀ τ : ℝ}, 0 < c_RP → 0 < Λ₀ → 0 < τ →
+      Filter.Tendsto (fun m : ℕ => K_F * Real.exp (-(c_RP * Λ₀ ^ 2 * τ ^ 2 * phi ^ (2 * m))))
+        Filter.atTop (nhds 0)) ∧
+    ((∀ {Λ : ℝ} (m : ℕ) (t : Fin m → ℝ), (∀ i, 0 < t i) → ∀ c : Fin m → ℝ,
+        0 ≤ ∑ i : Fin m, ∑ j : Fin m, c i * c j *
+          GoldenSpectralBridge.heatKernelAFKernel g Λ (t i + t j)) ∧
+     (∀ {Λ₀ t : ℝ}, 0 < Λ₀ → 0 < t →
+        Filter.Tendsto (fun m : ℕ => GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ m) t)
+          Filter.atTop (nhds (SigmaTower.klAFKernel g t)))) ∧
+    (∀ {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ →
+      (∀ m : ℕ, (Λ₀ * phi ^ m) * Real.exp (-((pureYMBeta0 g : ℝ) *
+        ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m))⁻¹) =
+        sigmaCasimirMassGap g) ∧
+      Filter.Tendsto (fun m : ℕ => ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m))
+        Filter.atTop (nhds 0)) ∧
+    (∀ (R : ℝ) (n : ℕ),
+      ConstructiveQFTResummation.schwingerFromCumulants
+        (fun k => (Nat.factorial (k - 1) : ℝ) * R ^ k) n =
+        (Nat.factorial n : ℝ) * R ^ n) ∧
+    (∀ (B : GoldenSpectralBridge.GoldenSpectralContinuumBridge g hg),
+      let F := B.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      (∀ (n : ℕ) (f : Wightman.Test n), Filter.Tendsto (fun m => B.W_BRST m f) Filter.atTop (nhds 0)) ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -645,6 +680,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     CellCoupledPolymer4D.cell_coupled_polymer_4d_master g hg
   continuum_nonabelian_spectral_4d :=
     ContinuumNonAbelianSpectral4D.continuum_nonabelian_spectral_4d_master g hg
+  golden_spectral_continuum_bridge :=
+    GoldenSpectralBridge.golden_spectral_continuum_bridge_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
