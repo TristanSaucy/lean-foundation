@@ -42,6 +42,7 @@ import PhysicsTree.Gauge.YangMillsEuclideanHierarchy
 import PhysicsTree.Gauge.WightmanReconstruction
 import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
+import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree

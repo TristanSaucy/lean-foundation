@@ -11,6 +11,7 @@ import PhysicsTree.Gauge.YangMillsEuclideanHierarchy
 import PhysicsTree.Gauge.WightmanReconstruction
 import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
+import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -295,6 +296,35 @@ structure SigmaContinuumFacts : Prop where
       ∀ (z : Fin n → ℂ), (∀ i, 0 ≤ (z i).re) → ∀ (x : Wightman.Points n) (j₀ : Fin n),
       DifferentiableOn ℂ (fun w : ℂ => OSAnalytic.tubeWickMulti ν (Function.update z j₀ w) x)
         OSAnalytic.rightHalfPlane)
+  ym4D_nonabelian_edge :
+    (∃ g₁ g₂ : Matrix.specialUnitaryGroup (Fin 2) ℂ, g₁ * g₂ ≠ g₂ * g₁) ∧
+    (∀ (L N : ℕ) [NeZero L] [NeZero N], 2 ≤ N → ∀ (β : ℝ) (xSpatial : Fin 3 → ZMod L),
+      ymExpectation4D L (specialUnitaryGaugeGroupData N) β
+        (NonAbelian4D.polyakovLoop4D L N xSpatial) = 0) ∧
+    (∀ (L : ℕ) [NeZero L], 2 ≤ L → ∀ (x : Site4D L) {μ ν : Fin 4}, μ ≠ ν →
+      NonAbelian4D.plaqUrsell4 L x μ ν 0 = ((-(1 / 16 : ℝ) : ℝ) : ℂ) ∧
+      ∃ β₀ : ℝ, 0 < β₀ ∧ ∀ β : ℝ, |β| < β₀ →
+        (NonAbelian4D.plaqUrsell4 L x μ ν β).re < 0 ∧ NonAbelian4D.plaqUrsell4 L x μ ν β ≠ 0) ∧
+    (∀ (L : ℕ) [NeZero L] (D : CompactGaugeGroupData) {β E₀ ε : ℝ}, 0 ≤ β → 0 < ε →
+      ∀ {A : Set (LatticeGaugeConfig4D L D.G)}, MeasurableSet A →
+      (∀ U ∈ A, E₀ ≤ ymAction4D D U) →
+      NonAbelian4D.ymProb4D L D β A ≤
+        Real.exp (-β * (E₀ - ((16 * L ^ 4 : ℕ) : ℝ) * ε)) *
+          ((latticeHaarMeasure4D L D).real A /
+            (latticeHaarMeasure4D L D).real (NonAbelian4D.smallFieldRegion L D ε))) ∧
+    (∀ (D : CompactGaugeGroupData) {ε : ℝ}, 0 < ε →
+      ∃ c : ℝ, 0 ≤ c ∧ ∀ (L : ℕ) [NeZero L] {β : ℝ}, 0 ≤ β →
+        -β * ε - c ≤ NonAbelian4D.freeEnergyDensity4D L D β ∧
+          NonAbelian4D.freeEnergyDensity4D L D β ≤ 0) ∧
+    (∀ (L N : ℕ) [NeZero L] [NeZero N], 2 ≤ L → 2 ≤ N → ∀ {β : ℝ}, 0 ≤ β →
+      -(3 / 4 : ℝ) * β ≤ NonAbelian4D.freeEnergyDensity4D L (specialUnitaryGaugeGroupData N) β ∧
+      NonAbelian4D.freeEnergyDensity4D L (specialUnitaryGaugeGroupData N) β ≤ 0 ∧
+      0 ≤ NonAbelian4D.ymMeanAction4D L (specialUnitaryGaugeGroupData N) β ∧
+      NonAbelian4D.ymMeanAction4D L (specialUnitaryGaugeGroupData N) β ≤ 12 * (L ^ 4 : ℝ)) ∧
+    (∀ (L : ℕ) [NeZero L] (D : CompactGaugeGroupData),
+      ConvexOn ℝ Set.univ (fun β : ℝ => NonAbelian4D.freeEnergyDensity4D L D β) ∧
+      ∀ {β₁ β₂ : ℝ}, β₁ ≤ β₂ →
+        NonAbelian4D.ymMeanAction4D L D β₂ ≤ NonAbelian4D.ymMeanAction4D L D β₁)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -376,6 +406,22 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
      OSAnalytic.klAFWightmanDist_W2 g hg,
      fun ν _ hsupp f hdisj => OSAnalytic.temperedSpectralDist_W2 ν hsupp f hdisj,
      fun ν _ hsupp z hz x j₀ => OSAnalytic.tubeWickMulti_differentiableOn_coord ν hsupp z hz x j₀⟩
+  ym4D_nonabelian_edge :=
+    ⟨NonAbelian4D.su2_nonabelian,
+     fun L N _ _ hN β xSp => NonAbelian4D.ym4D_polyakov_loop_vanishes_all_couplings L N hN β xSp,
+     fun L _ hL x _ _ hμν =>
+       ⟨NonAbelian4D.ym4D_su2_plaquette_ursell4_zero L hL x hμν,
+        NonAbelian4D.ym4D_su2_plaquette_ursell4_neg_near_zero L hL x hμν⟩,
+     fun L _ D _ _ _ hβ hε _ hA hE₀ =>
+       NonAbelian4D.ym4D_large_field_peierls_bound_unconditional L D hβ hε hA hE₀,
+     fun D _ hε => NonAbelian4D.freeEnergyDensity4D_uniform_balaban_bounds D hε,
+     fun L N _ _ hL hN _ hβ =>
+       let hf := NonAbelian4D.ym4D_suN_freeEnergyDensity_jensen_bound L N hL hN hβ
+       let hm := NonAbelian4D.ym4D_suN_mean_action_bounds L N hL hN hβ
+       ⟨hf.1, hf.2, hm.1, hm.2⟩,
+     fun L _ D =>
+       ⟨NonAbelian4D.ym4D_freeEnergyDensity_convex L D,
+        fun hβ => NonAbelian4D.ym4D_mean_action_antitone L D hβ⟩⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
