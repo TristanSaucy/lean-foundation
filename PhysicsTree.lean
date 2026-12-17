@@ -27,6 +27,7 @@ import PhysicsTree.Gauge.SigmaTowerClayProgram
 import PhysicsTree.Gauge.OSReconstruction
 import PhysicsTree.Gauge.ClayContinuumClosure
 import PhysicsTree.Gauge.SigmaComplexAmplitudeTower
+import PhysicsTree.Gauge.SigmaContinuumWightman
 import PhysicsTree.Gauge.FrameworkFourSpecifications
 import PhysicsTree.Gauge.WilsonLatticeContinuum
 import PhysicsTree.Gauge.ContinuumFrontier
@@ -36,6 +37,11 @@ import PhysicsTree.Gauge.SpectralTripleYangMills
 import PhysicsTree.Gauge.SpectralBosonicMeasure
 import PhysicsTree.Gauge.MultiscaleRGMassGap
 import PhysicsTree.Gauge.CanonicalYangMillsObject
+import PhysicsTree.Gauge.YangMills4DLatticeOS
+import PhysicsTree.Gauge.YangMillsEuclideanHierarchy
+import PhysicsTree.Gauge.WightmanReconstruction
+import PhysicsTree.Gauge.YangMills4DUVIRBridge
+import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree
@@ -72,8 +78,8 @@ theorem unified_physics_tree_verified :
      sigmaLatticeMassGap = 2 * Real.log phi) ∧
     ((∀ x : EuclidSpacetime4, timeReflection4 (timeReflection4 x) = x ∧ ‖timeReflection4 x‖ = ‖x‖) ∧
      (∀ g : CartanFamily, isValidCompactSimple g → (22 / 3 : ℚ) ≤ pureYMBeta0 g)) ∧
-    -- (G) Full OS-to-Wightman Hilbert Reconstruction, Unconditional `σ`-Continuum Closure
-    --     for ALL Compact Simple Lie Groups `G`, 4D Gauge Invariance, & Seiler `a → 0⁺` Limit
+    -- (G) OS Hilbert and energy record for the local σ tower, finite gauge identities
+    --     and conditional reductions. See `sigma_continuum_wightman_facts` for scope.
     ((∀ g : CartanFamily, isValidCompactSimple g → ∀ _N : ℕ,
        ∃ W : WightmanYangMillsMassGap g,
          W.massGap = (pureYMBeta0 g : ℝ) * (2 * Real.log phi) ∧ 0 < W.massGap) ∧

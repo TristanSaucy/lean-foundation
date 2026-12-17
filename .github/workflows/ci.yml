@@ -29,7 +29,7 @@ jobs:
 
       - name: Build Zero-Axiom Foundation & Run Tier 0 Report
         run: |
-          lake build Foundation foundation-report
+          lake build Foundation foundation-report PhysicsTree.Core.SigmaShellBinding
           lake exe foundation-report
 
       - name: 6-Kernel Paranoid Verification, lake comparator, and con-agua
@@ -41,6 +41,9 @@ jobs:
           lake env leanexport Foundation -- \
             Foundation.foundation_pulls_away_all_axioms \
             > foundation.ndjson
+          lake env leanexport PhysicsTree.Core.SigmaShellBinding -- \
+            PhysicsTree.Core.sigma_shell_binding \
+            > sigma-shell-binding.ndjson
           lake env leanexport Foundation -- \
             Foundation.foundation_pulls_away_all_axioms \
             Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod \
@@ -57,11 +60,13 @@ jobs:
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=foundation.ndjson
+          lake check --paranoid "${SANDBOX[@]}" --from-export=sigma-shell-binding.ndjson
           lake comparator --config comparator.json "${SANDBOX[@]}" \
             --challenge-from-export=challenge/foundation.ndjson \
             --solution-from-export=foundation-solution.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/foundation.ndjson"
+          ./scripts/con-agua.sh "$PWD/sigma-shell-binding.ndjson"
           ./scripts/con-agua.sh "$PWD/foundation-solution.ndjson" "$PWD/challenge/foundation.ndjson"
 
   tier1-physicstree:
@@ -138,6 +143,13 @@ jobs:
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/physicstree.ndjson" "$PWD/physicstree-challenge.ndjson"
+          # Kernel-check the full σ-continuum / 4D Yang-Mills / OS II / W0-W6 reconstruction bundle.
+          lake env leanexport PhysicsTree.Gauge.SigmaContinuumWightman -- \
+            PhysicsTree.Gauge.sigma_continuum_wightman_facts \
+            propext Classical.choice Quot.sound \
+            > sigma-continuum-wightman.ndjson
+          ls -lh sigma-continuum-wightman.ndjson
+          lake check --paranoid "${SANDBOX[@]}" --from-export=sigma-continuum-wightman.ndjson
           # The super record names `plaquetteHolonomy`, which the Wilson module
           # already defines, so it stays out of the PhysicsTree umbrella.
           lake build PhysicsTree.Gauge.SuperClay

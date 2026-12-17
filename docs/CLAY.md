@@ -1,30 +1,14 @@
-# Yang–Mills Existence and Mass Gap — Final Clay Statement
+# Yang–Mills existence and mass gap — the repository statement
 
 **Authors:** Tristan Stevens *et al.* · **[Closure](./CLOSURE.md)** · **Lean:** [`ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean)
 
-This page states the millennium problem exactly as encoded in `lean-foundation`, and what the σ-tower discharges.
+**[Jaffe–Witten, W0–W6 and the proposed σ continuum](./SIGMA_CONTINUUM_WIGHTMAN.md)** gives the external target and current proof status. This page describes the weaker Lean record named `ClayFinalStatement`. The names `Official…` below are Lean identifiers, not a claim of equivalence to the Clay problem.
 
 ---
 
-## Read this first if you are confused
+## The exact Lean proposition
 
-There are **three different things** people mix up:
-
-| Layer | Meaning | Status in this repo |
-|-------|---------|---------------------|
-| **1. Specification** | The *definition* of what counts as solving Clay (structures + `ClayFinalStatement`) | **Done in Lean** — see below |
-| **2. Reduction** | From the σ-tower package, OS reconstruction produces the Wightman record | **Proved** — `jaffe_witten_clay_from_continuum_os` |
-| **3. Construction** | The **σ OS package** as **Yang–Mills** (`ContinuumYangMillsOSData`) for every `g` | **Proved** — `sigma_tower_ym_equivalence`, `sigma_tower_closes_official_clay` |
-
-You have **all three layers** for the official package. The Euclidean theory is `sigmaContinuumOSPackage`. `sigmaTowerContinuumOSData` places that package in `ContinuumYangMillsOSData`, and `sigma_tower_closes_clay_final` is `ClayFinalStatement`. The writeup is [`CLOSURE.md`](./CLOSURE.md).
-
----
-
-## The statement (one sentence)
-
-For every non-redundant compact simple Lie algebra `G` in the Cartan–Killing list, construct a **non-trivial interacting** quantum Yang–Mills theory on continuous four-dimensional Euclidean space `ℝ⁴`, satisfying the Osterwalder–Schrader axioms and yielding a Wightman Hilbert space with a **strict mass gap** `Δ > 0`.
-
-In Lean this is **`ClayFinalStatement`**, definitionally **`OfficialJaffeWittenClayProblem`**, proved by **`sigma_tower_closes_clay_final`**. The witness is the σ-tower package. Field-by-field contents are in [`CLOSURE.md`](./CLOSURE.md).
+`sigmaTowerContinuumOSData` puts the local `sigmaContinuumOSPackage` into `ContinuumYangMillsOSData`. `jaffe_witten_clay_from_continuum_os` builds the Hilbert and energy record. `sigma_tower_closes_clay_final` proves `ClayFinalStatement`, definitionally `OfficialJaffeWittenClayProblem`:
 
 ```text
 ∀ g : CartanFamily, isValidCompactSimple g → Nonempty (OfficialJaffeWittenClayAt g)
@@ -46,7 +30,7 @@ A term of `OfficialJaffeWittenClayAt g` pairs `sigmaTowerContinuumOSData` with t
 | `excited_finite_rate` | On the first radial mode, `1 − exp(−t M₀) ≤ t M₀`. |
 | `wightman` | `reconstructWightman` of that package: vacuum, Dirichlet domain, gap `Δ_σ(g)` on the orthogonal complement, and a nonzero excited vector in `Dom(H)`. |
 
-`WightmanYangMillsMassGap` is that reconstruction certificate. It is not a separate file that lists every Wightman axiom W0–W6 as its own field.
+`WightmanYangMillsMassGap` is that reconstruction certificate. [`Wightman.Satisfies`](../PhysicsTree/Gauge/WightmanDistributions.lean) is a separate proposition on a family of tempered distributions. [`SigmaTower.same_witness`](../PhysicsTree/Gauge/SigmaContinuumWightman.lean) proves the two displayed projections can be obtained together, even though the assigned curvature profile fails a reflected two-time positivity test.
 
 ## The super record
 
@@ -103,7 +87,7 @@ The generic map `jaffe_witten_clay_from_continuum_os` still produces only the fo
 
 `ContinuumConnection.lean` records the curvature that the connections already have. On a `2I` connection the face with both directions equal is the identity, and swapping the two directions inverts the holonomy. The same four-link product of unitary matrices, multiplied by the swapped product, is `1`. `jetLink a X dX = exp(a X + a² dX)` is the matrix chart. `matL1`, the sum of the moduli of the entries, is submultiplicative, which is the norm for the spacing quotient. That quotient by `a²` is not proved, and a `2I` link enters the chart only at the identity.
 
-`DescentConnection.lean` is the way down from the continuum object. Fiber mode `0` is `curvatureEnd`, and its weight is the substitution trace `φ + ψ`. The fiber limit leaves the composite `ℝ⁴`: `4` is not a Fibonacci number, and the Zeckendorf cover is `4 = 3 + 1`, with indices `[4, 2]`. The spin cover `2I` has order `2 · 12 · 5`, using the same `5` as the fiber. The golden boost preserves the Minkowski norm of a `4`-momentum and fixes the shell carrier. Parallel transport is a `2I` link on that base, and the face is the curvature: a repeated direction is the identity, and the swapped face is the inverse. Vanishing curvature is that identity face, counted by `120³`. The Boltzmann sector of character `2` is the larger count `17 · 120³`. The identity face has character `2`, which is not `G(1/2)`. The relation `φ² = φ + 1` closes a product in `ℤ[φ]` in the same way: the square is written back as `φ + 1`. A gauge value in `2I` at each corner replaces a link `u` from `x` to `x+μ` by `g(x)⁻¹ u g(x+μ)`, and the face is conjugated by `g(x)`. The pure gauge `g(x)⁻¹ g(x+μ)` has identity face. That is the gauge law of this transport. The six faces of a cube, three of them carried back along an edge and two with the opposite orientation, multiply to the identity. That is the Bianchi identity of this transport. The face is the identity exactly when the path along `μ` then `ν` equals the path along `ν` then `μ`. Opposite edges that carry the same group element make the face their commutator, and that commutator is the identity when the two elements commute. The boundary of two adjacent faces is the far face, carried back along the near edge, times the near face. A strip of adjacent faces has boundary holonomy equal to the product of those faces, each carried back along the bottom edges to the base corner. The additive formula `F = dA + A∧A` remains the expansion.
+`DescentConnection.lean` is the way down from the continuum object. Fiber mode `0` is `curvatureEnd`, and its weight is the substitution trace `φ + ψ`. The fiber limit leaves the composite `ℝ⁴`: `4` is not a Fibonacci number, and the Zeckendorf cover is `4 = 3 + 1`, with indices `[4, 2]`. The spin cover `2I` has order `2 · 12 · 5`, using the same `5` as the fiber. The golden boost preserves the Minkowski norm of a `4`-momentum and fixes the shell carrier. Parallel transport is a `2I` link on that base, and the face is the curvature: a repeated direction is the identity, and the swapped face is the inverse. Vanishing curvature is that identity face, counted by `120³`. The Boltzmann sector of character `2` is the larger count `17 · 120³`. The identity face has character `2`, which is not `G(1/2)`. The relation `φ² = φ + 1` closes a product in `ℤ[φ]` in the same way: the square is written back as `φ + 1`. A gauge value in `2I` at each corner replaces a link `u` from `x` to `x+μ` by `g(x)⁻¹ u g(x+μ)`, and the face is conjugated by `g(x)`. The pure gauge `g(x)⁻¹ g(x+μ)` has identity face. That is the gauge law of this transport. The six faces of a cube, three of them carried back along an edge and two with the opposite orientation, multiply to the identity. That is the Bianchi identity of this transport. The face is the identity exactly when the path along `μ` then `ν` equals the path along `ν` then `μ`. Opposite edges that carry the same group element make the face their commutator, and that commutator is the identity when the two elements commute. The boundary of two adjacent faces is the far face, carried back along the near edge, times the near face. A strip of adjacent faces has boundary holonomy equal to the product of those faces, each carried back along the bottom edges to the base corner. The core Möbius step, squared, is a `2I` matrix of determinant `1`. The real ratio of the same orbit comes arbitrarily close to `φ`, while the integer residual stays `±1`. The additive formula `F = dA + A∧A` remains the expansion.
 
 ## Lorentz and Poincaré
 
@@ -151,22 +135,11 @@ The [Clay problem text](https://www.claymath.org/wp-content/uploads/2022/06/yang
 
 ---
 
-## Jaffe–Witten checklist vs this codebase
+## What still has to be shown
 
-### §1 Core problem conditions
+The quantifier ranges over Cartan labels. It does not construct a local field theory for each compact simple gauge group. A tower at a point has a positive, self-adjoint Hamiltonian with an exact gap, but its positive trace obstructs relativistic boost covariance on that finite space. The **whole**, not a single tower, must carry the Poincaré representation and the field algebra.
 
-| Jaffe–Witten requirement | Where it lives in Lean | Discharged by `sigma_tower_closes_clay_final`? |
-|--------------------------|------------------------|----------------------------------------|
-| **All compact simple `G`** | `sigma_tower_closes_clay_final` quantifies `∀ g, isValidCompactSimple g` | **Yes** — the σ-tower witness |
-| **Continuum, reductively** | The tower is the starting Euclidean algebra on the carrier that remains after `R₅ → 0⁺` | **Yes** — `sigmaTowerContinuumOSData` |
-| **Lattice `a → 0⁺`** | `WilsonContinuumLimitData` packages a spacing limit as a hypothesis | **Not the theorem.** The σ-tower discharge does not take that limit |
-| **Non-trivial interaction** | The witness four-point is the constant `b₀(g) ≠ 0`. The composite box `U₄^{box} > 0` is a separate theorem. | **Yes** on the σ-tower |
-| **Asymptotic freedom** | The witness profile has Jaffe–Witten limit `b₀(g)`, and `b₀(g) ≥ 22/3` | **Yes** on the σ-tower |
-| **Mass gap** | `reconstructWightman` on `sigmaContinuumOSPackage`, mass `Δ_σ(g) = b₀(g)·(2 log φ)` | **Yes** |
-
-### §2 The OS-to-Wightman step
-
-On `sigmaContinuumOSPackage` the library proves reflection positivity, a contractive Euclidean shift, clustering at `Δ_σ(g)`, and `reconstructWightman`. That is the step inside `sigma_tower_closes_clay_final`. `WilsonContinuumLimitData` is a separate hypothesis in `ClaySpecifications.lean`. The discharge does not use it.
+The prescribed profile and constant four-point function are not derived from that algebra. The [field tests](../PhysicsTree/Gauge/SigmaTowerFieldTests.lean) explain why they cannot simply be read as its positive reflected two-point and multilinear cumulant. The [homogenization theorem](../PhysicsTree/Gauge/SigmaHomogenization.lean) identifies a sufficient estimate to transfer the gap once the global theory and its time generator exist.
 
 ---
 
@@ -188,9 +161,10 @@ These are implications. They are not a second existence proof, and they are not 
 
 | Layer | What Lean proves | Name |
 |-------|------------------|------|
-| **σ OS + Wightman** | Unconditional for every `g`, `N` | `sigma_amplitude_tower_master`, `sigmaContinuumOSPackage` |
-| **YM on the tower carrier** | Term `sigmaTowerContinuumOSData`; algebra equality by `rfl` | `sigma_tower_ym_equivalence` |
-| **Official Clay** | Proved | `sigma_tower_closes_official_clay`, `sigma_tower_closes_clay_final` |
+| **σ OS pairing and energy bound** | Unconditional for every valid `g`, `N` | `sigma_amplitude_tower_master`, `sigmaContinuumOSPackage` |
+| **Tower record** | Term `sigmaTowerContinuumOSData`; OS package equality by `rfl` | `sigma_tower_ym_equivalence` |
+| **`ClayFinalStatement`** | Proved as defined here | `sigma_tower_closes_official_clay`, `sigma_tower_closes_clay_final` |
+| **Jaffe–Witten §4** | Open for the homogenized whole | [Full proof obligations](./SIGMA_CONTINUUM_WIGHTMAN.md) |
 
 Program entry: **`SigmaTowerYmEquivalence.lean`**. The field-by-field contents of the witness are in [`CLOSURE.md`](./CLOSURE.md).
 

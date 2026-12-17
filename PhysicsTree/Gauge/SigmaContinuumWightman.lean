@@ -1,0 +1,384 @@
+import PhysicsTree.Gauge.SigmaComplexAmplitudeTower
+import PhysicsTree.Gauge.SigmaHomogenization
+import PhysicsTree.Gauge.SigmaHomogenizedDynamics
+import PhysicsTree.Gauge.SigmaKallenLehmannAF
+import PhysicsTree.Gauge.SigmaMcKaySpectralGap
+import PhysicsTree.Gauge.SigmaRelativisticDispersion
+import PhysicsTree.Gauge.SigmaTowerHamiltonian
+import PhysicsTree.Gauge.WightmanDistributions
+import PhysicsTree.Gauge.YangMills4DLatticeOS
+import PhysicsTree.Gauge.YangMillsEuclideanHierarchy
+import PhysicsTree.Gauge.WightmanReconstruction
+import PhysicsTree.Gauge.YangMills4DUVIRBridge
+import PhysicsTree.Gauge.OSAnalyticContinuation
+
+/-!
+# σ continuum, Yang–Mills and Wightman: proof entry point
+
+`sigma_continuum_wightman_facts` concerns a local tower, a proposed averaging
+rule, and necessary tests of proposed identifications. The global gap theorem
+is conditional. `Wightman.Satisfies` is a separate goal on distributions.
+See `docs/SIGMA_CONTINUUM_WIGHTMAN.md` for the statement and proof guide.
+-/
+
+namespace PhysicsTree.Gauge
+
+open PhysicsTree.Core PhysicsTree.Analytic OSReconstruction SigmaTower
+
+variable (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+
+namespace SigmaTower
+
+theorem shift_symmetric (t : ℝ) (x y : SigmaObsSpace N) :
+    sigmaOSInner x (sigmaShiftLM g N t y) = sigmaOSInner (sigmaShiftLM g N t x) y := by
+  unfold sigmaOSInner
+  refine congrArg (fun z : ℂ => (starRingEnd ℂ) x.1 * y.1 + z) ?_
+  refine Finset.sum_congr rfl fun k _ => ?_
+  let a := Real.exp (-t * sigmaModeMass g k.val)
+  change (starRingEnd ℂ) (x.2 k) * ((a : ℂ) * y.2 k) =
+    (starRingEnd ℂ) ((a : ℂ) * x.2 k) * y.2 k
+  rw [map_mul, Complex.conj_ofReal, mul_assoc, mul_left_comm]
+
+/-- The reflected *shift* really does give a Gram matrix. Coefficients can
+be absorbed into the `x i`. Contrast this with `no_reflected_gram`. -/
+theorem time_gram (m : ℕ) (t : Fin m → ℝ) (x : Fin m → SigmaObsSpace N) :
+    (∑ i, ∑ j, sigmaOSInner (x i) (sigmaShiftLM g N (t i + t j) (x j))) =
+      ((‖∑ i, toPhysical g hg N (sigmaShiftLM g N (t i) (x i))‖ ^ 2 : ℝ) : ℂ) := by
+  let v i := toPhysical g hg N (sigmaShiftLM g N (t i) (x i))
+  have pair (i j : Fin m) :
+      sigmaOSInner (x i) (sigmaShiftLM g N (t i + t j) (x j)) = inner ℂ (v i) (v j) := by
+    unfold v
+    rw [inner_toPhysical, sigmaShiftLM_add, Module.End.mul_eq_comp, LinearMap.comp_apply]
+    exact shift_symmetric g N _ _ _
+  simpa only [pair] using Wightman.gram_sum v
+
+/-- Keep both projections fixed, unlike a bare `Nonempty` witness. In particular
+the repository's record is compatible with a negative reflected profile test. -/
+theorem same_witness :
+    ∃ A : OfficialJaffeWittenClayAt g,
+      A.continuumOS = sigmaTowerContinuumOSData g hg N ∧
+      A.wightman = sigmaContinuumWightmanClosure g hg N ∧
+      reflectedDifference A.continuumOS.curvatureTwoPoint (1 / 4) (23 / 32) < 0 := by
+  let P := sigmaContinuumOSPackage g hg N
+  obtain ⟨hmem, _⟩ := form_eq g hg N (physExcited P)
+  exact ⟨{
+    continuumOS := sigmaTowerContinuumOSData g hg N
+    wightman := sigmaContinuumWightmanClosure g hg N
+    gap_matches_scale := (sigmaTowerContinuumOSData g hg N).gap_lower_bound
+    finite_mass_witness := ⟨⟨physExcited P, hmem⟩, physExcited_orthog_and_nonzero P⟩
+  }, rfl, rfl, reflected_difference_neg g hg⟩
+
+/-- A proposed direct realization of the assigned finite pairings as squares
+of smeared fields. No identification of point samples with Schwartz tests is assumed. -/
+def RealizesSampleSquares {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (W : Wightman.Family V) : Prop :=
+  ∀ s : FiniteSmear N 2, ∃ (v : Fin 1 → V) (f : Wightman.Test 1) (k : Wightman.Test 2),
+    (∀ x, k x = Wightman.starTensor f f x) ∧
+      W 2 (Fin.append (v ∘ Fin.rev) v) k = smearTwoPoint g s s
+
+include hg in
+theorem no_W4_sample_squares {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (W : Wightman.Family V) (h : Wightman.W4 W) : ¬ RealizesSampleSquares g N W := by
+  intro hmatch
+  obtain ⟨s, _, hneg⟩ := negative_smear g hg N
+  obtain ⟨v, f, k, hk, he⟩ := hmatch s
+  have hp := h.square v f k hk
+  rw [he] at hp
+  exact hneg.not_ge hp
+
+end SigmaTower
+
+/-- The W labels index relevant results and obstructions, *not* proofs
+of the corresponding axioms for the homogenized whole. -/
+structure SigmaContinuumFacts : Prop where
+  core : SigmaShellBinding
+  tower : sigmaAmplitudeTowerMaster g hg N
+  witness : ∃ A : OfficialJaffeWittenClayAt g,
+    A.continuumOS = sigmaTowerContinuumOSData g hg N ∧
+    A.wightman = sigmaContinuumWightmanClosure g hg N ∧
+    reflectedDifference A.continuumOS.curvatureTwoPoint (1 / 4) (23 / 32) < 0
+  scales : ∀ k, sigmaModeMass g (k + N_hier) = hierarchyScaleReal * sigmaModeMass g k ∧
+    cosmoConstantScaleReal * sigmaModeMass g (k + N_CC) = sigmaModeMass g k
+  cycle : ∀ n [NeZero n], 4 ≤ n → ∀ V : ZMod n → ℤ, (∀ i, V i ^ 3 = V i) →
+    let T := Matrix.trace (fibHamiltonianZ n V ^ 3)
+    T * massRung = (N_hier : ℤ) * ∑ i, V i ∧
+      T ^ 2 * icosVertices.length = (N_CC : ℤ) * (∑ i, V i) ^ 2
+  hopf : Spectral.hopfMixedInvariant energyRung massRung = (N_hier : ℝ) ∧
+    Spectral.hopfMixedInvariant ((energyRung ^ 2 : ℕ) : ℝ) dimGSM = (N_CC : ℝ)
+  e8 : dualCoxeter .E8 = listSum irrepDims2I ∧ pureYMBeta0 .E8 = 110 ∧
+    sigmaCasimirMassGap .E8 = 220 * Real.log phi
+  weights : (∑ i, McKay.weight i) = 1 ∧
+    ∀ j, ∑ i, McKay.weight i * McKay.transition i j = McKay.weight j
+  redistribution : ∀ (f : McKay.Node → ℝ) n,
+    ∑ i, McKay.weight i * (McKay.step^[n] f) i = ∑ i, McKay.weight i * f i
+  balance : cosmoConstantScaleReal * hierarchyScaleReal ^ energyRung = phi ^ (energyRung * energyRung)
+  transfer : cosmoConstantScaleReal = (psi ^ 2) ^ 294 ∧
+    cosmoConstantScaleReal = Real.exp (-294 * sigmaLatticeMassGap)
+  cc : ∀ s, response g s 0 firstChannel (294 / (pureYMBeta0 g : ℝ)) = cosmoConstantScaleReal
+  stress : ∀ s : StressSample N,
+    (sigmaOSInner ((1 : ℂ), 0) (stressAt g N s 0 0 (1, 0))).re ≠ cosmoConstantScaleReal
+  zeroMode : ∀ t R, fiberModeEnd (N := N) t R 0 = curvatureEnd
+  w0_local : Module.finrank ℂ (Physical g hg N) = N + 2 ∧
+    ∀ u : Physical g hg N, (∀ t ht, physShift (sigmaContinuumOSPackage g hg N) t ht u = u) ↔
+      ∃ c : ℂ, u = c • physVacuum (sigmaContinuumOSPackage g hg N)
+  w1_local : ∀ γ : ℝ, 1 < γ → ∀ B C : Physical g hg N ≃ₗ[ℂ] Physical g hg N,
+    B.conj (hamiltonian g hg N) + C.conj (hamiltonian g hg N) ≠
+      ((2 * γ : ℝ) : ℂ) • hamiltonian g hg N
+  w2_operator :
+    letI := (toPhysical g hg N).finiteDimensional
+    IsSelfAdjoint (hamiltonian g hg N) ∧
+    ∀ u : Physical g hg N, let P := sigmaContinuumOSPackage g hg N;
+      ∃ hu : u ∈ dirichletDom P,
+        dirichletEnergy P ⟨u, hu⟩ = (inner ℂ u (hamiltonian g hg N u)).re
+  w2_spectrum : ∀ z : ℂ, z ∈ spectrum ℂ (hamiltonian g hg N) ↔
+    z = 0 ∨ ∃ k : Fin (N + 1), z = (sigmaModeMass g k.val : ℂ)
+  localGap : IsGreatest {d : ℝ | 0 < d ∧ ∀ r ∈ Set.Ioo (0 : ℝ) d,
+    (r : ℂ) ∉ spectrum ℂ (hamiltonian g hg N)} (sigmaCasimirMassGap g)
+  w3_local : ¬ ∀ x y : SigmaObsSpace N,
+    sigmaOSInner (curvatureEnd x) y = sigmaOSInner x (curvatureEnd y)
+  os_time : ∀ (m : ℕ) (t : Fin m → ℝ) (x : Fin m → SigmaObsSpace N),
+    (∑ i, ∑ j, sigmaOSInner (x i) (sigmaShiftLM g N (t i + t j) (x j))) =
+      ((‖∑ i, toPhysical g hg N (sigmaShiftLM g N (t i) (x i))‖ ^ 2 : ℝ) : ℂ)
+  os_profile : ∀ (K : ℕ → ℝ → ℝ → ℝ) (c : ℝ),
+    (∀ n s t, 0 < s → 0 < t → 0 ≤ K n s s - 2 * K n s t + K n t t) →
+    ¬ ∀ s t : ℝ, 0 < s → 0 < t → Filter.Tendsto (fun n => K n s t) Filter.atTop
+      (nhds (sigmaTowerCurvatureTwoPoint g (s + t) - c))
+  w4_samples : ∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (W : Wightman.Family V), Wightman.W4 W → ¬ RealizesSampleSquares g N W
+  w5_mixed : Wightman.q (spatialShiftVec 1 - 0) < 0 ∧
+    ¬ Commute (stressAt g N ⟨spatialShiftVec 1, 1⟩ 0 0) (flatOp ⟨0⟩)
+  w6_time : ∀ s a t, 0 < t →
+    response g s 0 a t ≤ Real.exp (-t * sigmaCasimirMassGap g) * response g s 0 a 0
+  w6_space : Filter.Tendsto (fun r : ℝ => curvatureCorrelator g (spatialShiftVec r) 0)
+    Filter.atTop (nhds (pureYMBeta0 g : ℝ))
+  fourPoint : ¬ ∃ A : (Fin 4 → SigmaObsSpace N) →ₘₗ[ℂ] ℂ,
+    ∀ x : SigmaObsSpace N, (sigmaTowerContinuumOSData g hg N).connectedFourPoint x = A (fun _ => x)
+  globalGap : ∀ {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {Ω : H} {μ : H → MeasureTheory.Measure ℝ}, Homogenization g Ω μ →
+    ∃ m : ℝ, sigmaCasimirMassGap g ≤ m ∧ IsGreatest (admissibleGaps Ω μ) m
+  mckayGap :
+    (∀ f : McKay.Node → ℝ, (psi ^ 2 / 2) * McKay.piVar f ≤ McKay.dirichletForm f) ∧
+    (0 < McKay.piVar (McKay.eigenVec 1) ∧
+      McKay.dirichletForm (McKay.eigenVec 1) = (psi ^ 2 / 2) * McKay.piVar (McKay.eigenVec 1)) ∧
+    (∀ n : ℕ, McKay.step^[n] (McKay.eigenVec 8) = ((-1 : ℝ) ^ n) • McKay.eigenVec 8) ∧
+    (∀ f : McKay.Node → ℝ, Filter.Tendsto (fun n : ℕ => McKay.piVar (McKay.lazyStep^[n] f))
+      Filter.atTop (nhds 0))
+  coupledGauge :
+    (∀ {V : Type} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ} [NeZero d]
+      (E : GaugeEnsemble V d) (x : HomState V d N),
+      homInner ((1 : ℂ), 0) x = 0 →
+      sigmaCasimirMassGap g * (homInner x x).re ≤ (homInner x (homHam g E N x)).re) ∧
+    (∀ {V : Type} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ} [NeZero d]
+      (E : GaugeEnsemble V d) (x : HomState V d N), x.1 = 0 → ∀ t : ℝ, 0 ≤ t →
+      (homInner x (homShift g E N t x)).re ≤
+        ∑ k : Fin (N + 1), Real.exp (-t * sigmaModeMass g k.val) * ‖x.2 k‖ ^ 2) ∧
+    (∀ {V : Type} [Fintype V] [DecidableEq V] [Nonempty V] {d : ℕ} [NeZero d]
+      (_E : GaugeEnsemble V d),
+      ∃ W : WightmanYangMillsMassGap g, W.massGap = sigmaCasimirMassGap g ∧ 0 < W.massGap) ∧
+    (∀ φ : FiberSpace (Fin 4) 1,
+      (1 / 4 : ℝ) * ‖φ‖ ^ 2 ≤ (inner ℂ φ (covariantLaplacian frustratedPlaquette φ)).re)
+  relativisticBoosts :
+    (∀ (γ β : ℝ) (hγ : γ ^ 2 * (1 - β ^ 2) = 1) (hγpos : 0 < γ),
+      let hγ' : γ ^ 2 * (1 - (-β) ^ 2) = 1 := by simpa using hγ
+      (continuumBoost g hg N γ β hγ hγpos).conj (continuumHam g N) +
+        (continuumBoost g hg N γ (-β) hγ' hγpos).conj (continuumHam g N) =
+        ((2 * γ : ℝ) : ℂ) • continuumHam g N) ∧
+    (∀ E : ℝ, sigmaCasimirMassGap g ≤ E → ∃ p : SpatialMom, dispersion (sigmaModeMass g 0) p = E) ∧
+    (∀ (w : Fin (N + 1) → ℝ), (∀ k, 0 ≤ w k) → ∀ (p : SpatialMom) (t : ℝ), 0 ≤ t →
+      mixedRelPropagator g w t p ≤
+        Real.exp (-t * sigmaCasimirMassGap g) * mixedRelPropagator g w 0 p)
+  klAF :
+    (∀ r : ℝ, 0 < r → 0 < klAFKernel g r) ∧
+    (∀ (m : ℕ) (t : Fin m → ℝ), (∀ i, 0 < t i) → ∀ c : Fin m → ℂ,
+      (∑ i : Fin m, ∑ j : Fin m,
+          (starRingEnd ℂ) (c i) * c j * ((klAFKernel g (t i + t j) : ℝ) : ℂ)).im = 0 ∧
+      0 ≤ (∑ i : Fin m, ∑ j : Fin m,
+          (starRingEnd ℂ) (c i) * c j * ((klAFKernel g (t i + t j) : ℝ) : ℂ)).re) ∧
+    (∀ r : ℝ, 1 ≤ r →
+      klAFKernel g r ≤ Real.exp (-(r - 1) * sigmaCasimirMassGap g) * klAFKernel g 1) ∧
+    Filter.Tendsto (fun r : ℝ => klAFKernel g r) Filter.atTop (nhds 0) ∧
+    Filter.Tendsto (fun r : ℝ => r ^ 8 * (Real.log (1 / r)) ^ 2 * klAFKernel g r)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (pureYMBeta0 g : ℝ))
+  globalWightman :
+    ∀ {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+      {Ω : H} {μ : H → MeasureTheory.Measure ℝ} (_A : Homogenization g Ω μ)
+      (T : ℝ → (H →ₗ[ℂ] H)),
+      (∀ t > 0, T t Ω = Ω) →
+      (∀ t > 0, ∀ x : H, ‖T t x‖ ≤ ‖x‖) →
+      (∀ u : H, inner ℂ Ω u = 0 → ∀ t > 0,
+        (inner ℂ u (T t u)).re = ∫ E, Real.exp (-t * E) ∂(μ u)) →
+      ∃ W : WightmanYangMillsMassGap g, W.massGap = sigmaCasimirMassGap g ∧ 0 < W.massGap
+  ym4D_lattice_os :
+    (∀ (L : ℕ) [NeZero L] (D : CompactGaugeGroupData) (β : ℝ) (h : Site4D L → D.G)
+      (F : LatticeGaugeConfig4D L D.G → ℂ),
+      ymExpectation4D L D β (fun U => F (gaugeActConfig4D h U)) = ymExpectation4D L D β F) ∧
+    (∀ (L : ℕ) [NeZero L] (D : CompactGaugeGroupData) (β : ℝ) (n : ℕ) (b : Site4D L)
+      (w : Fin n → Site4D L → ℂ),
+      ymExpectation4D L D β (fun U => ∏ i : Fin n,
+          ∑ x : Site4D L, w i (translateSite4D b x) * ((β * ymSiteActionDensity D x U : ℝ) : ℂ)) =
+      ymExpectation4D L D β (fun U => ∏ i : Fin n,
+          ∑ x : Site4D L, w i x * ((β * ymSiteActionDensity D x U : ℝ) : ℂ))) ∧
+    (∀ (M : ℕ) [NeZero M] (D : CompactGaugeGroupData) (β : ℝ) (F : PosTimeObs4D M D),
+      (PosTimeObs4D.osInner M D β F F).im = 0 ∧ 0 ≤ (PosTimeObs4D.osInner M D β F F).re) ∧
+    (∀ (M : ℕ) [NeZero M] (D : CompactGaugeGroupData) (β : ℝ),
+      ‖latticeYMVacuum M D β‖ = 1)
+  os_hierarchy_bridge :
+    (∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] (S : Schwinger.Family V),
+      Schwinger.IsInteracting4 S → ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+      (S_seq : ℕ → Schwinger.Family V) (S : Schwinger.Family V),
+      (∀ (n : ℕ) (v : Fin n → V) (f : Schwinger.Test n),
+        Filter.Tendsto (fun k => S_seq k n v f) Filter.atTop (nhds (S n v f))) →
+      (∀ k, Schwinger.E0 (S_seq k)) → (∀ k, Schwinger.E2 (S_seq k)) →
+      (∀ k, Schwinger.E3 (S_seq k)) →
+      Schwinger.E0 S ∧ Schwinger.E2 S ∧ Schwinger.E3 S) ∧
+    (∀ {D : CompactGaugeGroupData} {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+      {R_rep : Schwinger.so4 →* (V ≃ₗ[ℝ] V)} {L_rep : Wightman.lorentz →* (V ≃ₗ[ℝ] V)}
+      (F : Schwinger.YM4DContinuumFrontier D V R_rep L_rep),
+      Schwinger.SatisfiesOS R_rep F.S ∧ ¬ Schwinger.IsGaussian4 F.S)
+  wightman_reconstruction :
+    ∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+      {L_rep : Wightman.lorentz →* (V ≃ₗ[ℝ] V)} {W : Wightman.Family V}
+      (hW : Wightman.Satisfies L_rep W),
+      Wightman.WordGram W (Wightman.Reconstruction.wightmanWord hW) ∧
+      ‖Wightman.Reconstruction.wightmanVacuum hW‖ = 1 ∧
+      Dense (Wightman.Reconstruction.wightmanDomain hW : Set (Wightman.Reconstruction.WightmanHilbert hW)) ∧
+      (∀ (a : Wightman.Event) (L : Wightman.lorentz),
+        Wightman.Reconstruction.poincareRep hW a L (Wightman.Reconstruction.wightmanVacuum hW) =
+          Wightman.Reconstruction.wightmanVacuum hW) ∧
+      (∀ (n : ℕ) (v : Fin n → V) (f : Fin n → Wightman.Test 1),
+        inner ℂ (Wightman.Reconstruction.wightmanVacuum hW)
+          (Wightman.Reconstruction.iterFieldVac hW v f : Wightman.Reconstruction.WightmanHilbert hW) =
+          W n v (Wightman.Reconstruction.iterTensorTest hW f)) ∧
+      (∀ (v w : V) (f g : Wightman.Test 1),
+        (∀ x ∈ tsupport f, ∀ y ∈ tsupport g, Wightman.q (x 0 - y 0) < 0) →
+        ∀ ψ : Wightman.Reconstruction.wightmanDomain hW,
+          Wightman.Reconstruction.fieldOp hW v f (Wightman.Reconstruction.fieldOp hW w g ψ) =
+          Wightman.Reconstruction.fieldOp hW w g (Wightman.Reconstruction.fieldOp hW v f ψ)) ∧
+      (∀ ψ : Wightman.Reconstruction.WightmanHilbert hW,
+        (∀ a : Wightman.Event, Wightman.Reconstruction.poincareRep hW a 1 ψ = ψ) →
+        ψ = inner ℂ (Wightman.Reconstruction.wightmanVacuum hW) ψ •
+          Wightman.Reconstruction.wightmanVacuum hW)
+  uv_ir_so4_bridge :
+    (∀ (L : ℕ) [NeZero L] (D : CompactGaugeGroupData) (β : ℝ) (n : ℕ)
+      (x0 : Fin n → Site4D L) (γ : Fin n → List (OrientedStep4D L)),
+      (∀ i : Fin n, IsValidPath4D (x0 i) (x0 i) (γ i)) →
+      ‖ymExpectation4D L D β (fun U => ∏ i : Fin n, wilsonLoopObs D (γ i) U)‖ ≤ 1) ∧
+    (∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+      (R_rep : Schwinger.so4 →* (V ≃ₗ[ℝ] V))
+      (S_seq : ℕ → Schwinger.Family V) (S : Schwinger.Family V),
+      (∀ (n : ℕ) (v : Fin n → V) (f : Schwinger.Test n),
+        Filter.Tendsto (fun m => S_seq m n v f) Filter.atTop (nhds (S n v f))) →
+      (∀ m, Schwinger.E1 R_rep (S_seq m)) → Schwinger.E1 R_rep S) ∧
+    (∀ {Λ : Type} (nbrs : Λ → Finset Λ) (C : Λ → Λ → ℝ),
+      (∀ x y : Λ, 0 ≤ C x y) → ∀ {β : ℝ}, 0 < β → β < 1 / 36 →
+      (∀ x : Λ, (nbrs x).card ≤ 18) → (∀ x y : Λ, y ∈ nbrs x → C x y ≤ 2 * β) →
+      ∀ (distToB : Λ → ℕ), (∀ x y : Λ, y ∈ nbrs x → distToB x ≤ distToB y + 1) →
+      ∀ (v : Λ → ℝ) {M : ℝ}, 0 ≤ M → (∀ y : Λ, 0 ≤ v y ∧ v y ≤ M) →
+      (∀ w : Λ, 0 < distToB w → v w = 0) → ∀ x : Λ,
+      0 < -Real.log (36 * β) ∧
+      (∑' n : ℕ, dobrushinIter nbrs C n v x) ≤
+        (M / (1 - 36 * β)) * Real.exp (-(-Real.log (36 * β)) * (distToB x : ℝ))) ∧
+    (∀ {lam : ℝ}, 0 < lam → quarticYMUrsell4 lam < 0)
+  os_analytic_continuation :
+    DifferentiableOn ℂ (OSAnalytic.klAFWick g) OSAnalytic.rightHalfPlane ∧
+    (∀ r : ℝ, OSAnalytic.klAFWick g (r : ℂ) = (klAFKernel g r : ℂ)) ∧
+    (∀ f : SchwartzMap ℝ ℂ, Disjoint (tsupport f) (Set.Ici (sigmaCasimirMassGap g)) →
+      OSAnalytic.klAFWightmanDist g hg (FourierTransformInv.fourierInv f) = 0) ∧
+    (∀ {n : ℕ} (ν : MeasureTheory.Measure (Wightman.Points n)) [ν.HasTemperateGrowth],
+      (∀ᵐ p ∂ν, Wightman.allowedMomenta p) →
+      ∀ f : Wightman.Test n,
+        Disjoint (tsupport f) { p : Wightman.Points n | Wightman.allowedMomenta p } →
+        OSAnalytic.temperedSpectralDist ν (FourierTransformInv.fourierInv f) = 0) ∧
+    (∀ {n : ℕ} (ν : MeasureTheory.Measure (Wightman.Points n)) [MeasureTheory.IsFiniteMeasure ν],
+      (∀ᵐ p ∂ν, Wightman.allowedMomenta p) →
+      ∀ (z : Fin n → ℂ), (∀ i, 0 ≤ (z i).re) → ∀ (x : Wightman.Points n) (j₀ : Fin n),
+      DifferentiableOn ℂ (fun w : ℂ => OSAnalytic.tubeWickMulti ν (Function.update z j₀ w) x)
+        OSAnalytic.rightHalfPlane)
+
+theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
+  core := sigma_shell_binding
+  tower := sigma_amplitude_tower_master g hg N
+  witness := same_witness g hg N
+  scales := anchor_shifts g
+  cycle := trace_bindings
+  hopf := Spectral.hopf_hierarchy_and_cc_invariants
+  e8 := e8_gap
+  weights := ⟨McKay.normalized, McKay.stationary⟩
+  redistribution := McKay.mean_preserved
+  balance := anchor_balance
+  transfer := cc_transfer
+  cc := cc_all_resolutions g hg
+  stress := stress_not_cc g N
+  zeroMode := fun t R => fiberModeEnd_zero t R
+  w0_local := ⟨physical_finrank g hg N, fixed_iff g hg N⟩
+  w1_local := no_opposite_boosts g hg N
+  w2_operator := ⟨SigmaTower.selfAdjoint g hg N, form_eq g hg N⟩
+  w2_spectrum := spectrum_iff g hg N
+  localGap := greatest_gap g hg N
+  w3_local := insertion_not_symmetric N
+  os_time := time_gram g hg N
+  os_profile := no_reflected_limit g hg
+  w4_samples := no_W4_sample_squares g hg N
+  w5_mixed := ⟨by norm_num [Wightman.q, spatialShiftVec_apply, Spacetime.minkowskiSq],
+    mixed_noncommutation g hg N _ _⟩
+  w6_time := response_bound g hg
+  w6_space := spatial_tail g
+  fourPoint := not_diagonal_four_linear g hg N
+  globalGap := fun A => A.finite_gap hg
+  mckayGap := ⟨McKay.dirichlet_spectral_gap, McKay.dirichlet_gap_sharp,
+    fun n => (McKay.raw_bipartite_oscillation n).1, McKay.lazy_variance_tendsto_zero⟩
+  coupledGauge :=
+    ⟨fun E x hx => homHam_gap g hg E N x hx,
+     fun E x hx t ht => homShift_le_local g E N x hx t ht,
+     fun E => ⟨homWightman g hg E N, rfl, (homWightman g hg E N).massGap_pos⟩,
+     frustrated_plaquette_kinetic_pos⟩
+  relativisticBoosts :=
+    ⟨fun γ β hγ hγpos => continuum_opposite_boosts g hg N γ β hγ hγpos,
+     fun _ hE => spectrum_ray_attained g hg hE,
+     fun w hw p t ht => (mixedRelPropagator_os2_and_decay g hg w hw p).2 t ht⟩
+  klAF :=
+    ⟨fun _ hr => klAFKernel_pos g hg hr,
+     fun m t ht c => klAFKernel_os2 g hg m t ht c,
+     fun _ hr => klAFKernel_exp_decay g hg hr,
+     klAFKernel_tendsto_zero g hg,
+     klAFKernel_short_distance_af g hg⟩
+  globalWightman := fun A T hvac hcon hrep =>
+    ⟨A.toWightman hg T hvac hcon hrep, rfl, (A.toWightman hg T hvac hcon hrep).massGap_pos⟩
+  ym4D_lattice_os :=
+    ⟨fun L _ D β h F => ymExpectation4D_gauge_invariant L D β h F,
+     fun L _ D β n b w => ymLatticeSiteCorr_translate_invariant L D β n b w,
+     fun M _ D β F => ym4D_os2_reflection_positive M D β F.fn F.continuous_fn,
+     fun M _ D β => latticeYMVacuum_norm_one M D β⟩
+  os_hierarchy_bridge :=
+    ⟨fun _ hI => Schwinger.not_isGaussian4_of_isInteracting4 hI,
+     fun S_seq S hlim hE0 hE2 hE3 =>
+       Schwinger.subsequential_limit_preserves_os S_seq S hlim hE0 hE2 hE3,
+     fun F => F.satisfiesOS⟩
+  wightman_reconstruction := fun hW =>
+    ⟨Wightman.Reconstruction.wightman_wordGram hW,
+     Wightman.Reconstruction.wightmanVacuum_norm_one hW,
+     Wightman.Reconstruction.wightmanDomain_dense hW,
+     Wightman.Reconstruction.poincareRep_vacuum hW,
+     Wightman.Reconstruction.fieldOp_vacuum_expectation hW,
+     Wightman.Reconstruction.fieldOp_microcausal hW,
+     fun _ hinv => Wightman.Reconstruction.wightmanVacuum_unique hW hinv⟩
+  uv_ir_so4_bridge :=
+    ⟨fun L _ D β n x0 γ hcl => wilsonLoop_npoint_uniform_bound L D β n x0 γ hcl,
+     fun R_rep S_seq S hlim hE1 => subsequential_limit_preserves_E1 R_rep S_seq S hlim hE1,
+     fun nbrs C hC _ hβ0 hβ1 h18 hM distToB hlip v _ hM0 hv hsupp x =>
+       let h := ym4D_strong_coupling_dobrushin_gap nbrs C hC hβ0 hβ1 h18 hM distToB hlip v hM0 hv hsupp x
+       ⟨h.2.1, h.2.2⟩,
+     fun hlam => (quartic_ym_ursell_cumulant_neg hlam).2.2.2.1⟩
+  os_analytic_continuation :=
+    ⟨OSAnalytic.klAFWick_differentiableOn g hg,
+     OSAnalytic.klAFWick_euclidean_eq g,
+     OSAnalytic.klAFWightmanDist_W2 g hg,
+     fun ν _ hsupp f hdisj => OSAnalytic.temperedSpectralDist_W2 ν hsupp f hdisj,
+     fun ν _ hsupp z hz x j₀ => OSAnalytic.tubeWickMulti_differentiableOn_coord ν hsupp z hz x j₀⟩
+
+/-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms sigma_continuum_wightman_facts
+
+end PhysicsTree.Gauge

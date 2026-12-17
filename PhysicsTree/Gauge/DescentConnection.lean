@@ -20,7 +20,9 @@
   carry the same value make the face their commutator. The boundary of two
   adjacent faces is the far face, carried back along the near edge, times the
   near face. A strip of faces has the same shape: its boundary is the product
-  of the faces, each carried back along the bottom to the base corner.
+  of the faces, each carried back along the bottom to the base corner. The
+  core Möbius step, squared, is a `2I` matrix. Its real ratio approaches `φ`
+  by an arbitrarily small defect, while the integer residual stays `±1`.
 -/
 
 import PhysicsTree.Gauge.ContinuumConnection
@@ -1014,6 +1016,130 @@ theorem strip_loop_eq_faces
             (hf f List.mem_cons_self) hb' ht' hf' hlenT' hlenF',
           ih f ts fs (hf f List.mem_cons_self) hb' ht' hf' hlenT' hlenF']
         rfl
+
+theorem fib_ge_one (n : ℕ) (hn : 1 ≤ n) : 1 ≤ fib n := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    cases n with
+    | zero => decide
+    | succ k =>
+      have hk : 1 ≤ k + 1 := by omega
+      have h := ih hk
+      rw [show fib (k + 2) = fib (k + 1) + fib k from rfl]
+      exact le_trans h (Nat.le_add_right _ _)
+
+theorem fib_succ_ge (n : ℕ) (hn : 1 ≤ n) : fib n ≤ fib (n + 1) := by
+  cases n with
+  | zero => omega
+  | succ k =>
+    rw [show fib (k + 2) = fib (k + 1) + fib k from rfl]
+    exact Nat.le_add_right _ _
+
+theorem fib_ratio_ge_one (n : ℕ) (hn : 1 ≤ n) :
+    (1 : ℝ) ≤ (fib (n + 1) : ℝ) / fib n := by
+  have hpos : (0 : ℝ) < fib n := by exact_mod_cast fib_ge_one n hn
+  rw [one_le_div hpos]
+  exact_mod_cast fib_succ_ge n hn
+
+theorem fib_ratio_step (n : ℕ) (hn : 1 ≤ n) :
+    (fib (n + 2) : ℝ) / fib (n + 1) =
+      mobiusReal ((fib (n + 1) : ℝ) / fib n) := by
+  have hn1 : 1 ≤ n + 1 := by omega
+  have hpos : (0 : ℝ) < fib n := by exact_mod_cast fib_ge_one n hn
+  have hpos1 : (0 : ℝ) < fib (n + 1) := by exact_mod_cast fib_ge_one (n + 1) hn1
+  unfold mobiusReal
+  field_simp [hpos.ne', hpos1.ne']
+  norm_cast
+
+theorem mobiusReal_defect {x : ℝ} (hx : 0 < x) :
+    |mobiusReal x - phi| = |x - phi| / (x * phi) := by
+  have hxφ : 0 < x * phi := mul_pos hx phi_pos
+  have hdiff : mobiusReal x - mobiusReal phi = (phi - x) / (x * phi) := by
+    unfold mobiusReal
+    field_simp [hx.ne', phi_ne_zero]
+    ring
+  rw [mobiusReal_fixed_phi] at hdiff
+  rw [hdiff, abs_div, abs_of_pos hxφ, abs_sub_comm]
+
+theorem phi_sub_one_eq_inv : phi - 1 = phi⁻¹ := by
+  field_simp [phi_ne_zero]
+  linarith [phi_sq]
+
+theorem fib_ratio_defect_le (n : ℕ) (hn : 1 ≤ n) :
+    |(fib (n + 1) : ℝ) / fib n - phi| ≤ phi⁻¹ ^ n := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+    simp [fib]
+    rw [abs_sub_comm, abs_of_pos (sub_pos.mpr phi_bounds.1), phi_sub_one_eq_inv]
+  | succ n hn ih =>
+    have hr : 0 < (fib (n + 1) : ℝ) / fib n :=
+      div_pos (by exact_mod_cast fib_ge_one (n + 1) (by omega))
+        (by exact_mod_cast fib_ge_one n hn)
+    have hge := fib_ratio_ge_one n hn
+    have hEq :
+        |(fib (n + 2) : ℝ) / fib (n + 1) - phi| =
+          |(fib (n + 1) : ℝ) / fib n - phi| /
+            (((fib (n + 1) : ℝ) / fib n) * phi) := by
+      rw [fib_ratio_step n hn, mobiusReal_defect hr]
+    have hden : phi ≤ ((fib (n + 1) : ℝ) / fib n) * phi := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hge (le_of_lt phi_pos)
+    have hdiv :
+        |(fib (n + 1) : ℝ) / fib n - phi| / (((fib (n + 1) : ℝ) / fib n) * phi) ≤
+          |(fib (n + 1) : ℝ) / fib n - phi| / phi :=
+      div_le_div_of_nonneg_left (abs_nonneg _) phi_pos hden
+    have hpow :
+        |(fib (n + 1) : ℝ) / fib n - phi| / phi ≤ (phi⁻¹ ^ n) / phi :=
+      div_le_div_of_nonneg_right ih (le_of_lt phi_pos)
+    have hlast : (phi⁻¹ ^ n) / phi = phi⁻¹ ^ (n + 1) := by
+      rw [div_eq_mul_inv, ← pow_succ]
+    calc
+      |(fib (n + 2) : ℝ) / fib (n + 1) - phi|
+          = |(fib (n + 1) : ℝ) / fib n - phi| / (((fib (n + 1) : ℝ) / fib n) * phi) := hEq
+      _ ≤ |(fib (n + 1) : ℝ) / fib n - phi| / phi := hdiv
+      _ ≤ (phi⁻¹ ^ n) / phi := hpow
+      _ = phi⁻¹ ^ (n + 1) := hlast
+
+theorem mobius_ratio_arbitrarily_small :
+    ∀ ε : ℝ, 0 < ε → ∃ n, 1 ≤ n ∧ |(fib (n + 1) : ℝ) / fib n - phi| < ε := by
+  intro ε hε
+  have hρ0 : (0 : ℝ) < phi⁻¹ := inv_pos.mpr phi_pos
+  have hρ : phi⁻¹ < 1 := inv_lt_one_of_one_lt₀ phi_bounds.1
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (x := ε) (y := phi⁻¹) hε hρ
+  refine ⟨max n 1, le_max_right _ _, ?_⟩
+  have hle := fib_ratio_defect_le (max n 1) (le_max_right _ _)
+  have hpow : phi⁻¹ ^ (max n 1) < ε := by
+    have hmono : phi⁻¹ ^ (max n 1) ≤ phi⁻¹ ^ n :=
+      pow_le_pow_of_le_one (le_of_lt hρ0) (le_of_lt hρ) (le_max_left _ _)
+    exact lt_of_le_of_lt hmono hn
+  exact lt_of_le_of_lt hle hpow
+
+theorem mobius_orbit_misses_fixed_ray (n : ℕ) :
+    goldenResidual (mobiusIter n mobiusSeed) = negOnePow (n + 1) ∧
+      goldenResidual (mobiusIter n mobiusSeed) ≠ 0 := by
+  refine ⟨mobius_alternating_residual n, ?_⟩
+  rw [mobius_alternating_residual]
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    simpa [negOnePow] using neg_ne_zero.mpr ih
+
+theorem mobius_square_in_2I :
+    matPowZ matSigmaZ 2 = ⟨2, 1, 1, 1⟩ ∧
+      matDetZ (matPowZ matSigmaZ 2) = 1 ∧
+      (⟨2, 1, 1, 1⟩ : Mat2F5) ∈ binaryIcosahedral2I := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [matPowZ_sigma 1]
+    simp [fibZ]
+  · rw [matPowZ_sigma 1]
+    simp [fibZ, matDetZ]
+  · decide
+
+theorem mobius_square_acts_as_two_steps :
+    mobiusIter 2 mobiusSeed = mobiusStep (mobiusStep mobiusSeed) ∧
+      mobiusStep (mobiusStep mobiusSeed) = ⟨3, 2⟩ := by
+  refine ⟨rfl, ?_⟩
+  simp [mobiusStep, mobiusSeed]
 
 end PhysicsTree.Gauge
 
