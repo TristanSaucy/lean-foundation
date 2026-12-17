@@ -17,6 +17,7 @@ import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
 import PhysicsTree.Gauge.YangMillsMasterClosure
 import PhysicsTree.Gauge.ConstructiveQFTResummation
 import PhysicsTree.Gauge.CellCoupledPolymer4D
+import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -477,6 +478,52 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  continuum_nonabelian_spectral_4d :
+    ((∀ {N : ℕ} (U : Matrix.specialUnitaryGroup (Fin N) ℂ) (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ),
+        0 ≤ ContinuumNonAbelianSpectral4D.ymQuarticPotential A ∧
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential (fun μ => U.1 * A μ * U.1.conjTranspose) =
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ {N : ℕ} (R : Matrix (Fin 4) (Fin 4) ℝ), R.transpose * R = 1 →
+        ∀ A : Fin 4 → Matrix (Fin N) (Fin N) ℂ,
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (ContinuumNonAbelianSpectral4D.o4RotateGauge R A) =
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ A : Fin 4 → Matrix (Fin 1) (Fin 1) ℂ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential A = 0) ∧
+     (∀ {N : ℕ}, 2 ≤ N → ∃ A : Fin 4 → Matrix (Fin N) (Fin N) ℂ,
+        (∀ μ, (A μ).conjTranspose = -A μ ∧ Matrix.trace (A μ) = 0) ∧
+        0 < ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ A : Fin 4 → Fin 3 → ℝ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => ContinuumNonAbelianSpectral4D.pauliEmbed (A μ)) =
+          (1 / 8 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ c : Fin 3,
+            (ContinuumNonAbelianSpectral4D.cross3 (A μ) (A ν) c) ^ 2)) ∧
+    (ContinuumNonAbelianSpectral4D.commUrsell4 0 = 0 ∧
+     Filter.Tendsto (fun lam : ℝ => ContinuumNonAbelianSpectral4D.commUrsell4 lam / lam)
+       (nhdsWithin 0 (Set.Ioi 0)) (nhds (-(3 / 2 : ℝ))) ∧
+     ∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+       ContinuumNonAbelianSpectral4D.commUrsell4 lam < 0) ∧
+    ((∀ Λ : ℝ, sigmaCasimirMassGap g < Λ →
+        0 < ContinuumNonAbelianSpectral4D.ymRunningCoupling g Λ) ∧
+     Filter.Tendsto (ContinuumNonAbelianSpectral4D.ymRunningCoupling g) Filter.atTop (nhds 0)) ∧
+    (∃ (r : ℝ) (_hr : 0 < r) (lam₀ : ℝ) (_hlam₀ : 0 < lam₀), ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S := ContinuumNonAbelianSpectral4D.continuumCommutatorField4D lam
+        (ConstructiveQFTResummation.ballMeasure4D r)
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ (L : ContinuumNonAbelianSpectral4D.PureContinuumSpectralYMLimit g hg),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -596,6 +643,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     ConstructiveQFTResummation.constructive_qft_resummation_master g hg
   cell_coupled_polymer_4d :=
     CellCoupledPolymer4D.cell_coupled_polymer_4d_master g hg
+  continuum_nonabelian_spectral_4d :=
+    ContinuumNonAbelianSpectral4D.continuum_nonabelian_spectral_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
