@@ -7,10 +7,15 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+concurrency:
+  group: lean-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tier0-paranoid-kernels:
     name: Tier 0 Zero-Axiom, Comparator & Paranoid Kernels
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -72,6 +77,7 @@ jobs:
   tier1-physicstree:
     name: Tier 1 PhysicsTree (Mathlib v4.36.0 & Kernel Replay)
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -99,17 +105,24 @@ jobs:
           lake exe physics-report
           lake env lean Main.lean
 
-      - name: Add swap for the large kernel replay
+      - name: Add a small swap backstop
         run: |
           df -h
           free -h
-          sudo fallocate -l 10G /mnt/ci-swap
+          # /swapfile is the runner's own swap (fallocate there returns "Text file busy").
+          # A 10G swap turned the continuum con-leche run into a thrash that never
+          # finished. Four gigabytes is only a backstop; the replay itself uses one job.
+          sudo sysctl -w vm.swappiness=10
+          sudo swapoff /mnt/ci-swap 2>/dev/null || true
+          sudo rm -f /mnt/ci-swap
+          sudo fallocate -l 4G /mnt/ci-swap
           sudo chmod 600 /mnt/ci-swap
           sudo mkswap /mnt/ci-swap
           sudo swapon /mnt/ci-swap
           free -h
 
-      - name: Export, 6-kernel replay, lake comparator, and con-agua
+      - name: Export and replay the frozen Tier 1 theorems
+        timeout-minutes: 25
         run: |
           TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
           export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
@@ -140,26 +153,68 @@ jobs:
           ls -lh physicstree.ndjson
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
-            echo "Running lake check and lake comparator inside bubblewrap..."
+            echo "Running lake check inside bubblewrap..."
           else
             SANDBOX=(--inadvisably-no-sandbox)
             echo "Runner host restricts nested userns; running without the nested sandbox..."
           fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=physicstree.ndjson
+
+      - name: Compare the frozen Tier 1 challenge
+        timeout-minutes: 20
+        run: |
+          TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
+          export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
+          ulimit -s unlimited || true
           gzip -dc challenge/physicstree.ndjson.gz > physicstree-challenge.ndjson
           python3 -c 'import hashlib,pathlib; d=hashlib.sha256(pathlib.Path("challenge/physicstree.ndjson.gz").read_bytes()).hexdigest().upper(); pinned="80B4108947E78437631190BB216B45D1557CA44E57AB0EC389775BADF5F0CA5B"; assert d==pinned, d; print("frozen tier1 challenge", d)'
-          lake comparator --config comparator/tier1.json --paranoid "${SANDBOX[@]}" \
+          if bwrap --ro-bind / / true 2>/dev/null; then
+            SANDBOX=()
+            echo "Running lake comparator inside bubblewrap..."
+          else
+            SANDBOX=(--inadvisably-no-sandbox)
+            echo "Runner host restricts nested userns; running without the nested sandbox..."
+          fi
+          # The fresh export was just replayed by every checker. The comparator
+          # still diffs it against the frozen file and runs Lean's kernel.
+          # `--paranoid` would run con-leche a second time on the same bytes.
+          lake comparator --config comparator/tier1.json "${SANDBOX[@]}" \
             --challenge-from-export=physicstree-challenge.ndjson \
             --solution-from-export=physicstree.ndjson
           chmod +x scripts/con-agua.sh
           ./scripts/con-agua.sh "$PWD/physicstree.ndjson" "$PWD/physicstree-challenge.ndjson"
-          # Kernel-check the full σ-continuum / 4D Yang-Mills / OS II / W0-W6 reconstruction bundle.
+          rm -f physicstree.ndjson physicstree-challenge.ndjson
+          df -h
+
+      - name: Replay sigma continuum facts
+        timeout-minutes: 35
+        run: |
+          TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
+          export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
+          ulimit -s unlimited || true
+          # One-job con-leche / con-ron. lake check --paranoid uses their
+          # default thread count, which is what wedged this export.
           lake env leanexport PhysicsTree.Gauge.SigmaContinuumWightman -- \
             PhysicsTree.Gauge.sigma_continuum_wightman_facts \
             propext Classical.choice Quot.sound \
             > sigma-continuum-wightman.ndjson
           ls -lh sigma-continuum-wightman.ndjson
-          lake check --paranoid "${SANDBOX[@]}" --from-export=sigma-continuum-wightman.ndjson
+          chmod +x scripts/replay-export.sh
+          ./scripts/replay-export.sh "$PWD/sigma-continuum-wightman.ndjson"
+          if bwrap --ro-bind / / true 2>/dev/null; then
+            SANDBOX=()
+          else
+            SANDBOX=(--inadvisably-no-sandbox)
+          fi
+          lake check "${SANDBOX[@]}" --from-export=sigma-continuum-wightman.ndjson
+          rm -f sigma-continuum-wightman.ndjson
+
+      - name: Replay the super-clay record
+        timeout-minutes: 20
+        run: |
+          TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
+          export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
+          ulimit -s unlimited || true
           # The super record names `plaquetteHolonomy`, which the Wilson module
           # already defines, so it stays out of the PhysicsTree umbrella.
           lake build PhysicsTree.Gauge.SuperClay
@@ -167,4 +222,11 @@ jobs:
             PhysicsTree.Gauge.sigma_tower_closes_super_clay \
             propext Classical.choice Quot.sound \
             > superclay.ndjson
+          ls -lh superclay.ndjson
+          if bwrap --ro-bind / / true 2>/dev/null; then
+            SANDBOX=()
+          else
+            SANDBOX=(--inadvisably-no-sandbox)
+          fi
           lake check --paranoid "${SANDBOX[@]}" --from-export=superclay.ndjson
+          rm -f superclay.ndjson
