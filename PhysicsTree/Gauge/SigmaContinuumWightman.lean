@@ -12,6 +12,7 @@ import PhysicsTree.Gauge.WightmanReconstruction
 import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
+import PhysicsTree.Gauge.RouteAgnosticClayFrontier
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -325,6 +326,26 @@ structure SigmaContinuumFacts : Prop where
       ConvexOn ℝ Set.univ (fun β : ℝ => NonAbelian4D.freeEnergyDensity4D L D β) ∧
       ∀ {β₁ β₂ : ℝ}, β₁ ≤ β₂ →
         NonAbelian4D.ymMeanAction4D L D β₂ ≤ NonAbelian4D.ymMeanAction4D L D β₁)
+  route_agnostic_frontier :
+    (∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+      {R_rep : Schwinger.so4 →* (V ≃ₗ[ℝ] V)} {L_rep : Wightman.lorentz →* (V ≃ₗ[ℝ] V)}
+      (F : ContinuumClay.ContinuumClayFrontier g V R_rep L_rep),
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1) ∧
+    (Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) ContinuumClay.vacFamily ∧
+     Wightman.Satisfies (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) ContinuumClay.vacFamily ∧
+     (∀ Δ : ℝ, 0 < Δ → ContinuumClay.WightmanHasMassGap ContinuumClay.vacFamily Δ) ∧
+     Schwinger.IsGaussian4 ContinuumClay.vacFamily) ∧
+    (let S := ContinuumClay.gaussian4DMassiveSchwinger (sigmaCasimirMassGap g) (sigmaCasimirMassGap_pos g hg)
+     Schwinger.E0 S ∧ Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧ Schwinger.E3 S ∧
+     (∃ f : Wightman.Test 1, 0 < (S 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
+     Schwinger.IsGaussian4 S ∧ ¬ Schwinger.IsInteracting4 S) ∧
+    (let W := ContinuumClay.klAFGaussianWightman g hg
+     Wightman.W0 W ∧ Wightman.W1 (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) W ∧
+     Wightman.W2 W ∧ ContinuumClay.WightmanHasMassGap W (sigmaCasimirMassGap g) ∧ Wightman.W3 W ∧
+     (∃ f : Wightman.Test 1, 0 < (W 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
+     Schwinger.IsGaussian4 W ∧ ¬ Schwinger.IsInteracting4 W)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -422,6 +443,16 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
      fun L _ D =>
        ⟨NonAbelian4D.ym4D_freeEnergyDensity_convex L D,
         fun hβ => NonAbelian4D.ym4D_mean_action_antitone L D hβ⟩⟩
+  route_agnostic_frontier :=
+    ⟨fun F =>
+       let h := F.reconstructFullQFT
+       ⟨h.2.1, h.2.2.1, h.2.2.2.2.1⟩,
+     ⟨ContinuumClay.vacFamily_satisfiesOS,
+      ContinuumClay.vacFamily_wightman_and_gap.1,
+      ContinuumClay.vacFamily_wightman_and_gap.2,
+      ContinuumClay.vacFamily_isGaussian4.1⟩,
+     ContinuumClay.gaussian4DMassiveSchwinger_benchmark (sigmaCasimirMassGap_pos g hg),
+     ContinuumClay.klAFGaussianWightman_benchmark g hg⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
