@@ -24,6 +24,7 @@ import PhysicsTree.Gauge.GoldenShellRGClosure
 import PhysicsTree.Gauge.SUNPathIntegral4D
 import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
 import PhysicsTree.Gauge.SUNSpacetimeField4D
+import PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -839,6 +840,79 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  coupled_sun_spacetime_action_4d :
+    (∀ (N : ℕ) (hN : 2 ≤ N),
+      IsEmpty (SUNCylinderThermodynamicLimit.SUNShellContinuumLimit g hg N hN) ∧
+      IsEmpty (SUNSpacetimeField4D.SUNMultiLoopShellRenormClosure g hg N hN)) ∧
+    (∀ {N : ℕ} (_hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀),
+      let S₀ := SUNSpacetimeField4D.sunSpacetimeShellSchwinger4D g hg Λ₀ hΛ₀ 0
+      Schwinger.E0 S₀ ∧ Schwinger.E0Prime S₀ ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S₀ ∧
+      Schwinger.E3 S₀ ∧ Schwinger.E4 S₀ ∧
+      (Schwinger.ursell4FromValues
+        (S₀ 4 (fun _ => 1) SUNSpacetimeField4D.posBump4)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)).re < 0) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (L : CoupledSUNSpacetimeAction4D.RepairedSUNShellContinuumLimit g hg N hN),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1) ∧
+    (∀ {N M : ℕ} (hN : 2 ≤ N) (hM : 2 ≤ M) (g_ym : ℝ) {ξ : ℝ} (_hξ : 0 < ξ)
+      (E : ℕ → ℝ) (hE : ∀ k, 0 < E k),
+      let D := CoupledSUNSpacetimeAction4D.sunGaussianModeFamily E hE M
+      let E_gf : Fin M → ℝ := fun k => E k.val
+      (∀ c : ℝ, ∀ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMActionUnit4D D.ψ (c • A) =
+          c ^ 2 * CoupledSUNSpacetimeAction4D.coupledYMQ2 D.ψ A +
+          c ^ 3 * CoupledSUNSpacetimeAction4D.coupledYMQ3 D.ψ A +
+          c ^ 4 * CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A ∧
+        0 ≤ CoupledSUNSpacetimeAction4D.coupledYMActionUnit4D D.ψ A) ∧
+      Continuous (CoupledSUNSpacetimeAction4D.coupledYMAction4D (N := N) g_ym D.ψ) ∧
+      (∃ A₀ A₁ : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A₀ = 0 ∧
+        CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A₁ = 0 ∧
+        0 < CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ (A₀ + A₁)) ∧
+      (∃ A_cub : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ3
+          (CoupledSUNSpacetimeAction4D.gaussianHermiteModeFamily M).ψ A_cub ≠ 0 ∧
+        0 < CoupledSUNSpacetimeAction4D.coupledYMQ3
+          (CoupledSUNSpacetimeAction4D.gaussianHermiteModeFamily M).ψ A_cub) ∧
+      (0 < CoupledSUNSpacetimeAction4D.coupledSUNPartition4D (N := N) g_ym ξ E_gf D.ψ ∧
+       MeasureTheory.IsProbabilityMeasure
+         (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D (N := N) g_ym ξ E_gf D.ψ) ∧
+       (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+         MeasureTheory.MeasurePreserving
+           (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)) ∧
+       (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+         MeasureTheory.MeasurePreserving
+           (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ))) ∧
+      (∀ (U : ℝ → Matrix.specialUnitaryGroup (Fin N) ℂ)
+         (F : SUNPathIntegral4D.SUNCylinderConfig N M → ℝ) (t : ℝ),
+        deriv (fun s : ℝ => ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+          F (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A)
+          ∂(CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)) t = 0) ∧
+      (let i0 : Fin N := ⟨0, by omega⟩
+       let i1 : Fin N := ⟨1, by omega⟩
+       let k0 : Fin M := ⟨0, by omega⟩
+       let δF : SUNPathIntegral4D.SUNCylinderConfig N M → ℝ := fun A =>
+         -2 * Real.exp (-‖A‖ ^ 2) * (SUNPathIntegral4D.suToMat (A (k0, 0)) i0 i1).im
+       (∃ A_w : SUNPathIntegral4D.SUNCylinderConfig N M, δF A_w ≠ 0) ∧
+       ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M, δF A
+         ∂(CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ) = 0))
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -972,6 +1046,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     SUNCylinderThermodynamicLimit.sun_cylinder_thermodynamic_limit_master g hg
   sun_spacetime_field_4d :=
     SUNSpacetimeField4D.sun_spacetime_field_4d_master g hg
+  coupled_sun_spacetime_action_4d :=
+    CoupledSUNSpacetimeAction4D.coupled_sun_spacetime_action_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

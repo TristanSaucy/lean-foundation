@@ -246,6 +246,9 @@ jobs:
           replay_one PhysicsTree.Gauge.SUNSpacetimeField4D \
             PhysicsTree.Gauge.SUNSpacetimeField4D.sun_spacetime_field_4d_master \
             sun-spacetime-field-4d.ndjson
+          replay_one PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D \
+            PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D.coupled_sun_spacetime_action_4d_master \
+            coupled-sun-spacetime-action-4d.ndjson
 
       - name: Replay the super-clay record
         timeout-minutes: 20
