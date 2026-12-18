@@ -696,6 +696,7 @@ theorem vacFamily_satisfiesOS :
   normalized := fun f => schwartzEval0_apply f
   linear_growth := by
     refine ⟨1, 0, 0, 0, zero_lt_one, le_rfl, fun n v f => ?_⟩
+    rw [Schwinger.osSchwartzNorm_zero_zero]
     by_cases hn : n = 0
     · rw [vacFamily_apply_zero hn]
       subst hn

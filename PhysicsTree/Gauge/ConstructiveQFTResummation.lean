@@ -353,7 +353,7 @@ theorem nonPerturbativeQuarticField4D_E0Prime {lam : ℝ} (hlam : 0 < lam)
   have hC0_ge1 : 1 ≤ C0 := le_max_left _ _
   have hC_ge1 : 1 ≤ C := le_max_left _ _
   refine ⟨C, 1, 0, 0, by linarith, by norm_num, fun n v f => ?_⟩
-  rw [Real.rpow_one]
+  rw [Real.rpow_one, Schwinger.osSchwartzNorm_zero_zero]
   cases n with
   | zero =>
     rw [nonPerturbativeQuarticField4D_apply_zero, pow_zero, Nat.factorial_zero, Nat.cast_one,
@@ -1385,7 +1385,7 @@ theorem polymer_bound_implies_E0Prime {V : Type} [NormedAddCommGroup V] [NormedS
     (hpoly : ∀ j : ℕ, 1 ≤ j → u j ≤ (Nat.factorial (j - 1) : ℝ) * R ^ j)
     (hdom : ∀ (n : ℕ) (v : Fin n → V) (f : Test n),
       ‖S n v f‖ ≤ schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) *
-        (SchwartzMap.seminorm ℝ k l f)) :
+        (Schwinger.osSchwartzNorm k l f)) :
     Schwinger.E0Prime S := by
   let C : ℝ := max 1 (2 * R)
   refine ⟨C, 1, k, l, by positivity, by norm_num, fun n v f => ?_⟩
@@ -1398,11 +1398,11 @@ theorem polymer_bound_implies_E0Prime {V : Type} [NormedAddCommGroup V] [NormedS
       _ ≤ (Nat.factorial n : ℝ) * C ^ n := mul_le_mul_of_nonneg_left hC (Nat.cast_nonneg _)
       _ = C ^ n * (Nat.factorial n : ℝ) := mul_comm _ _
   have hv_nn : 0 ≤ ∏ i : Fin n, ‖v i‖ := Finset.prod_nonneg fun _ _ => norm_nonneg _
-  have hsem_nn : 0 ≤ SchwartzMap.seminorm ℝ k l f := apply_nonneg _ _
+  have hsem_nn : 0 ≤ Schwinger.osSchwartzNorm k l f := Schwinger.osSchwartzNorm_nonneg k l f
   calc
     ‖S n v f‖
-        ≤ schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) * SchwartzMap.seminorm ℝ k l f := hdom n v f
-    _ ≤ (C ^ n * (Nat.factorial n : ℝ)) * (∏ i : Fin n, ‖v i‖) * SchwartzMap.seminorm ℝ k l f :=
+        ≤ schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) * Schwinger.osSchwartzNorm k l f := hdom n v f
+    _ ≤ (C ^ n * (Nat.factorial n : ℝ)) * (∏ i : Fin n, ‖v i‖) * Schwinger.osSchwartzNorm k l f :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hfac_bound hv_nn) hsem_nn
 
 /-- **Theorem CQFT-2b — Polymer Exponential Decay Forces Exact Spatial Cluster Factorization (`E4` / `W6`)**:
@@ -1709,7 +1709,7 @@ structure PolymerResummedFrontierBridge (g : CartanFamily) (hg : isValidCompactS
   hpoly : ∀ j : ℕ, 1 ≤ j → u j ≤ (Nat.factorial (j - 1) : ℝ) * R ^ j
   hS_dom : ∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
     ‖S_seq m n v f‖ ≤ schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) *
-      (SchwartzMap.seminorm ℝ kSem lSem f)
+      (Schwinger.osSchwartzNorm kSem lSem f)
   hS_E4 : Schwinger.E4 S
   -- Minkowski UV-regulated sequence + uniform negative quartic margin!
   W_seq : ℕ → Wightman.Family ℝ
@@ -1775,7 +1775,7 @@ def PolymerResummedFrontierBridge.toTrueYMFrontier {g : CartanFamily}
       (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) :=
   have hS_dom_lim : ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
       ‖B.S n v f‖ ≤ schwingerFromCumulants B.u n * (∏ i : Fin n, ‖v i‖) *
-        (SchwartzMap.seminorm ℝ B.kSem B.lSem f) := fun n v f =>
+        (Schwinger.osSchwartzNorm B.kSem B.lSem f) := fun n v f =>
     le_of_tendsto (continuous_norm.continuousAt.tendsto.comp (B.hS_lim n v f))
       (Eventually.of_forall fun m => B.hS_dom m n v f)
   have hE0' : Schwinger.E0Prime B.S :=

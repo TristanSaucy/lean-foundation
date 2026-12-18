@@ -1374,7 +1374,8 @@ theorem continuumCommutatorField4D_master :
     have hM0 : 0 ≤ M := ENNReal.toReal_nonneg
     refine ⟨Cm * (M + 1), 1, 0, 0, by positivity, zero_le_one, fun n v f => ?_⟩
     rw [continuumCommutatorField4D_apply_all hl0.le, norm_mul, norm_mul, Complex.norm_real,
-        Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, Finset.abs_prod, Real.rpow_one]
+        Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, Finset.abs_prod, Real.rpow_one,
+        Schwinger.osSchwartzNorm_zero_zero]
     have hprod_v : (∏ i : Fin n, |v i|) = ∏ i : Fin n, ‖v i‖ := rfl
     rw [hprod_v]
     have hI := piPointsIntegralCLM_norm_le (ballMeasure4D r) n f
@@ -1993,7 +1994,7 @@ structure PureContinuumSpectralYMLimit (g : CartanFamily) (hg : isValidCompactSi
   hpoly : ∀ j : ℕ, 1 ≤ j → u j ≤ (Nat.factorial (j - 1) : ℝ) * R ^ j
   hS_dom : ∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
     ‖S_seq m n v f‖ ≤ schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) *
-      (SchwartzMap.seminorm ℝ kSem lSem f)
+      (Schwinger.osSchwartzNorm kSem lSem f)
   hS_E4 : Schwinger.E4 S
   -- Pure-continuum gapped spectral measure family `ν` (automatically proves `W0, W1, W2, gap, W3`!)
   ν : (n : ℕ) → Measure (Points n)
@@ -2058,7 +2059,7 @@ def PureContinuumSpectralYMLimit.toTrueYMFrontier {g : CartanFamily}
       (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) L.S_seq L.S L.hS_lim L.hS_E0 L.hS_E1 L.hS_E3 L.hS_E2_asymp
   let hS_dom_lim : ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
       ‖L.S n v f‖ ≤ schwingerFromCumulants L.u n * (∏ i : Fin n, ‖v i‖) *
-        (SchwartzMap.seminorm ℝ L.kSem L.lSem f) := fun n v f =>
+        (Schwinger.osSchwartzNorm L.kSem L.lSem f) := fun n v f =>
     le_of_tendsto (L.hS_lim n v f).norm (Eventually.of_forall fun m => L.hS_dom m n v f)
   let hE0' : Schwinger.E0Prime L.S :=
     polymer_bound_implies_E0Prime L.S L.u L.hR L.kSem L.lSem L.hu0 L.hpoly hS_dom_lim

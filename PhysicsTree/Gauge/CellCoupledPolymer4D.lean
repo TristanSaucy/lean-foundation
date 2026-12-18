@@ -614,7 +614,7 @@ theorem cellCoupled_E0Prime {ι : Type*} [Fintype ι] {K : ι → ι → ℝ} {c
   have hC0_ge1 : 1 ≤ C0 := le_max_left _ _
   have hC_pos : 0 < C := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   refine ⟨C, 1, 0, 0, hC_pos, by norm_num, fun n v f => ?_⟩
-  rw [Real.rpow_one]
+  rw [Real.rpow_one, Schwinger.osSchwartzNorm_zero_zero]
   cases n with
   | zero =>
     rw [cellCoupledSchwinger4D_apply_zero, pow_zero, Nat.factorial_zero, Nat.cast_one,
@@ -2676,7 +2676,7 @@ structure CellRefinementContinuumLimit (g : CartanFamily) (hg : isValidCompactSi
   hS_dom_unif : ∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
     letI := fin m; letI := dec m; letI := μfin m
     ‖cellCoupledSchwinger4D (massiveCellMatrix g (z m) (κ m)) (lam m) (μs m) n v f‖ ≤
-      schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) * (SchwartzMap.seminorm ℝ kSem lSem f)
+      schwingerFromCumulants u n * (∏ i : Fin n, ‖v i‖) * (Schwinger.osSchwartzNorm kSem lSem f)
   hS_E4 : Schwinger.E4 S
   -- Minkowskian continuation & uniform negative quartic margin:
   W_seq : ℕ → Wightman.Family ℝ

@@ -50,6 +50,7 @@ import PhysicsTree.Gauge.ConstructiveQFTResummation
 import PhysicsTree.Gauge.CellCoupledPolymer4D
 import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
 import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
+import PhysicsTree.Gauge.GoldenShellYMSequence4D
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree

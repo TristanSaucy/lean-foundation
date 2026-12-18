@@ -156,9 +156,9 @@ theorem kam_diophantine_shell_bound {α C_n : ℝ} (hC : 0 ≤ C_n)
   exact hdiv.trans (mul_le_mul_of_nonneg_left hprod (mul_nonneg hs5.le hC))
 
 /-- Constructs a continuous linear tempered distribution `Test n →L[ℂ] ℂ` from any `ℂ`-linear map
-bounded by a single Schwartz seminorm `C * SchwartzMap.seminorm ℝ r₀ s₀ f`. -/
+bounded by the canonical OS II Schwartz seminorm `C * Schwinger.osSchwartzNorm r₀ s₀ f`. -/
 def schwartz_clm_of_seminorm_bound {n r₀ s₀ : ℕ} (L : Test n →ₗ[ℂ] ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ f : Test n, ‖L f‖ ≤ C * SchwartzMap.seminorm ℝ r₀ s₀ f) :
+    (hb : ∀ f : Test n, ‖L f‖ ≤ C * Schwinger.osSchwartzNorm r₀ s₀ f) :
     Test n →L[ℂ] ℂ :=
   { toLinearMap := L
     cont := by
@@ -166,10 +166,7 @@ def schwartz_clm_of_seminorm_bound {n r₀ s₀ : ℕ} (L : Test n →ₗ[ℂ] �
       have hbd : Seminorm.IsBounded (schwartzSeminormFamily ℝ (Points n) ℂ)
           (fun _ : Unit => normSeminorm ℝ ℂ) (L.restrictScalars ℝ) := by
         intro _
-        refine ⟨{(r₀, s₀)}, ⟨C, hC⟩, fun f => ?_⟩
-        change ‖L f‖ ≤ (⟨C, hC⟩ : ℝ≥0) • (({(r₀, s₀)} : Finset (ℕ × ℕ)).sup
-          (schwartzSeminormFamily ℝ (Points n) ℂ)) f
-        rw [Finset.sup_singleton]
+        refine ⟨Finset.range (r₀ * n + 1) ×ˢ Finset.range (s₀ * n + 1), ⟨C, hC⟩, fun f => ?_⟩
         exact hb f
       exact WithSeminorms.continuous_of_isBounded hw (norm_withSeminorms ℝ ℂ)
         (L.restrictScalars ℝ) hbd }
@@ -223,22 +220,22 @@ theorem golden_shell_cauchy_and_E0Prime
     {r₀ s₀ : ℕ}
     (hIR_E0' : ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
       ‖S_seq 0 n v f‖ ≤ C₀ ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ r₀ s₀ f)
+        Schwinger.osSchwartzNorm r₀ s₀ f)
     (hshell_inc : ∀ (k n : ℕ) (v : Fin n → ℝ) (f : Test n),
       ‖S_seq (k + 1) n v f - S_seq k n v f‖ ≤
         A ^ n * (Nat.factorial n : ℝ) ^ β * phi ^ (-(α * (k : ℝ))) * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ r₀ s₀ f) :
+        Schwinger.osSchwartzNorm r₀ s₀ f) :
     ∃ S : Schwinger.Family ℝ,
       (∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
         Tendsto (fun m => S_seq m n v f) atTop (nhds (S n v f))) ∧
       (∀ (N M n : ℕ) (v : Fin n → ℝ) (f : Test n), N ≤ M →
         ‖S_seq M n v f - S_seq N n v f‖ ≤
           A ^ n * (Nat.factorial n : ℝ) ^ β * (phi ^ (-α)) ^ N * (1 - phi ^ (-α))⁻¹ *
-            (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f) ∧
+            (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f) ∧
       Schwinger.E0 S ∧
       (∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
         ‖S n v f‖ ≤ (max C₀ A * (1 + (1 - phi ^ (-α))⁻¹)) ^ n *
-          (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f) ∧
+          (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f) ∧
       Schwinger.E0Prime S := by
   have hr_pos : 0 < phi ^ (-α) := phi_rpow_neg_pos α
   have hr_lt1 : phi ^ (-α) < 1 := phi_rpow_neg_lt_one hα
@@ -246,7 +243,7 @@ theorem golden_shell_cauchy_and_E0Prime
   have htail (N M n : ℕ) (v : Fin n → ℝ) (f : Test n) (hNM : N ≤ M) :
       ‖S_seq M n v f - S_seq N n v f‖ ≤
         A ^ n * (Nat.factorial n : ℝ) ^ β * (phi ^ (-α)) ^ N * (1 - phi ^ (-α))⁻¹ *
-          (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f := by
+          (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f := by
     have htele : S_seq M n v f - S_seq N n v f =
         ∑ k ∈ Finset.Ico N M, (S_seq (k + 1) n v f - S_seq k n v f) :=
       (Finset.sum_Ico_sub (f := fun k => S_seq k n v f) hNM).symm
@@ -255,34 +252,34 @@ theorem golden_shell_cauchy_and_E0Prime
       (Finset.sum_le_sum fun k _ => hshell_inc k n v f)
     have hfac : (∑ k ∈ Finset.Ico N M,
         A ^ n * (Nat.factorial n : ℝ) ^ β * phi ^ (-(α * (k : ℝ))) * (∏ i, ‖v i‖) *
-          SchwartzMap.seminorm ℝ r₀ s₀ f) =
-        (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f) *
+          Schwinger.osSchwartzNorm r₀ s₀ f) =
+        (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f) *
           ∑ k ∈ Finset.Ico N M, phi ^ (-(α * (k : ℝ))) := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [hfac] at h1
-    have hnn : 0 ≤ A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f :=
+    have hnn : 0 ≤ A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f :=
       mul_nonneg (mul_nonneg (mul_nonneg (pow_nonneg hA.le n)
         (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-        (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (apply_nonneg _ _)
+        (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (Schwinger.osSchwartzNorm_nonneg _ _ _)
     calc
       ‖∑ k ∈ Finset.Ico N M, (S_seq (k + 1) n v f - S_seq k n v f)‖
-          ≤ (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f) *
+          ≤ (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f) *
               ∑ k ∈ Finset.Ico N M, phi ^ (-(α * (k : ℝ))) := h1
-      _ ≤ (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f) *
+      _ ≤ (A ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f) *
             ((phi ^ (-α)) ^ N * (1 - phi ^ (-α))⁻¹) :=
             mul_le_mul_of_nonneg_left (geom_phi_tail_bound hα) hnn
       _ = A ^ n * (Nat.factorial n : ℝ) ^ β * (phi ^ (-α)) ^ N * (1 - phi ^ (-α))⁻¹ *
-            (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f := by ring
+            (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f := by ring
   -- Pointwise Cauchy convergence in complete space `ℂ`!
   have hcauchy (n : ℕ) (v : Fin n → ℝ) (f : Test n) :
       ∃ z : ℂ, Tendsto (fun m => S_seq m n v f) atTop (nhds z) := by
     refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff.mpr fun ε hε => ?_)
     let K : ℝ := A ^ n * (Nat.factorial n : ℝ) ^ β * (1 - phi ^ (-α))⁻¹ *
-      (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f
+      (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f
     have hK_nn : 0 ≤ K := mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (pow_nonneg hA.le n)
       (Real.rpow_nonneg (Nat.cast_nonneg _) _)) hinv_pos.le)
-      (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (apply_nonneg _ _)
+      (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (Schwinger.osSchwartzNorm_nonneg _ _ _)
     have hlim0 : Tendsto (fun N : ℕ => K * (phi ^ (-α)) ^ N) atTop (nhds 0) := by
       simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr_pos.le hr_lt1).const_mul K
     rcases (hlim0.eventually (Iio_mem_nhds hε)).exists_forall_of_atTop with ⟨N₀, hN₀⟩
@@ -307,7 +304,7 @@ theorem golden_shell_cauchy_and_E0Prime
   have hAtot_pos : 0 < A_tot := mul_pos (lt_of_lt_of_le hC₀ (le_max_left _ _)) (by linarith)
   have hAtot_bound (n : ℕ) (v : Fin n → ℝ) (f : Test n) :
       ‖limVal n v f‖ ≤ A_tot ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ r₀ s₀ f := by
+        Schwinger.osSchwartzNorm r₀ s₀ f := by
     cases n with
     | zero =>
       have h0 : limVal 0 v f = S_seq 0 0 v f := by
@@ -323,7 +320,7 @@ theorem golden_shell_cauchy_and_E0Prime
     | succ m' =>
       have hfin (m : ℕ) :
           ‖S_seq m (m' + 1) v f‖ ≤ A_tot ^ (m' + 1) * (Nat.factorial (m' + 1) : ℝ) ^ β *
-            (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ r₀ s₀ f := by
+            (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm r₀ s₀ f := by
         have htri : ‖S_seq m (m' + 1) v f‖ ≤
             ‖S_seq 0 (m' + 1) v f‖ + ‖S_seq m (m' + 1) v f - S_seq 0 (m' + 1) v f‖ := by
           simpa using norm_le_insert' (S_seq m (m' + 1) v f) (S_seq 0 (m' + 1) v f)
@@ -350,19 +347,19 @@ theorem golden_shell_cauchy_and_E0Prime
             _ ≤ (max C₀ A) ^ (m' + 1) * (1 + (1 - phi ^ (-α))⁻¹) ^ (m' + 1) :=
                   mul_le_mul_of_nonneg_left hfactor (pow_nonneg (lt_of_lt_of_le hC₀ (le_max_left _ _)).le _)
         have hcommon_nn : 0 ≤ (Nat.factorial (m' + 1) : ℝ) ^ β * (∏ i, ‖v i‖) *
-            SchwartzMap.seminorm ℝ r₀ s₀ f :=
+            Schwinger.osSchwartzNorm r₀ s₀ f :=
           mul_nonneg (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-            (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (apply_nonneg _ _)
+            (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (Schwinger.osSchwartzNorm_nonneg _ _ _)
         calc
           ‖S_seq m (m' + 1) v f‖
               ≤ (C₀ ^ (m' + 1) + A ^ (m' + 1) * (1 - phi ^ (-α))⁻¹) *
                   ((Nat.factorial (m' + 1) : ℝ) ^ β * (∏ i, ‖v i‖) *
-                    SchwartzMap.seminorm ℝ r₀ s₀ f) := by linarith
+                    Schwinger.osSchwartzNorm r₀ s₀ f) := by linarith
           _ ≤ A_tot ^ (m' + 1) * ((Nat.factorial (m' + 1) : ℝ) ^ β * (∏ i, ‖v i‖) *
-                SchwartzMap.seminorm ℝ r₀ s₀ f) :=
+                Schwinger.osSchwartzNorm r₀ s₀ f) :=
                 mul_le_mul_of_nonneg_right hpow_tot hcommon_nn
           _ = A_tot ^ (m' + 1) * (Nat.factorial (m' + 1) : ℝ) ^ β * (∏ i, ‖v i‖) *
-                SchwartzMap.seminorm ℝ r₀ s₀ f := by ring
+                Schwinger.osSchwartzNorm r₀ s₀ f := by ring
       exact le_of_tendsto (hlimVal (m' + 1) v f).norm (Eventually.of_forall hfin)
   -- Package `limVal n v` as a genuine `Test n →L[ℂ] ℂ` and `S : Schwinger.Family ℝ`!
   let limCLM (n : ℕ) (v : Fin n → ℝ) : Test n →L[ℂ] ℂ :=
@@ -688,7 +685,7 @@ theorem brst_ward_defect_geometric_vanishing (g : CartanFamily) (hg : isValidCom
     (W_BRST : ℕ → Test n → ℂ) {C_B : ℝ}
     (hbd : ∀ (m : ℕ) (f : Test n),
       ‖W_BRST m f‖ ≤ C_B * ymRunningCoupling g (Λ₀ * phi ^ m) * (Λ₀ * phi ^ m)⁻¹ *
-        SchwartzMap.seminorm ℝ r₀ s₀ f) (f : Test n) :
+        Schwinger.osSchwartzNorm r₀ s₀ f) (f : Test n) :
     Tendsto (fun m : ℕ => W_BRST m f) atTop (nhds 0) := by
   have hΔ : 0 < sigmaCasimirMassGap g := sigmaCasimirMassGap_pos g hg
   have hΛ₀_pos : 0 < Λ₀ := lt_trans hΔ hΛ₀
@@ -698,8 +695,8 @@ theorem brst_ward_defect_geometric_vanishing (g : CartanFamily) (hg : isValidCom
     tendsto_inv_atTop_zero.comp (Tendsto.const_mul_atTop hΛ₀_pos
       (tendsto_pow_atTop_atTop_of_one_lt phi_bounds.1))
   have hrhs : Tendsto (fun m : ℕ => C_B * ymRunningCoupling g (Λ₀ * phi ^ m) *
-      (Λ₀ * phi ^ m)⁻¹ * SchwartzMap.seminorm ℝ r₀ s₀ f) atTop (nhds 0) := by
-    have h := ((hg0.const_mul C_B).mul hinvΛ).mul_const (SchwartzMap.seminorm ℝ r₀ s₀ f)
+      (Λ₀ * phi ^ m)⁻¹ * Schwinger.osSchwartzNorm r₀ s₀ f) atTop (nhds 0) := by
+    have h := ((hg0.const_mul C_B).mul hinvΛ).mul_const (Schwinger.osSchwartzNorm r₀ s₀ f)
     simpa using h
   exact squeeze_zero_norm (fun m => hbd m f) hrhs
 
@@ -767,7 +764,7 @@ theorem golden_shell_uniform_clustering_and_E4
     {r₀ s₀ : ℕ}
     (hS_seq_bd : ∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
       ‖S_seq m n v f‖ ≤ A_tot ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ r₀ s₀ f)
+        Schwinger.osSchwartzNorm r₀ s₀ f)
     (hcluster_inc : ∀ (p q : ℕ) (v : Fin p → ℝ) (w : Fin q → ℝ) (a : Event),
       a 0 = 0 → a ≠ 0 → ∀ f : Test (p + q),
       ∃ (s : Points p → Test q) (h_seq : ℕ → Test p) (h_inf : Test p) (C_pq B_pq : ℝ),
@@ -775,7 +772,7 @@ theorem golden_shell_uniform_clustering_and_E4
         (∀ x y, s x y = f (WithLp.toLp 2 (Fin.append x.ofLp y.ofLp))) ∧
         (∀ m x, h_seq m x = S_seq m q w (s x)) ∧
         (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
-        Tendsto (fun m => SchwartzMap.seminorm ℝ r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) ∧
+        Tendsto (fun m => Schwinger.osSchwartzNorm r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) ∧
         (∀ t : ℝ, 0 ≤ t →
           ‖S_seq 0 (p + q) (Fin.append v w)
             (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p q (t • a)) f) -
@@ -801,11 +798,11 @@ theorem golden_shell_uniform_clustering_and_E4
     have hdiff0 : Tendsto (fun m => S_seq m p v (h_seq m) - S_seq m p v h_inf) atTop (nhds 0) := by
       have hbd (m : ℕ) : ‖S_seq m p v (h_seq m) - S_seq m p v h_inf‖ ≤
           (A_tot ^ p * (Nat.factorial p : ℝ) ^ β * (∏ i, ‖v i‖)) *
-            SchwartzMap.seminorm ℝ r₀ s₀ (h_seq m - h_inf) := by
+            Schwinger.osSchwartzNorm r₀ s₀ (h_seq m - h_inf) := by
         rw [← map_sub]
         exact hS_seq_bd m p v (h_seq m - h_inf)
       have hrhs : Tendsto (fun m => (A_tot ^ p * (Nat.factorial p : ℝ) ^ β * (∏ i, ‖v i‖)) *
-          SchwartzMap.seminorm ℝ r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) := by
+          Schwinger.osSchwartzNorm r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) := by
         simpa using hh_sem.const_mul (A_tot ^ p * (Nat.factorial p : ℝ) ^ β * (∏ i, ‖v i‖))
       exact squeeze_zero_norm hbd hrhs
     have hadd := hdiff0.add (hlim p v h_inf)
@@ -937,11 +934,11 @@ structure GoldenSpectralContinuumBridge (g : CartanFamily) (hg : isValidCompactS
   s₀ : ℕ
   hIR_E0' : ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
     ‖S_seq 0 n v f‖ ≤ C₀ ^ n * (Nat.factorial n : ℝ) ^ β * (∏ i, ‖v i‖) *
-      SchwartzMap.seminorm ℝ r₀ s₀ f
+      Schwinger.osSchwartzNorm r₀ s₀ f
   hshell_inc : ∀ (k n : ℕ) (v : Fin n → ℝ) (f : Test n),
     ‖S_seq (k + 1) n v f - S_seq k n v f‖ ≤
       A ^ n * (Nat.factorial n : ℝ) ^ β * phi ^ (-(α * (k : ℝ))) * (∏ i, ‖v i‖) *
-      SchwartzMap.seminorm ℝ r₀ s₀ f
+      Schwinger.osSchwartzNorm r₀ s₀ f
   -- [Lemma 2] Super-exponentially vanishing heat-kernel RP defect on t ≥ τ > 0
   hRP_heat : ∀ (r : ℕ) (n : Fin r → ℕ) (v : (i : Fin r) → Fin (n i) → ℝ)
     (f : (i : Fin r) → Test (n i)), (∀ i, Schwinger.posTimeSupport (f i)) →
@@ -956,7 +953,7 @@ structure GoldenSpectralContinuumBridge (g : CartanFamily) (hg : isValidCompactS
   W_BRST : ℕ → ∀ {n : ℕ}, Test n → ℂ
   hBRST_vanish : ∀ (n : ℕ), ∃ C_B : ℝ, 0 ≤ C_B ∧ ∀ (m : ℕ) (f : Test n),
     ‖W_BRST m f‖ ≤ C_B * ymRunningCoupling g (Λ₀ * phi ^ m) * (Λ₀ * phi ^ m)⁻¹ *
-      SchwartzMap.seminorm ℝ r₀ s₀ f
+      Schwinger.osSchwartzNorm r₀ s₀ f
   -- [Lemma 4] Uniform IR mass gap m_gap > 0 + exponentially-weighted cluster increments
   m_gap : ℝ
   hm_gap : 0 < m_gap
@@ -967,7 +964,7 @@ structure GoldenSpectralContinuumBridge (g : CartanFamily) (hg : isValidCompactS
       (∀ x y, s x y = f (WithLp.toLp 2 (Fin.append x.ofLp y.ofLp))) ∧
       (∀ m x, h_seq m x = S_seq m q w (s x)) ∧
       (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
-      Tendsto (fun m => SchwartzMap.seminorm ℝ r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) ∧
+      Tendsto (fun m => Schwinger.osSchwartzNorm r₀ s₀ (h_seq m - h_inf)) atTop (nhds 0) ∧
       (∀ t : ℝ, 0 ≤ t →
         ‖S_seq 0 (p + q) (Fin.append v w)
           (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p q (t • a)) f) -
@@ -1050,7 +1047,7 @@ private theorem GoldenSpectralContinuumBridge.finite_m_E0Prime_bound
     (B : GoldenSpectralContinuumBridge g hg) (m n : ℕ) (v : Fin n → ℝ) (f : Test n) :
     ‖B.S_seq m n v f‖ ≤
       (max B.C₀ B.A * (1 + (1 - phi ^ (-B.α))⁻¹)) ^ n *
-        (Nat.factorial n : ℝ) ^ B.β * (∏ i, ‖v i‖) * SchwartzMap.seminorm ℝ B.r₀ B.s₀ f := by
+        (Nat.factorial n : ℝ) ^ B.β * (∏ i, ‖v i‖) * Schwinger.osSchwartzNorm B.r₀ B.s₀ f := by
   have h1 := golden_shell_cauchy_and_E0Prime B.S_seq B.hE0 B.hα B.hβ B.hC₀ B.hA B.hIR_E0' B.hshell_inc
   rcases h1 with ⟨_, _, htail, _, _, _⟩
   cases n with
@@ -1089,21 +1086,21 @@ private theorem GoldenSpectralContinuumBridge.finite_m_E0Prime_bound
               mul_le_mul_of_nonneg_left hfactor
                 (pow_nonneg (lt_of_lt_of_le B.hC₀ (le_max_left _ _)).le _)
     have hcommon_nn : 0 ≤ (Nat.factorial (m' + 1) : ℝ) ^ B.β * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ B.r₀ B.s₀ f :=
+        Schwinger.osSchwartzNorm B.r₀ B.s₀ f :=
       mul_nonneg (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-        (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (apply_nonneg _ _)
+        (Finset.prod_nonneg fun _ _ => norm_nonneg _)) (Schwinger.osSchwartzNorm_nonneg _ _ _)
     calc
       ‖B.S_seq m (m' + 1) v f‖
           ≤ (B.C₀ ^ (m' + 1) + B.A ^ (m' + 1) * (1 - phi ^ (-B.α))⁻¹) *
               ((Nat.factorial (m' + 1) : ℝ) ^ B.β * (∏ i, ‖v i‖) *
-                SchwartzMap.seminorm ℝ B.r₀ B.s₀ f) := by linarith
+                Schwinger.osSchwartzNorm B.r₀ B.s₀ f) := by linarith
       _ ≤ (max B.C₀ B.A * (1 + (1 - phi ^ (-B.α))⁻¹)) ^ (m' + 1) *
             ((Nat.factorial (m' + 1) : ℝ) ^ B.β * (∏ i, ‖v i‖) *
-              SchwartzMap.seminorm ℝ B.r₀ B.s₀ f) :=
+              Schwinger.osSchwartzNorm B.r₀ B.s₀ f) :=
             mul_le_mul_of_nonneg_right hpow_tot hcommon_nn
       _ = (max B.C₀ B.A * (1 + (1 - phi ^ (-B.α))⁻¹)) ^ (m' + 1) *
             (Nat.factorial (m' + 1) : ℝ) ^ B.β * (∏ i, ‖v i‖) *
-            SchwartzMap.seminorm ℝ B.r₀ B.s₀ f := by ring
+            Schwinger.osSchwartzNorm B.r₀ B.s₀ f := by ring
 
 /-- **Master Conditional Continuum OS Theorem (`exists_continuum_OS_limit`)**:
 every inhabitant of `GoldenSpectralContinuumBridge g hg` yields a continuum Schwinger limit `S`
@@ -1189,12 +1186,12 @@ def GoldenSpectralContinuumBridge.toPureContinuumSpectralYMLimit
       rw [hβ1, Real.rpow_one] at h
       have hfac := schwingerFromCumulants_factorial_exact A_tot n
       change ‖B.S_seq m n v f‖ ≤ schwingerFromCumulants u_poly n * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ B.r₀ B.s₀ f
+        Schwinger.osSchwartzNorm B.r₀ B.s₀ f
       rw [show u_poly = fun k => (Nat.factorial (k - 1) : ℝ) * A_tot ^ k from rfl, hfac]
       linarith [show A_tot ^ n * (Nat.factorial n : ℝ) * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ B.r₀ B.s₀ f =
+        Schwinger.osSchwartzNorm B.r₀ B.s₀ f =
         (Nat.factorial n : ℝ) * A_tot ^ n * (∏ i, ‖v i‖) *
-        SchwartzMap.seminorm ℝ B.r₀ B.s₀ f by ring]
+        Schwinger.osSchwartzNorm B.r₀ B.s₀ f by ring]
     hS_E4 := hS.2.1.cluster
     ν := B.ν
     hν_temp := B.hν_temp

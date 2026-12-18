@@ -231,6 +231,9 @@ jobs:
           replay_one PhysicsTree.Gauge.GoldenSpectralContinuumBridge \
             PhysicsTree.Gauge.GoldenSpectralBridge.golden_spectral_continuum_bridge_master \
             golden-bridge.ndjson
+          replay_one PhysicsTree.Gauge.GoldenShellYMSequence4D \
+            PhysicsTree.Gauge.GoldenShellYM.golden_shell_ym_sequence_4d_master \
+            golden-shell-ym.ndjson
 
       - name: Replay the super-clay record
         timeout-minutes: 20

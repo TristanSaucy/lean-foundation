@@ -19,6 +19,7 @@ import PhysicsTree.Gauge.ConstructiveQFTResummation
 import PhysicsTree.Gauge.CellCoupledPolymer4D
 import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
 import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
+import PhysicsTree.Gauge.GoldenShellYMSequence4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -559,6 +560,56 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_shell_ym_sequence_4d :
+    ((∀ {K : ℕ} (Λ₀ : ℝ) (M m : ℕ) (U H : Matrix (Fin K) (Fin K) ℂ),
+        U.conjTranspose * U = 1 →
+        GoldenShellYM.heatKernelSpectralPoly (Λ₀ * phi ^ m) M (U * H * U.conjTranspose) =
+          GoldenShellYM.heatKernelSpectralPoly (Λ₀ * phi ^ m) M H) ∧
+     (∀ {N : ℕ} (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ), (∀ μ, (A μ).conjTranspose = -A μ) →
+        ∀ x : Wightman.Event,
+          (GoldenShellYM.ymCompositeObs (fun μ _ => A μ) x).re =
+            -4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ (Λ₀ : ℝ) (r₀ s₀ n : ℕ),
+        ∃ C_B : ℝ, 0 ≤ C_B ∧ ∀ (m : ℕ) (f : Wightman.Test n),
+          ‖GoldenShellYM.goldenW_BRST m f‖ ≤
+            C_B * ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m) *
+              (Λ₀ * phi ^ m)⁻¹ * Schwinger.osSchwartzNorm r₀ s₀ f)) ∧
+    (∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S := GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧ Schwinger.E3 S ∧
+      0 < GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m ∧
+      (Schwinger.ursell4FromValues
+        (S 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re =
+        -(GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m) ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ {Λ₀ c_P : ℝ} (_hΛ₀ : sigmaCasimirMassGap g < Λ₀) (k : ℕ),
+      GoldenShellYM.goldenBetaSpec g Λ₀ (k + 1) =
+        GoldenShellYM.goldenBetaSpec g Λ₀ k + sigmaCasimirMassGap g ∧
+      Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ k) =
+        Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ 0) *
+          phi ^ (-(2 * c_P * (pureYMBeta0 g : ℝ) * (k : ℝ))) ∧
+      ∀ {N : ℕ} (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ),
+        c_P ≤ ContinuumNonAbelianSpectral4D.ymQuarticPotential A →
+        Real.exp (-GoldenShellYM.goldenBetaSpec g Λ₀ k *
+            ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ≤
+          Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ 0) *
+            phi ^ (-(2 * c_P * (pureYMBeta0 g : ℝ) * (k : ℝ)))) ∧
+    (∀ (R : GoldenShellYM.GoldenShellRGContractionStep g hg),
+      let B := R.toGoldenSpectralContinuumBridge
+      let F := R.toTrueYMFrontier
+      B.β = 1 ∧
+      (∀ (n : ℕ) (m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -682,6 +733,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     ContinuumNonAbelianSpectral4D.continuum_nonabelian_spectral_4d_master g hg
   golden_spectral_continuum_bridge :=
     GoldenSpectralBridge.golden_spectral_continuum_bridge_master g hg
+  golden_shell_ym_sequence_4d :=
+    GoldenShellYM.golden_shell_ym_sequence_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

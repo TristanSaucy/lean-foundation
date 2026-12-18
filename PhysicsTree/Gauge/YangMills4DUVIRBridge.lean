@@ -184,7 +184,7 @@ theorem subsequential_limit_preserves_E0Prime
     {C α : ℝ} {k l : ℕ} (hC : 0 < C) (hα : 0 ≤ α)
     (hbound : ∀ (m n : ℕ) (v : Fin n → V) (f : Schwinger.Test n),
       ‖S_seq m n v f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) *
-        (∏ i : Fin n, ‖v i‖) * (SchwartzMap.seminorm ℝ k l f)) :
+        (∏ i : Fin n, ‖v i‖) * (Schwinger.osSchwartzNorm k l f)) :
     Schwinger.E0Prime S := by
   refine ⟨C, α, k, l, hC, hα, fun n v f => ?_⟩
   exact le_of_tendsto' (hlim n v f).norm (fun m => hbound m n v f)
