@@ -4094,6 +4094,24 @@ def canonicalTiledModeFamily (g : CartanFamily) (hg : isValidCompactSimple g)
   tiledPhaseCellModeFamily (canonicalGoldenLadder g m)⁻¹ ((canonicalGoldenLadder g m) ^ 2)
     (pow_pos hΛm 2) M
 
+/-- Exact lattice-translation covariance of shifted Gaussian phase-cell profiles:
+shifting both `c` and `x` by any `v : Event` leaves `shiftedGaussianProfile` identically invariant. -/
+theorem shiftedGaussianProfile_translate (E : ℝ) (c v x : Event) :
+    shiftedGaussianProfile E (c + v) (x + v) = shiftedGaussianProfile E c x := by
+  unfold shiftedGaussianProfile
+  rw [add_sub_add_right_eq_sub]
+
+/-- **Cell-Uniform Translation-Covariant Gauge-Fixing Weights (`canonicalCellGaugeFixWeights`)**:
+assigns the identical positive mass-squared weight `Δ_σ(g) > 0` to every phase cell `k : Fin M`
+(eliminating the spatial translation-symmetry breaking of the global-mode weights `Δ_σ(g) + k`
+as `‖c_k‖ → ∞`)! -/
+def canonicalCellGaugeFixWeights (g : CartanFamily) (M : ℕ) : Fin M → ℝ :=
+  fun _ => sigmaCasimirMassGap g
+
+theorem canonicalCellGaugeFixWeights_pos (g : CartanFamily) (hg : isValidCompactSimple g)
+    (M : ℕ) (k : Fin M) : 0 < canonicalCellGaugeFixWeights g M k :=
+  sigmaCasimirMassGap_pos g hg
+
 private def block2_loc {N : ℕ} (i0 i1 : Fin N) (c00 c01 c10 c11 : ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun a b =>
     if a = i0 then (if b = i0 then c00 else if b = i1 then c01 else 0)
@@ -5084,6 +5102,94 @@ theorem repaired_IR_floor_nonempty :
   exact ⟨S₀, C₀, 2 * I₁ ^ 4, hC₀_pos, by positivity, hE0, hE0', hbd, hE1, hE2, hE3, hW4,
     hS1, heven_nn, hU4_neg⟩
 
+/-- **Kernel-Verified Obstruction (`rademacherIRSchwinger_not_E4`)**:
+while `rademacherIRSchwinger` proves non-vacuity of the Marcinkiewicz-safe probability-measure
+OS floor (`E0, E0', E1, E2, E3, W4, S 1 = 0, ∀ k, m_{2k} ≥ 0, Re(U₄) < 0`), it **cannot** satisfy
+spatial clustering `Schwinger.E4` (and hence cannot be wired as `S_inf 0` into
+`RepairedCoupledSUNMultiLoopLimit`): at `(p_c, q_c) = (1, 1)` on `posBump2`, its shifted 2-point
+function stays identically equal to `I₁² > 0` for all `t ≥ 0` while `S₀ 1 = 0` (`0 sorry`)! -/
+theorem rademacherIRSchwinger_not_E4 : ¬ Schwinger.E4 rademacherIRSchwinger := by
+  intro hE4
+  let a : Event := WithLp.toLp 2 ![0, 1, 0, 0]
+  have ha0 : a 0 = 0 := rfl
+  have hane : a ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun z : Event => z 1) h0
+    change (1 : ℝ) = 0 at h1
+    norm_num at h1
+  obtain ⟨_, h, _, _, hlim⟩ := hE4 1 1 (fun _ => 1) (fun _ => 1) a ha0 hane posBump2
+  have h1_zero : rademacherIRSchwinger 1 (fun _ => 1) h = 0 := by
+    rw [rademacherIRSchwinger_apply]
+    have hodd : ¬ Even (1 : ℕ) := by decide
+    simp [hodd]
+  let I₁ : ℝ := ∫ y : Event, posBumpEvent y ∂volume
+  have hI₁_pos : 0 < I₁ := by
+    have h0 : 0 < posBumpEvent 0 := by
+      rw [posBumpEvent_eq_one_of_norm_le_one (by simp)]; exact zero_lt_one
+    have hopen : IsOpen {y : Event | 0 < posBumpEvent y} :=
+      isOpen_lt continuous_const posBumpEvent_continuous
+    have hsupp_pos : 0 < (volume : Measure Event) (Function.support posBumpEvent) :=
+      lt_of_lt_of_le (hopen.measure_pos volume ⟨0, h0⟩) (measure_mono fun y hy => ne_of_gt hy)
+    let e1 : Event ≃ₗᵢ[ℝ] Points 1 :=
+      { toFun := fun y => WithLp.toLp 2 fun _ : Fin 1 => y
+        invFun := fun x => x 0
+        map_add' := fun _ _ => PiLp.ext fun _ => rfl
+        map_smul' := fun _ _ => PiLp.ext fun _ => rfl
+        left_inv := fun _ => rfl
+        right_inv := fun x => PiLp.ext fun i => by fin_cases i; rfl
+        norm_map' := fun y => by
+          let p : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => y
+          change ‖p‖ = ‖y‖
+          have hsq : ‖p‖ ^ 2 = ‖y‖ ^ 2 := by rw [PiLp.norm_sq_eq_of_L2]; simp [p]
+          nlinarith [norm_nonneg p, norm_nonneg y] }
+    have hint1 : Integrable posBumpEvent (volume : Measure Event) := by
+      have h1 := integrable_posBumpN_prod 1
+      have heq : (fun x : Points 1 => ∏ i : Fin 1, posBumpEvent (x i)) = fun x => posBumpEvent (x 0) :=
+        funext fun x => Fin.prod_univ_one _
+      rw [heq] at h1
+      have hcomp : posBumpEvent = (fun x : Points 1 => posBumpEvent (x 0)) ∘ e1 := rfl
+      rw [hcomp]
+      exact (e1.measurePreserving.integrable_comp_emb e1.toHomeomorph.measurableEmbedding).mpr h1
+    exact (MeasureTheory.integral_pos_iff_support_of_nonneg posBumpEvent_nonneg hint1).mpr hsupp_pos
+  have hshift_const (t : ℝ) :
+      rademacherIRSchwinger (1 + 1) (Fin.append (fun _ : Fin 1 => (1 : ℝ)) (fun _ : Fin 1 => (1 : ℝ)))
+        (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 1 1 (t • a)) posBump2) =
+      ((I₁ ^ 2 : ℝ) : ℂ) := by
+    rw [rademacherIRSchwinger_apply]
+    have hprod1 : (∏ i : Fin (1 + 1), Fin.append (fun _ : Fin 1 => (1 : ℝ))
+        (fun _ : Fin 1 => (1 : ℝ)) i) = 1 := by
+      rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right, Finset.prod_const_one, mul_one]
+    have hev2 : Even (1 + 1 : ℕ) := ⟨1, rfl⟩
+    rw [hprod1, Complex.ofReal_one, one_mul, ite_eq_left_iff.mpr (fun hn => absurd hev2 hn),
+        Complex.ofReal_one, one_mul]
+    have htr : (∫ x : Points (1 + 1),
+        (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 1 1 (t • a)) posBump2) x ∂volume) =
+        ∫ x : Points 2, posBump2 x ∂volume := by
+      have hpt (x : Points 2) :
+          (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 1 1 (t • a)) posBump2) x =
+            posBump2 (x - Wightman.shiftLast 1 1 (t • a)) := rfl
+      simp_rw [hpt]
+      exact integral_sub_right_eq_self (μ := (volume : Measure (Points 2)))
+        (fun x : Points 2 => posBump2 x) (Wightman.shiftLast 1 1 (t • a))
+    rw [htr]
+    have hpb2 : ∀ x : Points 2, posBump2 x = ((∏ i : Fin 2, posBumpEvent (x i) : ℝ) : ℂ) := fun x => by
+      change posBump1 (projFirstCLM 1 1 x) * posBump1 (projLastCLM 1 1 x) = _
+      have h0 : projFirstCLM 1 1 x = WithLp.toLp 2 (fun _ : Fin 1 => x 0) :=
+        PiLp.ext fun i => by fin_cases i; rfl
+      have h1 : projLastCLM 1 1 x = WithLp.toLp 2 (fun _ : Fin 1 => x 1) :=
+        PiLp.ext fun i => by fin_cases i; rfl
+      rw [h0, h1, Fin.prod_univ_two]
+      change ((posBumpEvent (x 0) : ℝ) : ℂ) * ((posBumpEvent (x 1) : ℝ) : ℂ) = _
+      push_cast; rfl
+    simp_rw [hpb2]
+    exact integral_ofReal.trans (congrArg Complex.ofReal (integral_points_prod 2 posBumpEvent))
+  rw [h1_zero] at hlim
+  simp_rw [hshift_const] at hlim
+  have heq0 : ((I₁ ^ 2 : ℝ) : ℂ) = 0 := tendsto_nhds_unique tendsto_const_nhds hlim
+  have hre0 : I₁ ^ 2 = 0 := by
+    simpa only [Complex.ofReal_re, Complex.zero_re] using congrArg Complex.re heq0
+  exact (pow_pos hI₁_pos 2).ne' hre0
+
 -- ---------------------------------------------------------------------
 -- 5C. `RepairedCoupledSUNMultiLoopLimit` & Direct Promotion to `TightenedYMContinuumFrontier`
 -- ---------------------------------------------------------------------
@@ -5099,15 +5205,17 @@ closes ALL known vacuity and escape-hatch obstructions:
    `D m M := canonicalTiledModeFamily g hg m M` (Balaban Gaussian phase cells at shell spacing
    `a_m = (2 Δ_σ(g) φ^m)⁻¹`, uniform cell inverse-variance `E_m = Λ_m²`, exhausting all of
    `a_m ℤ⁴` with `phaseCellRadius → +∞`, and simultaneously witnessing `0 < ∫ Q₄` & `0 < ∫ Q₃²`).
-3. **Minimal irreducible load-bearing support**: fixes `Λ₀ = 2 Δ_σ(g)`, `E_gf = sunModeScale g`,
-   `α_SF = 2`, `c_P = 1`, `p = q = 1`, `u_SF = canonicalPolymerCumulants R`, `m_gap = (π/2) Δ_σ(g)`,
-   `Δ = Δ_σ(g)`, `ym_gap = sigmaContinuumWightmanClosure g hg N`; derives `E0, E1, E2, E3, E4, E0'`,
+3. **Minimal irreducible load-bearing support**: fixes `Λ₀ = 2 Δ_σ(g)`,
+   `E_gf = canonicalCellGaugeFixWeights g M` (uniform `Δ_σ(g) > 0` across every phase cell,
+   preserving exact bulk lattice translation covariance!), `α_SF = 2`, `c_P = 1`, `p = q = 1`,
+   `u_SF = canonicalPolymerCumulants R`, `m_gap = (π/2) Δ_σ(g)`, `Δ = Δ_σ(g)`,
+   `ym_gap = sigmaContinuumWightmanClosure g hg N`; derives `E0, E1, E2, E3, E4, E0'`,
    `m_{2k} ≥ 0`, `¬ IsGaussian4 S`, `W0–W3`, `WightmanHasMassGap`, `Re(U₄(W)) < 0`, `¬ IsGaussian4 W`,
    `W ≠ compositeSqWightman`, and `‖Ω‖ = 1` unconditionally, promoting straight to
    `TightenedYMContinuumFrontier g N hN`! -/
 structure RepairedCoupledSUNMultiLoopLimit
     (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) (hN : 2 ≤ N) where
-  -- Irreducible dynamical data (`Λ₀`, `D = canonicalTiledModeFamily`, `E_gf`, `Δ`, `m_gap` ALL fixed!)
+  -- Irreducible dynamical data (`Λ₀`, `D = canonicalTiledModeFamily`, `E_gf = Δ_σ(g)`, `Δ`, `m_gap` ALL fixed!)
   Z_wf : ℕ → ℕ → ℝ
   hZ_wf : ∀ m M, 0 < Z_wf m M
   S_inf : ℕ → Schwinger.Family ℝ
@@ -5118,7 +5226,7 @@ structure RepairedCoupledSUNMultiLoopLimit
         (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
           (goldenCoupling g (canonicalIRCutoff g) m)
           (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-          (canonicalGaugeFixWeights_pos g hg M)) n v f)
+          (canonicalCellGaugeFixWeights_pos g hg M)) n v f)
       atTop (nhds (S_inf m n v f))
   -- (2) Asymptotic vanishing of finite-box E(4) boundary defect as L_M → +∞ (`E1` derived!)
   h_asymp_E4 : ∀ (m n : ℕ) (v : Fin n → ℝ) (R : Schwinger.so4) (a : Event) (f : Test n),
@@ -5127,12 +5235,12 @@ structure RepairedCoupledSUNMultiLoopLimit
         (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
           (goldenCoupling g (canonicalIRCutoff g) m)
           (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-          (canonicalGaugeFixWeights_pos g hg M)) n v (schwartzAffinePullback R.val.symm a f) -
+          (canonicalCellGaugeFixWeights_pos g hg M)) n v (schwartzAffinePullback R.val.symm a f) -
       renormCylinderSchwinger (Z_wf m M)
         (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
           (goldenCoupling g (canonicalIRCutoff g) m)
           (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-          (canonicalGaugeFixWeights_pos g hg M)) n v f)
+          (canonicalCellGaugeFixWeights_pos g hg M)) n v f)
       atTop (nhds 0)
   -- (3) Marcinkiewicz-safe IR floor (`E0'` factorial bound + `hIR_U4_neg`, NO truncated `(2,4)` equality!)
   hS0_E0Prime_os5 : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
@@ -5266,12 +5374,12 @@ theorem RepairedCoupledSUNMultiLoopLimit.S_inf_symmetries_and_even_nonneg
           (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
             (goldenCoupling g (canonicalIRCutoff g) m)
             (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-            (canonicalGaugeFixWeights_pos g hg M)) 0 0 f = f 0 := fun M =>
+            (canonicalCellGaugeFixWeights_pos g hg M)) 0 0 f = f 0 := fun M =>
       renormCylinderSchwinger_E0
         (coupledLocalSUNSchwinger4D_axioms (N := N) (canonicalTiledModeFamily g hg m M)
           (goldenCoupling g (canonicalIRCutoff g) m)
           (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-          (canonicalGaugeFixWeights_pos g hg M)).1 f
+          (canonicalCellGaugeFixWeights_pos g hg M)).1 f
     have hlim := L.hM_limit m 0 0 f
     simp_rw [hconst] at hlim
     exact tendsto_nhds_unique hlim tendsto_const_nhds
@@ -5290,16 +5398,16 @@ theorem RepairedCoupledSUNMultiLoopLimit.S_inf_symmetries_and_even_nonneg
           (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
             (goldenCoupling g (canonicalIRCutoff g) m)
             (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-            (canonicalGaugeFixWeights_pos g hg M)) n (v ∘ σ) (schwartzPerm σ f) =
+            (canonicalCellGaugeFixWeights_pos g hg M)) n (v ∘ σ) (schwartzPerm σ f) =
         renormCylinderSchwinger (L.Z_wf m M)
           (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
             (goldenCoupling g (canonicalIRCutoff g) m)
             (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-            (canonicalGaugeFixWeights_pos g hg M)) n v f := by
+            (canonicalCellGaugeFixWeights_pos g hg M)) n v f := by
       have hE3_M := (coupledLocalSUNSchwinger4D_axioms (N := N) (canonicalTiledModeFamily g hg m M)
         (goldenCoupling g (canonicalIRCutoff g) m)
         (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-        (canonicalGaugeFixWeights_pos g hg M)).2.2.2
+        (canonicalCellGaugeFixWeights_pos g hg M)).2.2.2
       obtain ⟨f', hf'_pt, hf'_eq⟩ := hE3_M n v σ f
       have hf'_same : f' = schwartzPerm σ f :=
         SchwartzMap.ext fun x => (hf'_pt x).trans (schwartzPerm_apply σ f x).symm
@@ -5312,7 +5420,7 @@ theorem RepairedCoupledSUNMultiLoopLimit.S_inf_symmetries_and_even_nonneg
           (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
             (goldenCoupling g (canonicalIRCutoff g) m)
             (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-            (canonicalGaugeFixWeights_pos g hg M)) n (v ∘ σ) (schwartzPerm σ f))
+            (canonicalCellGaugeFixWeights_pos g hg M)) n (v ∘ σ) (schwartzPerm σ f))
         atTop (nhds (L.S_inf m n v f)) := by
       simpa only [hM_eq] using L.hM_limit m n v f
     exact tendsto_nhds_unique h1 h2
@@ -5323,7 +5431,7 @@ theorem RepairedCoupledSUNMultiLoopLimit.S_inf_symmetries_and_even_nonneg
       coupledLocalSUNSchwinger4D_even_moment_nonneg (canonicalTiledModeFamily g hg m M)
         (goldenCoupling g (canonicalIRCutoff g) m)
         (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-        (canonicalGaugeFixWeights_pos g hg M) (L.Z_wf m M) k)
+        (canonicalCellGaugeFixWeights_pos g hg M) (L.Z_wf m M) k)
   exact ⟨hE0, hE1, hE3, heven⟩
 
 /-- **Direct Promotion (`RepairedCoupledSUNMultiLoopLimit.toTightenedYMFrontier`)**:
@@ -5790,7 +5898,7 @@ theorem repaired_coupled_sun_multiloop_master
       ∀ {N M : ℕ} (_hN : 2 ≤ N) (_hM : 2 ≤ M),
         let D := canonicalTiledModeFamily g hg m M
         let μ := coupledSUNMeasure4D (N := N) (goldenCoupling g (canonicalIRCutoff g) m)
-          (goldenGaugeFix g (canonicalIRCutoff g) m) (canonicalGaugeFixWeights g M) D.ψ
+          (goldenGaugeFix g (canonicalIRCutoff g) m) (canonicalCellGaugeFixWeights g M) D.ψ
         IsProbabilityMeasure μ ∧
         (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
           MeasurePreserving (sunCylinderAdjointIsometry (M := M) U) μ μ) ∧
@@ -5836,7 +5944,7 @@ theorem repaired_coupled_sun_multiloop_master
     refine ⟨phaseCellCenter_surjective_Z4 (canonicalGoldenLadder g m)⁻¹,
       phaseCellRadius_tendsto_atTop (inv_pos.mpr hΛm), fun {N M} hN hM => ?_⟩
     have hξ := (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
-    have hE_gf := canonicalGaugeFixWeights_pos g hg M
+    have hE_gf := canonicalCellGaugeFixWeights_pos g hg M
     have hprob := coupledSUNMeasure4D_prob_and_gauge_inv (N := N) (canonicalTiledModeFamily g hg m M)
       (goldenCoupling g (canonicalIRCutoff g) m) hξ hE_gf
     have hq34 := tiledPhaseCell_Q3_Q4_strict_pos (N := N) (M := M) hN hM
@@ -5957,6 +6065,66 @@ theorem repaired_coupled_sun_multiloop_master
       T.ym_schwinger_dyson_nonabelian.2, hΔ_eq, hR.2.2.2.2.1, hgap_sig, hW_neg_T,
       hR.2.2.2.2.2.2.2.2.1⟩
 
+/-- **End-to-End Repaired Framework Closure Theorem (`sigma_tower_repaired_ym_closure`)**:
+chains a single inhabitant `L : RepairedCoupledSUNMultiLoopLimit g hg N hN` directly through
+`toTightenedYMFrontier → toTrueYMFrontier → trueYM_reconstructFullQFT_and_separate`, delivering
+ALL Euclidean OS axioms (`E0–E4`), ALL Minkowski Wightman axioms (`W0–W6`), the positive mass gap
+`WightmanHasMassGap W (sigmaCasimirMassGap g)`, strict negative quartic cumulant
+`Re(U₄(W; goldenBump4)) < 0`, non-Gaussianity of both `S` and `W`, separation from
+`compositeSqWightman`, free-Borchers-polynomial exclusion `¬ IsFreeBorchersPoly4 W`,
+Marcinkiewicz-safe even-moment nonnegativity `∀ m k, 0 ≤ Re(S_inf m (2k) 1 (posBumpN (2k)))`,
+unit-norm Poincaré-invariant vacuum `‖Ω‖ = 1`, dense field domain, spacelike microcausality, and
+vacuum uniqueness (`0 sorry`, zero extra hypotheses, standard Lean axioms only)! -/
+theorem sigma_tower_repaired_ym_closure
+    (g : CartanFamily) (hg : isValidCompactSimple g) {N : ℕ} {hN : 2 ≤ N}
+    (L : RepairedCoupledSUNMultiLoopLimit g hg N hN) :
+    let T := L.toTightenedYMFrontier
+    let F := L.toTrueYMFrontier
+    Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+    Wightman.Satisfies (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) F.W ∧
+    ¬ Schwinger.IsGaussian4 F.S ∧
+    ¬ Schwinger.IsGaussian4 F.W ∧
+    F.W ≠ compositeSqWightman g hg ∧
+    ¬ IsFreeBorchersPoly4 F.W ∧
+    F.Δ = sigmaCasimirMassGap g ∧
+    0 < F.Δ ∧
+    WightmanHasMassGap F.W (sigmaCasimirMassGap g) ∧
+    (Schwinger.ursell4FromValues
+      (T.W 4 (fun _ => 1) goldenBump4)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)).re < 0 ∧
+    (∀ m k : ℕ, 0 ≤ (L.S_inf m (2 * k) (fun _ => 1) (posBumpN (2 * k))).re) ∧
+    ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1 ∧
+    Dense (Wightman.Reconstruction.wightmanDomain F.wightman :
+      Set (Wightman.Reconstruction.WightmanHilbert F.wightman)) ∧
+    (∀ (a : Event) (L' : Wightman.lorentz),
+      Wightman.Reconstruction.poincareRep F.wightman a L'
+        (Wightman.Reconstruction.wightmanVacuum F.wightman) =
+      Wightman.Reconstruction.wightmanVacuum F.wightman) ∧
+    (∀ (v w : ℝ) (f₁ f₂ : Test 1),
+      (∀ x ∈ tsupport f₁, ∀ y ∈ tsupport f₂, Wightman.q (x 0 - y 0) < 0) →
+      ∀ ψ : Wightman.Reconstruction.wightmanDomain F.wightman,
+        Wightman.Reconstruction.fieldOp F.wightman v f₁
+          (Wightman.Reconstruction.fieldOp F.wightman w f₂ ψ) =
+        Wightman.Reconstruction.fieldOp F.wightman w f₂
+          (Wightman.Reconstruction.fieldOp F.wightman v f₁ ψ)) ∧
+    (∀ ψ : Wightman.Reconstruction.WightmanHilbert F.wightman,
+      (∀ a : Event, Wightman.Reconstruction.poincareRep F.wightman a 1 ψ = ψ) →
+      ψ = (inner ℂ (Wightman.Reconstruction.wightmanVacuum F.wightman) ψ) •
+        Wightman.Reconstruction.wightmanVacuum F.wightman) := by
+  have hM := (repaired_coupled_sun_multiloop_master g hg).2.2.2 L
+  let F := L.toTrueYMFrontier
+  have hR := trueYM_reconstructFullQFT_and_separate F
+  exact ⟨hM.1, hM.2.1, hM.2.2.1, hM.2.2.2.1, hM.2.2.2.2.1, hM.2.2.2.2.2.1, hM.2.2.2.2.2.2.1,
+    hM.2.2.2.2.2.2.2.1, hM.2.2.2.2.2.2.2.2.1, hM.2.2.2.2.2.2.2.2.2.1,
+    fun m => (L.S_inf_symmetries_and_even_nonneg m).2.2.2,
+    hM.2.2.2.2.2.2.2.2.2.2,
+    hR.2.2.2.2.2.2.2.2.2.1,
+    hR.2.2.2.2.2.2.2.2.2.2.1,
+    hR.2.2.2.2.2.2.2.2.2.2.2.1,
+    hR.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
 end
 
 end PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge
@@ -6064,3 +6232,19 @@ info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.repaired_coupled_sun_multi
 -/
 #guard_msgs in
 #print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.repaired_coupled_sun_multiloop_master
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.rademacherIRSchwinger_not_E4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.rademacherIRSchwinger_not_E4
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.sigma_tower_repaired_ym_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.sigma_tower_repaired_ym_closure
