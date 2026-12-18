@@ -6183,20 +6183,49 @@ private theorem canonicalTiledCell_apply_v (g : CartanFamily) (hg : isValidCompa
       Finset.prod_const_one, Complex.ofReal_one, one_mul]
   ring
 
+/-- Canonical bare scalar (`v = 1`) `M → ∞` limit value of `canonicalTiledCellEval`, defined
+directly from pointwise Cauchy convergence `hM_cauchy` without assuming any `m ≥ 1` `E0'` bound. -/
+def canonicalTiledLimitEval (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (Z_wf : ℕ → ℕ → ℝ)
+    (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    (m n : ℕ) (f : Test n) : ℂ :=
+  (cauchySeq_tendsto_of_complete (hM_cauchy m n f)).choose
+
+private theorem canonicalTiledLimitEval_tendsto (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (Z_wf : ℕ → ℕ → ℝ)
+    (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    (m n : ℕ) (f : Test n) :
+    Tendsto (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f)
+      atTop (nhds (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m n f)) :=
+  (cauchySeq_tendsto_of_complete (hM_cauchy m n f)).choose_spec
+
 /-- **Bedrock Discharge 1 (`elevate_S_inf_of_scalar_cauchy_and_E0Prime`)**:
-eliminates `S_inf`, `hM_limit`, and `hS0_E0Prime_os5` as independent fields! From ONLY `Z_wf`
-plus scalar (`v = 1`) uniform-in-`M` `osSchwartzNorm 5 0` boundedness and scalar pointwise
-Cauchy convergence of `canonicalTiledCellEval`, constructs `S_inf : ℕ → Schwinger.Family ℝ`
-explicitly and proves all-`v` `hM_limit`, scalar multilinearity, and all-`m` factorial `E0'` bounds (`0 sorry`). -/
+eliminates `S_inf`, `hM_limit`, `hS0_E0Prime_os5`, AND all `m ≥ 1` finite-volume `E0'` bounds!
+From ONLY `Z_wf`, pointwise scalar Cauchy convergence (`hM_cauchy`), a **single `m = 0`**
+uniform-in-`M` `osSchwartzNorm 5 0` bound (`hM_unif_E0'_zero`), and scalar BKAR/Peierls shell
+contraction (`hbp_lim`), constructs `S_inf : ℕ → Schwinger.Family ℝ` explicitly for **every `m`**
+and proves all-`v` `hM_limit`, scalar multilinearity, `S_inf m n 1 f = canonicalTiledLimitEval ...`,
+and `hS0_E0Prime_os5` (`0 sorry`)! -/
 theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
     (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
     (Z_wf : ℕ → ℕ → ℝ)
-    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
-      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
-        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
     (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
-      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f)) :
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    {C₀ R C : ℝ} (hC₀ : 0 < C₀) (hR : 0 ≤ R) (hC : 0 ≤ C)
+    (hM_unif_E0'_zero : ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N 0 M (Z_wf 0 M) f‖ ≤
+        C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
+    (hbp_lim : ∀ (k n : ℕ) (f : Test n),
+      ‖canonicalTiledLimitEval g hg N Z_wf hM_cauchy (k + 1) n f -
+        canonicalTiledLimitEval g hg N Z_wf hM_cauchy k n f‖ ≤
+        ((Nat.factorial n : ℝ) * R ^ n * C *
+          (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
+          Schwinger.osSchwartzNorm 5 0 f) :
     ∃ S_inf : ℕ → Schwinger.Family ℝ,
+      (∀ (m n : ℕ) (f : Test n),
+        S_inf m n (fun _ => 1) f = canonicalTiledLimitEval g hg N Z_wf hM_cauchy m n f) ∧
       (∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
         S_inf m n v f = ((∏ i : Fin n, v i : ℝ) : ℂ) * S_inf m n (fun _ => 1) f) ∧
       (∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
@@ -6207,25 +6236,54 @@ theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
               (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
               (canonicalCellGaugeFixWeights_pos g hg M)) n v f)
           atTop (nhds (S_inf m n v f))) ∧
-      (∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
-        ‖S_inf m n v f‖ ≤ C_m ^ n * (Nat.factorial n : ℝ) * (∏ i : Fin n, ‖v i‖) *
+      (∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
+        ‖S_inf 0 n v f‖ ≤ C₀ ^ n * (Nat.factorial n : ℝ) * (∏ i : Fin n, ‖v i‖) *
           Schwinger.osSchwartzNorm 5 0 f) := by
-  have hlim_ex (m n : ℕ) (f : Test n) :
-      ∃ z : ℂ, Tendsto (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds z) :=
-    cauchySeq_tendsto_of_complete (hM_cauchy m n f)
-  let lim1 (m n : ℕ) (f : Test n) : ℂ := (hlim_ex m n f).choose
-  have hlim1 (m n : ℕ) (f : Test n) :
-      Tendsto (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds (lim1 m n f)) :=
-    (hlim_ex m n f).choose_spec
-  let C_seq (m : ℕ) : ℝ := (hM_unif_E0' m).choose
-  have hC_pos (m : ℕ) : 0 < C_seq m := (hM_unif_E0' m).choose_spec.1
-  have hC_bd (m M n : ℕ) (f : Test n) :
-      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
-        (C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f :=
-    (hM_unif_E0' m).choose_spec.2 M n f
+  let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
+  have hlim1 := canonicalTiledLimitEval_tendsto g hg N Z_wf hM_cauchy
+  let r : ℝ := phi ^ (-(2 : ℝ))
+  have h1r : 0 < 1 - r := sub_pos.mpr phi_neg_two_lt_one
+  have hlim0_bd (n : ℕ) (f : Test n) :
+      ‖lim1 0 n f‖ ≤ C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f :=
+    le_of_tendsto (hlim1 0 n f).norm (Eventually.of_forall fun M => hM_unif_E0'_zero M n f)
   have hlim1_bd (m n : ℕ) (f : Test n) :
-      ‖lim1 m n f‖ ≤ (C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f :=
-    le_of_tendsto (hlim1 m n f).norm (Eventually.of_forall fun M => hC_bd m M n f)
+      ‖lim1 m n f‖ ≤
+        ((C₀ ^ n + 2 * R ^ n * C * (1 - r)⁻¹) * (Nat.factorial n : ℝ)) *
+          Schwinger.osSchwartzNorm 5 0 f := by
+    have htel : lim1 m n f = lim1 0 n f + ∑ k ∈ Finset.range m, (lim1 (k + 1) n f - lim1 k n f) := by
+      rw [Finset.sum_range_sub (fun k => lim1 k n f)]; abel
+    have hsum_bd : ∑ k ∈ Finset.range m, ‖lim1 (k + 1) n f - lim1 k n f‖ ≤
+        (2 * R ^ n * C * (1 - r)⁻¹ * (Nat.factorial n : ℝ)) * Schwinger.osSchwartzNorm 5 0 f := by
+      have hterm (k : ℕ) : ‖lim1 (k + 1) n f - lim1 k n f‖ ≤
+          (2 * (Nat.factorial n : ℝ) * R ^ n * C * Schwinger.osSchwartzNorm 5 0 f) * r ^ k := by
+        have h1 := hbp_lim k n f
+        have hsum : phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) ≤
+            2 * r ^ k := by
+          linarith [phi_neg_two_pow k, exp_neg_goldenBetaSpec_le_phi_neg_two_pow g hg k]
+        calc ‖lim1 (k + 1) n f - lim1 k n f‖
+            ≤ ((Nat.factorial n : ℝ) * R ^ n * C * (2 * r ^ k)) * Schwinger.osSchwartzNorm 5 0 f :=
+              h1.trans (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hsum (by positivity))
+                (Schwinger.osSchwartzNorm_nonneg 5 0 _))
+          _ = _ := by ring
+      calc ∑ k ∈ Finset.range m, ‖lim1 (k + 1) n f - lim1 k n f‖
+          ≤ ∑ k ∈ Finset.range m,
+              (2 * (Nat.factorial n : ℝ) * R ^ n * C * Schwinger.osSchwartzNorm 5 0 f) * r ^ k :=
+            Finset.sum_le_sum fun k _ => hterm k
+        _ = (2 * (Nat.factorial n : ℝ) * R ^ n * C * Schwinger.osSchwartzNorm 5 0 f) *
+              ∑ k ∈ Finset.range m, r ^ k := by rw [Finset.mul_sum]
+        _ ≤ (2 * (Nat.factorial n : ℝ) * R ^ n * C * Schwinger.osSchwartzNorm 5 0 f) * (1 - r)⁻¹ :=
+            mul_le_mul_of_nonneg_left (phi_neg_two_partial_sum_le m)
+              (mul_nonneg (by positivity) (Schwinger.osSchwartzNorm_nonneg 5 0 _))
+        _ = _ := by ring
+    calc ‖lim1 m n f‖
+        = ‖lim1 0 n f + ∑ k ∈ Finset.range m, (lim1 (k + 1) n f - lim1 k n f)‖ := by rw [htel]
+      _ ≤ ‖lim1 0 n f‖ + ∑ k ∈ Finset.range m, ‖lim1 (k + 1) n f - lim1 k n f‖ :=
+          (norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
+      _ ≤ C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f +
+            (2 * R ^ n * C * (1 - r)⁻¹ * (Nat.factorial n : ℝ)) * Schwinger.osSchwartzNorm 5 0 f :=
+          add_le_add (hlim0_bd n f) hsum_bd
+      _ = _ := by ring
   let limCLM (m n : ℕ) : Test n →L[ℂ] ℂ :=
     schwartz_clm_of_seminorm_bound
       { toFun := lim1 m n
@@ -6248,7 +6306,7 @@ theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
               rw [map_smul, smul_eq_mul]
           rw [heq] at h1
           exact tendsto_nhds_unique h1 h2 }
-      (by have := hC_pos m; positivity)
+      (by positivity)
       (hlim1_bd m n)
   let S_inf : ℕ → Schwinger.Family ℝ := fun m n => scalarMultilinearN (limCLM m n)
   have hS_apply (m n : ℕ) (v : Fin n → ℝ) (f : Test n) :
@@ -6256,7 +6314,9 @@ theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
     change (((∏ i : Fin n, v i : ℝ) : ℂ) • limCLM m n) f = _
     rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     rfl
-  refine ⟨S_inf, ?_, ?_, ?_⟩
+  refine ⟨S_inf, ?_, ?_, ?_, ?_⟩
+  · intro m n f
+    rw [hS_apply m n (fun _ => 1) f, Finset.prod_const_one, Complex.ofReal_one, one_mul]
   · intro m n v f
     rw [hS_apply m n v f, hS_apply m n (fun _ => 1) f, Finset.prod_const_one,
         Complex.ofReal_one, one_mul]
@@ -6264,15 +6324,14 @@ theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
     rw [hS_apply m n v f]
     simp_rw [canonicalTiledCell_apply_v]
     exact (hlim1 m n f).const_mul ((∏ i : Fin n, v i : ℝ) : ℂ)
-  · intro m
-    refine ⟨C_seq m, hC_pos m, fun n v f => ?_⟩
-    rw [hS_apply m n v f, norm_mul, Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod]
+  · intro n v f
+    rw [hS_apply 0 n v f, norm_mul, Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod]
     have hprod_v : (∏ i : Fin n, |v i|) = ∏ i : Fin n, ‖v i‖ := rfl
     rw [hprod_v]
-    calc (∏ i : Fin n, ‖v i‖) * ‖lim1 m n f‖
+    calc (∏ i : Fin n, ‖v i‖) * ‖lim1 0 n f‖
         ≤ (∏ i : Fin n, ‖v i‖) *
-            ((C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f) :=
-          mul_le_mul_of_nonneg_left (hlim1_bd m n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
+            (C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f) :=
+          mul_le_mul_of_nonneg_left (hlim0_bd n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
       _ = _ := by ring
 
 /-- **Bedrock Discharge 2 (`elevate_U4_step_of_small_bkar`)**:
@@ -6523,126 +6582,336 @@ theorem not_isFreeBorchersPoly4_of_disjoint_momentum_U4 (W : Wightman.Family ℝ
   rw [hint0, mul_zero, zero_mul, mul_zero, add_zero] at hU_eq
   exact hne hU_eq
 
+/-- **Bedrock Discharge 4 (`elevate_spectralWightman_W4_W5_W6_of_scalar`)**:
+eliminates ALL vector arguments (`v`, `w`), ALL existential kernels (`k`, `h`, `s`), and the
+`m = 0` & `n = 0` cases of `W6` from Minkowski `W4`, `W5`, and `W6` on `spectralWightman ν` (`0 sorry`)! -/
+theorem elevate_spectralWightman_W4_W5_W6_of_scalar
+    (ν : (n : ℕ) → Measure (Points n)) (hν_temp : ∀ n, (ν n).HasTemperateGrowth)
+    (hW1 : @Wightman.W1 ℝ _ _ (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ))
+      (haveI := hν_temp; spectralWightman ν))
+    (hW4_s :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
+        let z := ∑ i, ∑ j, W (n i + n j) (fun _ => 1) (schwartzStarTensor (f i) (f j))
+        z.im = 0 ∧ 0 ≤ z.re)
+    (hW5_s :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (n : ℕ) (i j : Fin n), j.val = i.val + 1 →
+        ∀ f : Test n, (∀ x ∈ tsupport f, Wightman.q (x i - x j) < 0) →
+          W n (fun _ => 1) (schwartzPerm (Equiv.swap i j) f) = W n (fun _ => 1) f)
+    (hW6_s :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (m n : ℕ) (a : Event), Wightman.q a < 0 →
+        ∀ f : Test ((m + 1) + (n + 1)),
+          ∃ h : Test (m + 1),
+            (∀ x, h x = W (n + 1) (fun _ => 1) (schwartzSlice f x)) ∧
+            Tendsto (fun t : ℝ => W ((m + 1) + (n + 1)) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m + 1) (n + 1) (t • a)) f))
+              atTop (nhds (W (m + 1) (fun _ => 1) h))) :
+    letI := hν_temp
+    let W := spectralWightman ν
+    Wightman.W4 W ∧ Wightman.W5 W ∧ Wightman.W6 W := by
+  have := hν_temp
+  let W := spectralWightman ν
+  have hW_scal (n : ℕ) (v : Fin n → ℝ) (f : Test n) :
+      W n v f = ((∏ i : Fin n, v i : ℝ) : ℂ) * W n (fun _ => 1) f := by
+    cases n with
+    | zero =>
+      rw [Fin.prod_univ_zero, Complex.ofReal_one, one_mul, Subsingleton.elim v (fun _ => 1)]
+    | succ k =>
+      change (((∏ i : Fin (k + 1), v i : ℝ) : ℂ) •
+          ((SchwartzMap.integralCLM ℂ (ν (k + 1))).comp (SchwartzMap.fourierTransformCLM ℂ))) f =
+        ((∏ i : Fin (k + 1), v i : ℝ) : ℂ) *
+          ((((∏ _i : Fin (k + 1), (1 : ℝ) : ℝ) : ℂ) •
+            ((SchwartzMap.integralCLM ℂ (ν (k + 1))).comp (SchwartzMap.fourierTransformCLM ℂ))) f)
+      rw [FunLike.coe_smul, Pi.smul_apply, FunLike.coe_smul, Pi.smul_apply,
+          Finset.prod_const_one, Complex.ofReal_one, one_smul, smul_eq_mul]
+  have hW0 : Wightman.W0 W := fun f => by
+    change (((∏ _i : Fin 0, (0 : Fin 0 → ℝ) _i : ℝ) : ℂ) • schwartzEval0) f = f 0
+    simp [schwartzEval0_apply]
+  refine ⟨?_, ?_, ?_⟩
+  · -- W4
+    intro r n v f
+    let c_v : (i : Fin r) → ℝ := fun i => ∏ l : Fin (n i), v i l
+    let f_v : (i : Fin r) → Test (n i) := fun i => ((c_v i : ℝ) : ℂ) • f i
+    refine ⟨fun i j => schwartzStarTensor (f i) (f j),
+      fun i j x => schwartzStarTensor_apply (f i) (f j) x, ?_⟩
+    have hsum_eq :
+        (∑ i : Fin r, ∑ j : Fin r,
+          W (n i + n j) (Fin.append (v i ∘ Fin.rev) (v j)) (schwartzStarTensor (f i) (f j))) =
+        ∑ i : Fin r, ∑ j : Fin r,
+          W (n i + n j) (fun _ => 1) (schwartzStarTensor (f_v i) (f_v j)) := by
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+      have hst : schwartzStarTensor (f_v i) (f_v j) =
+          (((c_v i * c_v j : ℝ) : ℂ)) • schwartzStarTensor (f i) (f j) := by
+        ext x
+        rw [schwartzStarTensor_apply, smul_apply, schwartzStarTensor_apply]
+        unfold Wightman.starTensor
+        change star (((c_v i : ℝ) : ℂ) * f i _) * (((c_v j : ℝ) : ℂ) * f j _) =
+          ((c_v i * c_v j : ℝ) : ℂ) * (star (f i _) * f j _)
+        rw [star_mul, Complex.star_def, Complex.conj_ofReal, Complex.ofReal_mul]; ring
+      have hvw : (∏ l : Fin (n i + n j), Fin.append (v i ∘ Fin.rev) (v j) l) = c_v i * c_v j := by
+        rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]
+        congr 1; exact Equiv.prod_comp Fin.revPerm (v i)
+      rw [hst, map_smul, smul_eq_mul, hW_scal (n i + n j), hvw]
+    dsimp only; rw [hsum_eq]; exact hW4_s r n f_v
+  · -- W5
+    intro n v i j hij f hf
+    refine ⟨schwartzPerm (Equiv.swap i j) f, fun x => schwartzPerm_apply (Equiv.swap i j) f x, ?_⟩
+    have hv : (∏ l : Fin n, (v ∘ Equiv.swap i j) l) = ∏ l : Fin n, v l :=
+      Equiv.prod_comp (Equiv.swap i j) v
+    rw [hW_scal n (v ∘ Equiv.swap i j), hW_scal n v, hv, hW5_s n i j hij f hf]
+  · -- W6 (`m = 0` and `n = 0` discharged unconditionally; `m ≥ 1, n ≥ 1` reduced to `hW6_s`!)
+    intro m n v w a ha f
+    cases n with
+    | zero =>
+      have hshift0 (t : ℝ) : Wightman.shiftLast m 0 (t • a) = 0 :=
+        PiLp.ext fun i => by
+          change Fin.append (fun _ : Fin m => (0 : Event)) (fun _ : Fin 0 => t • a) i = 0
+          have hi : i = Fin.castAdd 0 i := rfl
+          rw [hi, Fin.append_left]
+      have hcomp0 (t : ℝ) : SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast m 0 (t • a)) f = f := by
+        ext x; rw [hshift0 t]; change f (x - 0) = f x; rw [sub_zero]
+      have hvw : Fin.append v w = v := funext fun i => by
+        change Fin.append v w (Fin.castAdd 0 i) = v i
+        rw [Fin.append_left]
+      refine ⟨schwartzSlice f, f, fun _ _ => rfl, fun x => ?_, ?_⟩
+      · have hw0 : w = 0 := Subsingleton.elim w 0
+        rw [hw0, hW0]
+        change f x = f (WithLp.toLp 2 (Fin.append x.ofLp (0 : Points 0).ofLp))
+        congr 1; refine PiLp.ext fun i => ?_
+        change x i = Fin.append x.ofLp (0 : Points 0).ofLp (Fin.castAdd 0 i)
+        rw [Fin.append_left]
+      · simp_rw [hcomp0, hvw]; exact tendsto_const_nhds
+    | succ n' =>
+      cases m with
+      | zero =>
+        let val : ℂ := W (0 + (n' + 1)) (Fin.append v w) f
+        let h0 : Test 0 := val • posBump0
+        have hshift_eq (t : ℝ) :
+            W (0 + (n' + 1)) (Fin.append v w)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 0 (n' + 1) (t • a)) f) = val := by
+          obtain ⟨f', hf'_pt, hf'_eq⟩ := hW1.2.2 (0 + (n' + 1)) (Fin.append v w) 1 (t • a) f
+          have hf'_same : f' =
+              SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 0 (n' + 1) (t • a)) f := by
+            ext x
+            rw [hf'_pt x]
+            change f (WithLp.toLp 2 fun j : Fin (0 + (n' + 1)) =>
+                (1 : Wightman.lorentz).val.symm (x j - t • a)) =
+              f (x - Wightman.shiftLast 0 (n' + 1) (t • a))
+            congr 1; refine PiLp.ext fun j => ?_
+            have hj : j = Fin.natAdd 0 ⟨j.val, by omega⟩ := Fin.ext (by simp)
+            change x j - t • a = x j - Fin.append (fun _ : Fin 0 => (0 : Event))
+              (fun _ : Fin (n' + 1) => t • a) j
+            conv_rhs => rw [hj, Fin.append_right]
+            rw [← hj]
+          have h1w : ((1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) 1) ∘ Fin.append v w = Fin.append v w := rfl
+          rw [h1w, hf'_same] at hf'_eq
+          exact hf'_eq
+        have hval_slice (x : Points 0) : val = W (n' + 1) w (schwartzSlice f x) := by
+          dsimp only [val]
+          have hgen : ∀ (k : ℕ) (hk : k = n' + 1) (u : Fin k → ℝ) (g' : Test k)
+              (hu : ∀ j : Fin (n' + 1), u (Fin.cast hk.symm j) = w j)
+              (hg' : ∀ y : Points (n' + 1),
+                g' (WithLp.toLp 2 fun j : Fin k => y (Fin.cast hk j)) = schwartzSlice f x y),
+              W k u g' = W (n' + 1) w (schwartzSlice f x) := by
+            rintro k rfl u g' hu hg'
+            have hu_eq : u = w := funext hu
+            have hg_eq : g' = schwartzSlice f x := SchwartzMap.ext fun y => by
+              simpa using hg' y
+            rw [hu_eq, hg_eq]
+          refine hgen (0 + (n' + 1)) (Nat.zero_add _) (Fin.append v w) f ?_ ?_
+          · intro j
+            have hcast : Fin.cast (Nat.zero_add (n' + 1)).symm j = Fin.natAdd 0 j := Fin.ext (by simp)
+            rw [hcast, Fin.append_right]
+          · intro y
+            change f (WithLp.toLp 2 fun j : Fin (0 + (n' + 1)) =>
+                y (Fin.cast (Nat.zero_add (n' + 1)) j)) =
+              f (WithLp.toLp 2 (Fin.append x.ofLp y.ofLp))
+            congr 1; refine PiLp.ext fun j => ?_
+            have hj : j = Fin.natAdd 0 ⟨j.val, by omega⟩ := Fin.ext (by simp)
+            change y (Fin.cast (Nat.zero_add (n' + 1)) j) = Fin.append x.ofLp y.ofLp j
+            conv_rhs => rw [hj, Fin.append_right]
+            rfl
+        refine ⟨schwartzSlice f, h0, fun _ _ => rfl, fun x => ?_, ?_⟩
+        · dsimp only [h0]
+          rw [smul_apply, posBump0_apply, smul_eq_mul, mul_one]
+          exact hval_slice x
+        · have hW0_h0 : W 0 v h0 = val := by
+            rw [Subsingleton.elim v 0, hW0]
+            dsimp only [h0]; rw [smul_apply, posBump0_apply, smul_eq_mul, mul_one]
+          have hfn : (fun t : ℝ => W (0 + (n' + 1)) (Fin.append v w)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast 0 (n' + 1) (t • a)) f)) =
+              fun _ => val := funext hshift_eq
+          rw [hW0_h0, hfn]; exact tendsto_const_nhds
+      | succ m' =>
+        obtain ⟨h_1, hh1, ht1⟩ := hW6_s m' n' a ha f
+        let cv : ℝ := ∏ i : Fin (m' + 1), v i
+        let cw : ℝ := ∏ j : Fin (n' + 1), w j
+        have hvw : (∏ l : Fin ((m' + 1) + (n' + 1)), Fin.append v w l) = cv * cw := by
+          rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]; rfl
+        refine ⟨schwartzSlice f, ((cw : ℝ) : ℂ) • h_1, fun _ _ => rfl, fun x => ?_, ?_⟩
+        · rw [smul_apply, smul_eq_mul, hh1 x, hW_scal (n' + 1) w (schwartzSlice f x)]
+        · have hpt (t : ℝ) :
+              W ((m' + 1) + (n' + 1)) (Fin.append v w)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m' + 1) (n' + 1) (t • a)) f) =
+              ((cv * cw : ℝ) : ℂ) *
+                W ((m' + 1) + (n' + 1)) (fun _ => 1)
+                  (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m' + 1) (n' + 1) (t • a)) f) := by
+            rw [hW_scal ((m' + 1) + (n' + 1)), hvw]
+          have hrhs : W (m' + 1) v (((cw : ℝ) : ℂ) • h_1) =
+              ((cv * cw : ℝ) : ℂ) * W (m' + 1) (fun _ => 1) h_1 := by
+            rw [map_smul, smul_eq_mul, hW_scal (m' + 1) v h_1, Complex.ofReal_mul]; ring
+          have hfn : (fun t : ℝ => W ((m' + 1) + (n' + 1)) (Fin.append v w)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m' + 1) (n' + 1) (t • a)) f)) =
+              fun t => ((cv * cw : ℝ) : ℂ) * W ((m' + 1) + (n' + 1)) (fun _ => 1)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m' + 1) (n' + 1) (t • a)) f) :=
+            funext hpt
+          rw [hfn, hrhs]
+          exact ht1.const_mul ((cv * cw : ℝ) : ℂ)
+
 /-- **Bedrock Minimal-Core Constructor (`repairedCoupledSUNMultiLoopLimit_of_minimal_core`)**:
 constructs a complete `RepairedCoupledSUNMultiLoopLimit g hg N hN` from ONLY **2 data objects**
-(`Z_wf`, `ν` — **`S_inf` is constructed automatically!**) and **scalar (`v = 1`)** bare
-non-perturbative inequalities, automatically discharging `S_inf`, `hM_limit`, `hS0_E0Prime_os5`,
-all-`v` `h_asymp_E4`, all-`v` `h_bkar_peierls`, all-`v` `h_RP_heat` (with canonical
-`schwartzThetaStarTensor`), all-`(v, w)` `h_cluster_compact` & `h_shift_unif` (with canonical
-`schwartzSlice`), `h_U4_step`, and `¬ IsFreeBorchersPoly4 W` (`0 sorry`, zero wrapper structures)! -/
+(`Z_wf`, `ν` — **`S_inf` is constructed automatically!**) and **purely scalar (`v = 1`)** bare
+non-perturbative inequalities, automatically discharging:
+- `S_inf`, `hM_limit`, `hS0_E0Prime_os5`, and ALL `m ≥ 1` finite-volume `E0'` bounds (only a single
+  `m = 0` bound `hM_unif_E0'_zero` is needed!),
+- ALL vector arguments (`v`, `w`), ALL existential kernels (`k`, `h`, `s`), `h_U4_step`,
+  `m = 0`/`n = 0` cases of `W6`, and raw `¬ IsFreeBorchersPoly4 W` (`0 sorry`, zero wrapper structures)! -/
 def repairedCoupledSUNMultiLoopLimit_of_minimal_core
     (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) (hN : 2 ≤ N)
     -- ONLY 2 data objects: wave-function renorm `Z_wf` and Minkowski spectral measure `ν`!
     (Z_wf : ℕ → ℕ → ℝ) (hZ_wf : ∀ m M, 0 < Z_wf m M)
     (ν : (n : ℕ) → Measure (Points n)) (hν_temp : ∀ n, (ν n).HasTemperateGrowth)
-    -- (A) Scalar M → ∞ thermodynamic limit & uniform os5 factorial bound on `canonicalTiledCellEval`
-    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
-      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
-        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
+    -- (A) Scalar M → ∞ Cauchy convergence + SINGLE m = 0 uniform os5 factorial bound!
     (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
       CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    (C₀ : ℝ) (hC₀ : 0 < C₀)
+    (hM_unif_E0'_zero : ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N 0 M (Z_wf 0 M) f‖ ≤
+        C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
     -- (B) Scalar vanishing of finite-box E(4) boundary defect as L_M → +∞
     (h_asymp_E4_scalar : ∀ (m n : ℕ) (R : Schwinger.so4) (a : Event) (f : Test n),
       Tendsto (fun M : ℕ =>
         canonicalTiledCellEval g hg N m M (Z_wf m M) (schwartzAffinePullback R.val.symm a f) -
         canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds 0))
-    -- (C) Scalar IR negative U₄ + non-cancellation BKAR/Peierls contraction (discharges `h_U4_step`!)
+    -- (C) Scalar IR negative U₄ + non-cancellation BKAR/Peierls contraction (discharges `m ≥ 1` E0' & `h_U4_step`!)
     (c_IR : ℝ) (hc_IR : 0 < c_IR)
     (hIR_U4_neg :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       (Schwinger.ursell4FromValues
-        (S_inf 0 4 (fun _ => 1) posBump4)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)).re ≤ -c_IR)
+        (lim1 0 4 posBump4)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)).re ≤ -c_IR)
     (h_bkar_peierls_small :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
-      let C₀ := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose_spec.2.2 0 |>.choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∃ R C : ℝ, 0 ≤ R ∧ 0 ≤ C ∧
         (24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
           12 * (C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - phi ^ (-(2 : ℝ)))⁻¹) * R ^ 2 *
             (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C ≤
           (1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR ∧
         ∀ (k n : ℕ) (f : Test n),
-          ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖ ≤
+          ‖lim1 (k + 1) n f - lim1 k n f‖ ≤
             ((Nat.factorial n : ℝ) * R ^ n * C *
               (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
               Schwinger.osSchwartzNorm 5 0 f)
     -- (D) Scalar asymptotic heat-kernel OS reflection positivity (canonical `schwartzThetaStarTensor`!)
     (h_RP_heat_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
         (∀ i, Schwinger.posTimeSupport (f i)) →
         ∃ (K_F c_RP τ : ℝ), 0 ≤ K_F ∧ 0 < c_RP ∧ 0 < τ ∧
           ∀ m : ℕ,
-            let z := ∑ i, ∑ j, S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f i) (f j))
+            let z := ∑ i, ∑ j, lim1 m (n i + n j) (schwartzThetaStarTensor (f i) (f j))
             let ε := K_F * Real.exp (-(c_RP * (canonicalIRCutoff g) ^ 2 * τ ^ 2 * phi ^ (2 * m)))
             |z.im| ≤ ε ∧ -ε ≤ z.re)
     -- (E) Scalar compact-support exponential clustering & shift-uniform os5 continuity (canonical `schwartzSlice`!)
     (h_cluster_compact_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
         ∀ (f : Test (p_c + q_c)), HasCompactSupport f →
         ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c) (C_pq B_SF B_LF : ℝ),
           0 ≤ C_pq ∧ 0 ≤ B_SF ∧ 0 ≤ B_LF ∧
-          (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+          (∀ m x, h_seq m x = lim1 m q_c (schwartzSlice f x)) ∧
           (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
           (∀ t : ℝ, 0 ≤ t →
-            ‖S_inf 0 (p_c + q_c) (fun _ => 1)
-              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-             S_inf 0 p_c (fun _ => 1) (h_seq 0)‖ ≤
+            ‖lim1 0 (p_c + q_c) (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+             lim1 0 p_c (h_seq 0)‖ ≤
               C_pq * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)) ∧
           (∀ (k : ℕ) (t : ℝ), 0 ≤ t →
-            ‖(S_inf (k + 1) (p_c + q_c) (fun _ => 1)
+            ‖(lim1 (k + 1) (p_c + q_c)
                 (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-              S_inf (k + 1) p_c (fun _ => 1) (h_seq (k + 1))) -
-             (S_inf k (p_c + q_c) (fun _ => 1)
+              lim1 (k + 1) p_c (h_seq (k + 1))) -
+             (lim1 k (p_c + q_c)
                 (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-              S_inf k p_c (fun _ => 1) (h_seq k))‖ ≤
+              lim1 k p_c (h_seq k))‖ ≤
               B_SF * phi ^ (-(2 * (k : ℝ))) * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t) +
               B_LF * Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) *
                 Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)))
     (h_shift_unif_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
         (∃ C_sh : ℝ, 0 ≤ C_sh ∧
           ∀ (m : ℕ) (t : ℝ) (g' : Test (p_c + q_c)), 0 ≤ t →
-            ‖S_inf m (p_c + q_c) (fun _ => 1)
+            ‖lim1 m (p_c + q_c)
               (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) g')‖ ≤
               C_sh * Schwinger.osSchwartzNorm 5 0 g') ∧
         ∀ f : Test (p_c + q_c),
           ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c),
-            (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+            (∀ m x, h_seq m x = lim1 m q_c (schwartzSlice f x)) ∧
             (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))))
-    -- (F) Minkowski spectral measure, W4–W6, 2-pt & 4-pt OS links, and disjoint-momentum U₄ witness
+    -- (F) Minkowski spectral measure, scalar W4–W6, 2-pt & 4-pt OS links, and disjoint-momentum U₄ witness
     (hν_supp : ∀ m : ℕ, ∀ᵐ p ∂ν (m + 1), gappedMomenta (sigmaCasimirMassGap g) p)
     (hν_lorentz : ∀ (m : ℕ) (L : Wightman.lorentz),
       MeasurePreserving (pointsLinEquiv (lorentzConjParity L⁻¹).val) (ν (m + 1)) (ν (m + 1)))
     (hν_herm : ∀ m : ℕ,
       MeasurePreserving (fun p : Points (m + 1) => -(pointsPermEquiv Fin.revPerm p))
         (ν (m + 1)) (ν (m + 1)))
-    (hW_W4 : @Wightman.W4 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
-    (hW_W5 : @Wightman.W5 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
-    (hW_W6 : @Wightman.W6 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W4_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
+        let z := ∑ i, ∑ j, W (n i + n j) (fun _ => 1) (schwartzStarTensor (f i) (f j))
+        z.im = 0 ∧ 0 ≤ z.re)
+    (hW_W5_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (n : ℕ) (i j : Fin n), j.val = i.val + 1 →
+        ∀ f : Test n, (∀ x ∈ tsupport f, Wightman.q (x i - x j) < 0) →
+          W n (fun _ => 1) (schwartzPerm (Equiv.swap i j) f) = W n (fun _ => 1) f)
+    (hW_W6_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (m n : ℕ) (a : Event), Wightman.q a < 0 →
+        ∀ f : Test ((m + 1) + (n + 1)),
+          ∃ h : Test (m + 1),
+            (∀ x, h x = W (n + 1) (fun _ => 1) (schwartzSlice f x)) ∧
+            Tendsto (fun t : ℝ => W ((m + 1) + (n + 1)) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m + 1) (n + 1) (t • a)) f))
+              atTop (nhds (W (m + 1) (fun _ => 1) h)))
     (hos_link :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (f : Test 2), (∀ x : Points 2, f x ≠ 0 → 0 < x 1 0 - x 0 0) →
-        Tendsto (fun m => S_inf m 2 (fun _ => 1) f) atTop
+        Tendsto (fun m => lim1 m 2 f) atTop
           (nhds (∫ p : Points 2,
             (∫ x : Points 2,
               Complex.exp (-(((p 1 0 : ℝ) : ℂ) * ((x 1 0 - x 0 0 : ℝ) : ℂ)) +
                 Complex.I * (((inner ℝ (p 0) (x 0) + inner ℝ (p 1) (x 1) -
                   p 0 0 * x 0 0 - p 1 0 * x 1 0 : ℝ) : ℂ))) * f x ∂volume) ∂ν 2)))
     (h_os4_link :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∃ c_link : ℝ, 0 < c_link ∧
         ∀ U4_lim : ℝ,
           Tendsto (fun m : ℕ =>
             (Schwinger.ursell4FromValues
-              (S_inf m 4 (fun _ => 1) posBump4)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)).re)
+              (lim1 m 4 posBump4)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)).re)
             atTop (nhds U4_lim) →
           letI := hν_temp
           let W := spectralWightman ν
@@ -6661,20 +6930,22 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
         (W 2 (fun _ => 1) disjMomBump00) (W 2 (fun _ => 1) disjMomBump11)
         (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump10) ≠ 0) :
     RepairedCoupledSUNMultiLoopLimit g hg N hN :=
-  let hS := elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy
-  let S_inf := hS.choose
-  have hS_scal := hS.choose_spec.1
-  have hM_lim := hS.choose_spec.2.1
-  have hS0_all := hS.choose_spec.2.2 0
-  let C₀ := hS0_all.choose
-  have hC₀_pos : 0 < C₀ := hS0_all.choose_spec.1
-  have hS0_bd := hS0_all.choose_spec.2
   let R_bp := h_bkar_peierls_small.choose
   let C_bp := h_bkar_peierls_small.choose_spec.choose
   have hR_bp : 0 ≤ R_bp := h_bkar_peierls_small.choose_spec.choose_spec.1
   have hC_bp : 0 ≤ C_bp := h_bkar_peierls_small.choose_spec.choose_spec.2.1
   have hsmall_bp := h_bkar_peierls_small.choose_spec.choose_spec.2.2.1
-  have hbp_1 := h_bkar_peierls_small.choose_spec.choose_spec.2.2.2
+  have hbp_lim := h_bkar_peierls_small.choose_spec.choose_spec.2.2.2
+  let hS := elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_cauchy
+    hC₀ hR_bp hC_bp hM_unif_E0'_zero hbp_lim
+  let S_inf := hS.choose
+  have hS_eq1 := hS.choose_spec.1
+  have hS_scal := hS.choose_spec.2.1
+  have hM_lim := hS.choose_spec.2.2.1
+  have hS0_bd := hS.choose_spec.2.2.2
+  have hW03 := discharge_minkowski_W0_to_W3_and_massGap g hg N ν hν_temp hν_supp hν_lorentz hν_herm
+  have hW456 := elevate_spectralWightman_W4_W5_W6_of_scalar ν hν_temp hW03.2.1
+    hW_W4_scalar hW_W5_scalar hW_W6_scalar
   { Z_wf := Z_wf
     hZ_wf := hZ_wf
     S_inf := S_inf
@@ -6698,21 +6969,30 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
           rw [canonicalTiledCell_apply_v, canonicalTiledCell_apply_v, mul_sub]
       rw [hrew]
       simpa only [mul_zero] using (h_asymp_E4_scalar m n R a f).const_mul ((∏ i : Fin n, v i : ℝ) : ℂ)
-    hS0_E0Prime_os5 := ⟨C₀, hC₀_pos, hS0_bd⟩
+    hS0_E0Prime_os5 := ⟨C₀, hC₀, hS0_bd⟩
     c_IR := c_IR
     hc_IR := hc_IR
-    hIR_U4_neg := hIR_U4_neg
+    hIR_U4_neg := by
+      change (Schwinger.ursell4FromValues
+        (S_inf 0 4 (fun _ => 1) posBump4)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)).re ≤ -c_IR
+      rw [hS_eq1 0 4, hS_eq1 0 2]
+      exact hIR_U4_neg
     h_bkar_peierls := ⟨R_bp, C_bp, hR_bp, hC_bp, fun k n v f => by
       rw [hS_scal (k + 1) n v f, hS_scal k n v f, ← mul_sub, norm_mul,
-          Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod]
+          Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod, hS_eq1, hS_eq1]
       have hprod_v : (∏ i : Fin n, |v i|) = ∏ i : Fin n, ‖v i‖ := rfl
       rw [hprod_v]
-      calc (∏ i : Fin n, ‖v i‖) * ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖
+      calc (∏ i : Fin n, ‖v i‖) *
+              ‖canonicalTiledLimitEval g hg N Z_wf hM_cauchy (k + 1) n f -
+                canonicalTiledLimitEval g hg N Z_wf hM_cauchy k n f‖
           ≤ (∏ i : Fin n, ‖v i‖) *
               (((Nat.factorial n : ℝ) * R_bp ^ n * C_bp *
                 (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
                 Schwinger.osSchwartzNorm 5 0 f) :=
-            mul_le_mul_of_nonneg_left (hbp_1 k n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
+            mul_le_mul_of_nonneg_left (hbp_lim k n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
         _ = _ := by ring⟩
     h_RP_heat := fun r n v f hpos => by
       let c_v : (i : Fin r) → ℝ := fun i => ∏ l : Fin (n i), v i l
@@ -6732,7 +7012,8 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
             S_inf m (n i + n j) (Fin.append (v i ∘ Fin.rev) (v j))
               (schwartzThetaStarTensor (f i) (f j))) =
           ∑ i : Fin r, ∑ j : Fin r,
-            S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f_v i) (f_v j)) := by
+            canonicalTiledLimitEval g hg N Z_wf hM_cauchy m (n i + n j)
+              (schwartzThetaStarTensor (f_v i) (f_v j)) := by
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
         have hth : schwartzThetaStarTensor (f_v i) (f_v j) =
             (((c_v i * c_v j : ℝ) : ℂ)) • schwartzThetaStarTensor (f i) (f j) := by
@@ -6745,7 +7026,7 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
         have hvw : (∏ l : Fin (n i + n j), Fin.append (v i ∘ Fin.rev) (v j) l) = c_v i * c_v j := by
           rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]
           congr 1; exact Equiv.prod_comp Fin.revPerm (v i)
-        rw [hth, map_smul, smul_eq_mul, hS_scal m (n i + n j), hvw]
+        rw [← hS_eq1, hth, map_smul, smul_eq_mul, hS_scal m (n i + n j), hvw]
       dsimp only
       rw [hsum_eq]
       exact hRP_v m
@@ -6763,17 +7044,18 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
             (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
           S_inf m p_c v (h_seq m) =
           (((cv * cw : ℝ) : ℂ)) *
-            (S_inf m (p_c + q_c) (fun _ => 1)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m (p_c + q_c)
               (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-             S_inf m p_c (fun _ => 1) (h_seq_1 m)) := by
-        rw [hS_scal m (p_c + q_c), hS_scal m p_c, hvw]
+             canonicalTiledLimitEval g hg N Z_wf hM_cauchy m p_c (h_seq_1 m)) := by
         dsimp only [h_seq]
-        rw [map_smul, smul_eq_mul, Complex.ofReal_mul]; ring
+        rw [hS_scal m (p_c + q_c), hS_scal m p_c, hvw, map_smul, smul_eq_mul,
+            hS_eq1, hS_eq1, Complex.ofReal_mul]; ring
       refine ⟨schwartzSlice f, h_seq, h_inf, |cv * cw| * C_pq, |cv * cw| * B_SF, |cv * cw| * B_LF,
         mul_nonneg (abs_nonneg _) hCpq, mul_nonneg (abs_nonneg _) hBSF, mul_nonneg (abs_nonneg _) hBLF,
         fun _ _ => rfl,
         fun m x => by
-          dsimp only [h_seq]; rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x)],
+          dsimp only [h_seq]
+          rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x), hS_eq1],
         fun x => by
           dsimp only [h_seq, h_inf]
           simpa only [smul_apply, smul_eq_mul] using (hpt1 x).const_mul ((cw : ℝ) : ℂ),
@@ -6797,12 +7079,13 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
       have hvw : (∏ l : Fin (p_c + q_c), Fin.append v w l) = cv * cw := by
         rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]; rfl
       refine ⟨⟨|cv * cw| * C_sh, mul_nonneg (abs_nonneg _) hCsh, fun m t g' ht => ?_⟩, fun f => ?_⟩
-      · rw [hS_scal m (p_c + q_c), hvw, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
+      · rw [hS_scal m (p_c + q_c), hvw, hS_eq1, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
         exact mul_le_mul_of_nonneg_left (hsh_1 m t g' ht) (abs_nonneg _)
       · obtain ⟨h_seq_1, h_inf_1, hh1, hpt1⟩ := hslice_1 f
         refine ⟨schwartzSlice f, fun m => ((cw : ℝ) : ℂ) • h_seq_1 m, ((cw : ℝ) : ℂ) • h_inf_1,
           fun _ _ => rfl,
-          fun m x => by rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x)],
+          fun m x => by
+            rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x), hS_eq1],
           fun x => by
             simpa only [smul_apply, smul_eq_mul] using (hpt1 x).const_mul ((cw : ℝ) : ℂ)⟩
     h_U4_step := by
@@ -6812,18 +7095,42 @@ def repairedCoupledSUNMultiLoopLimit_of_minimal_core
         have hf2 : ((Nat.factorial 2 : ℕ) : ℝ) = 2 := by norm_num
         simp only [norm_one, Finset.prod_const_one, mul_one, hf2] at h
         exact h
-      exact elevate_U4_step_of_small_bkar g hg S_inf hC₀_pos hR_bp hC_bp hc_IR
-        hS0_2 hbp_1 hsmall_bp
+      exact elevate_U4_step_of_small_bkar g hg S_inf hC₀ hR_bp hC_bp hc_IR
+        hS0_2 (fun k n f => by rw [hS_eq1, hS_eq1]; exact hbp_lim k n f) hsmall_bp
     ν := ν
     hν_temp := hν_temp
     hν_supp := hν_supp
     hν_lorentz := hν_lorentz
     hν_herm := hν_herm
-    hW_W4 := hW_W4
-    hW_W5 := hW_W5
-    hW_W6 := hW_W6
-    hos_link := hos_link
-    h_os4_link := h_os4_link
+    hW_W4 := hW456.1
+    hW_W5 := hW456.2.1
+    hW_W6 := hW456.2.2
+    hos_link := fun f hf => by
+      have hfn : (fun m => S_inf m 2 (fun _ => 1) f) =
+          fun m => canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 f :=
+        funext fun m => hS_eq1 m 2 f
+      change Tendsto (fun m => S_inf m 2 (fun _ => 1) f) atTop _
+      rw [hfn]; exact hos_link f hf
+    h_os4_link := by
+      obtain ⟨c_link, hc_pos, hlink⟩ := h_os4_link
+      refine ⟨c_link, hc_pos, fun U4_lim htend => hlink U4_lim ?_⟩
+      have hfn : (fun m : ℕ =>
+          (Schwinger.ursell4FromValues
+            (S_inf m 4 (fun _ => 1) posBump4)
+            (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+            (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+            (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)).re) =
+        fun m : ℕ =>
+          (Schwinger.ursell4FromValues
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 4 posBump4)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)
+            (canonicalTiledLimitEval g hg N Z_wf hM_cauchy m 2 posBump2)).re :=
+        funext fun m => by rw [hS_eq1 m 4, hS_eq1 m 2]
+      exact hfn ▸ htend
     hnot_borchers := not_isFreeBorchersPoly4_of_disjoint_momentum_U4
       (haveI := hν_temp; spectralWightman ν) hdisj_U4_ne }
 
@@ -6834,79 +7141,78 @@ theorem repaired_ym_minimal_core_closure
     (g : CartanFamily) (hg : isValidCompactSimple g) {N : ℕ} (hN : 2 ≤ N)
     (Z_wf : ℕ → ℕ → ℝ) (hZ_wf : ∀ m M, 0 < Z_wf m M)
     (ν : (n : ℕ) → Measure (Points n)) (hν_temp : ∀ n, (ν n).HasTemperateGrowth)
-    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
-      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
-        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
     (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
       CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    (C₀ : ℝ) (hC₀ : 0 < C₀)
+    (hM_unif_E0'_zero : ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N 0 M (Z_wf 0 M) f‖ ≤
+        C₀ ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
     (h_asymp_E4_scalar : ∀ (m n : ℕ) (R : Schwinger.so4) (a : Event) (f : Test n),
       Tendsto (fun M : ℕ =>
         canonicalTiledCellEval g hg N m M (Z_wf m M) (schwartzAffinePullback R.val.symm a f) -
         canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds 0))
     (c_IR : ℝ) (hc_IR : 0 < c_IR)
     (hIR_U4_neg :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       (Schwinger.ursell4FromValues
-        (S_inf 0 4 (fun _ => 1) posBump4)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
-        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)).re ≤ -c_IR)
+        (lim1 0 4 posBump4)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)
+        (lim1 0 2 posBump2) (lim1 0 2 posBump2)).re ≤ -c_IR)
     (h_bkar_peierls_small :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
-      let C₀ := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose_spec.2.2 0 |>.choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∃ R C : ℝ, 0 ≤ R ∧ 0 ≤ C ∧
         (24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
           12 * (C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - phi ^ (-(2 : ℝ)))⁻¹) * R ^ 2 *
             (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C ≤
           (1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR ∧
         ∀ (k n : ℕ) (f : Test n),
-          ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖ ≤
+          ‖lim1 (k + 1) n f - lim1 k n f‖ ≤
             ((Nat.factorial n : ℝ) * R ^ n * C *
               (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
               Schwinger.osSchwartzNorm 5 0 f)
     (h_RP_heat_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
         (∀ i, Schwinger.posTimeSupport (f i)) →
         ∃ (K_F c_RP τ : ℝ), 0 ≤ K_F ∧ 0 < c_RP ∧ 0 < τ ∧
           ∀ m : ℕ,
-            let z := ∑ i, ∑ j, S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f i) (f j))
+            let z := ∑ i, ∑ j, lim1 m (n i + n j) (schwartzThetaStarTensor (f i) (f j))
             let ε := K_F * Real.exp (-(c_RP * (canonicalIRCutoff g) ^ 2 * τ ^ 2 * phi ^ (2 * m)))
             |z.im| ≤ ε ∧ -ε ≤ z.re)
     (h_cluster_compact_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
         ∀ (f : Test (p_c + q_c)), HasCompactSupport f →
         ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c) (C_pq B_SF B_LF : ℝ),
           0 ≤ C_pq ∧ 0 ≤ B_SF ∧ 0 ≤ B_LF ∧
-          (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+          (∀ m x, h_seq m x = lim1 m q_c (schwartzSlice f x)) ∧
           (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
           (∀ t : ℝ, 0 ≤ t →
-            ‖S_inf 0 (p_c + q_c) (fun _ => 1)
-              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-             S_inf 0 p_c (fun _ => 1) (h_seq 0)‖ ≤
+            ‖lim1 0 (p_c + q_c) (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+             lim1 0 p_c (h_seq 0)‖ ≤
               C_pq * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)) ∧
           (∀ (k : ℕ) (t : ℝ), 0 ≤ t →
-            ‖(S_inf (k + 1) (p_c + q_c) (fun _ => 1)
+            ‖(lim1 (k + 1) (p_c + q_c)
                 (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-              S_inf (k + 1) p_c (fun _ => 1) (h_seq (k + 1))) -
-             (S_inf k (p_c + q_c) (fun _ => 1)
+              lim1 (k + 1) p_c (h_seq (k + 1))) -
+             (lim1 k (p_c + q_c)
                 (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
-              S_inf k p_c (fun _ => 1) (h_seq k))‖ ≤
+              lim1 k p_c (h_seq k))‖ ≤
               B_SF * phi ^ (-(2 * (k : ℝ))) * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t) +
               B_LF * Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) *
                 Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)))
     (h_shift_unif_scalar :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
         (∃ C_sh : ℝ, 0 ≤ C_sh ∧
           ∀ (m : ℕ) (t : ℝ) (g' : Test (p_c + q_c)), 0 ≤ t →
-            ‖S_inf m (p_c + q_c) (fun _ => 1)
+            ‖lim1 m (p_c + q_c)
               (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) g')‖ ≤
               C_sh * Schwinger.osSchwartzNorm 5 0 g') ∧
         ∀ f : Test (p_c + q_c),
           ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c),
-            (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+            (∀ m x, h_seq m x = lim1 m q_c (schwartzSlice f x)) ∧
             (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))))
     (hν_supp : ∀ m : ℕ, ∀ᵐ p ∂ν (m + 1), gappedMomenta (sigmaCasimirMassGap g) p)
     (hν_lorentz : ∀ (m : ℕ) (L : Wightman.lorentz),
@@ -6914,28 +7220,47 @@ theorem repaired_ym_minimal_core_closure
     (hν_herm : ∀ m : ℕ,
       MeasurePreserving (fun p : Points (m + 1) => -(pointsPermEquiv Fin.revPerm p))
         (ν (m + 1)) (ν (m + 1)))
-    (hW_W4 : @Wightman.W4 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
-    (hW_W5 : @Wightman.W5 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
-    (hW_W6 : @Wightman.W6 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W4_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
+        let z := ∑ i, ∑ j, W (n i + n j) (fun _ => 1) (schwartzStarTensor (f i) (f j))
+        z.im = 0 ∧ 0 ≤ z.re)
+    (hW_W5_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (n : ℕ) (i j : Fin n), j.val = i.val + 1 →
+        ∀ f : Test n, (∀ x ∈ tsupport f, Wightman.q (x i - x j) < 0) →
+          W n (fun _ => 1) (schwartzPerm (Equiv.swap i j) f) = W n (fun _ => 1) f)
+    (hW_W6_scalar :
+      letI := hν_temp
+      let W := spectralWightman ν
+      ∀ (m n : ℕ) (a : Event), Wightman.q a < 0 →
+        ∀ f : Test ((m + 1) + (n + 1)),
+          ∃ h : Test (m + 1),
+            (∀ x, h x = W (n + 1) (fun _ => 1) (schwartzSlice f x)) ∧
+            Tendsto (fun t : ℝ => W ((m + 1) + (n + 1)) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast (m + 1) (n + 1) (t • a)) f))
+              atTop (nhds (W (m + 1) (fun _ => 1) h)))
     (hos_link :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∀ (f : Test 2), (∀ x : Points 2, f x ≠ 0 → 0 < x 1 0 - x 0 0) →
-        Tendsto (fun m => S_inf m 2 (fun _ => 1) f) atTop
+        Tendsto (fun m => lim1 m 2 f) atTop
           (nhds (∫ p : Points 2,
             (∫ x : Points 2,
               Complex.exp (-(((p 1 0 : ℝ) : ℂ) * ((x 1 0 - x 0 0 : ℝ) : ℂ)) +
                 Complex.I * (((inner ℝ (p 0) (x 0) + inner ℝ (p 1) (x 1) -
                   p 0 0 * x 0 0 - p 1 0 * x 1 0 : ℝ) : ℂ))) * f x ∂volume) ∂ν 2)))
     (h_os4_link :
-      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let lim1 := canonicalTiledLimitEval g hg N Z_wf hM_cauchy
       ∃ c_link : ℝ, 0 < c_link ∧
         ∀ U4_lim : ℝ,
           Tendsto (fun m : ℕ =>
             (Schwinger.ursell4FromValues
-              (S_inf m 4 (fun _ => 1) posBump4)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
-              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)).re)
+              (lim1 m 4 posBump4)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)
+              (lim1 m 2 posBump2) (lim1 m 2 posBump2)).re)
             atTop (nhds U4_lim) →
           letI := hν_temp
           let W := spectralWightman ν
@@ -6954,9 +7279,10 @@ theorem repaired_ym_minimal_core_closure
         (W 2 (fun _ => 1) disjMomBump00) (W 2 (fun _ => 1) disjMomBump11)
         (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump10) ≠ 0) :
     let L := repairedCoupledSUNMultiLoopLimit_of_minimal_core g hg N hN Z_wf hZ_wf ν hν_temp
-      hM_unif_E0' hM_cauchy h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg h_bkar_peierls_small
-      h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
-      hν_supp hν_lorentz hν_herm hW_W4 hW_W5 hW_W6 hos_link h_os4_link hdisj_U4_ne
+      hM_cauchy C₀ hC₀ hM_unif_E0'_zero h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg
+      h_bkar_peierls_small h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
+      hν_supp hν_lorentz hν_herm hW_W4_scalar hW_W5_scalar hW_W6_scalar
+      hos_link h_os4_link hdisj_U4_ne
     let T := L.toTightenedYMFrontier
     let F := L.toTrueYMFrontier
     Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
@@ -6976,9 +7302,10 @@ theorem repaired_ym_minimal_core_closure
     (∀ m k : ℕ, 0 ≤ (L.S_inf m (2 * k) (fun _ => 1) (posBumpN (2 * k))).re) ∧
     ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1 := by
   let L := repairedCoupledSUNMultiLoopLimit_of_minimal_core g hg N hN Z_wf hZ_wf ν hν_temp
-    hM_unif_E0' hM_cauchy h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg h_bkar_peierls_small
-    h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
-    hν_supp hν_lorentz hν_herm hW_W4 hW_W5 hW_W6 hos_link h_os4_link hdisj_U4_ne
+    hM_cauchy C₀ hC₀ hM_unif_E0'_zero h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg
+    h_bkar_peierls_small h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
+    hν_supp hν_lorentz hν_herm hW_W4_scalar hW_W5_scalar hW_W6_scalar
+    hos_link h_os4_link hdisj_U4_ne
   have hC := sigma_tower_repaired_ym_closure g hg L
   exact ⟨hC.1, hC.2.1, hC.2.2.1, hC.2.2.2.1, hC.2.2.2.2.1, hC.2.2.2.2.2.1, hC.2.2.2.2.2.2.1,
     hC.2.2.2.2.2.2.2.1, hC.2.2.2.2.2.2.2.2.1, hC.2.2.2.2.2.2.2.2.2.1,
@@ -7131,6 +7458,14 @@ info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.not_isFreeBorchersPoly4_of
 -/
 #guard_msgs in
 #print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.not_isFreeBorchersPoly4_of_disjoint_momentum_U4
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_spectralWightman_W4_W5_W6_of_scalar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_spectralWightman_W4_W5_W6_of_scalar
 
 /--
 info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.repaired_ym_minimal_core_closure' depends on axioms: [propext,
