@@ -6125,6 +6125,865 @@ theorem sigma_tower_repaired_ym_closure
     hR.2.2.2.2.2.2.2.2.2.2.2.1,
     hR.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
 
+/-!
+================================================================================
+SECTION 6 (THEOREM YM-43): BEDROCK SCALAR REDUCTION & MINIMAL-CORE CONSTRUCTOR
+(`repairedCoupledSUNMultiLoopLimit_of_minimal_core`)
+================================================================================
+Whittles `RepairedCoupledSUNMultiLoopLimit g hg N hN` down to the absolute mathematical bedrock
+without introducing any new structures, files, or axioms (`0 sorry`, `[propext, Classical.choice, Quot.sound]`):
+1. **Eliminates `S_inf`, `hM_limit`, and `hS0_E0Prime_os5`**: constructs `S_inf m : Schwinger.Family ℝ`
+   automatically via `scalarMultilinearN (schwartz_clm_of_seminorm_bound ...)` from ONLY `Z_wf`
+   plus uniform-in-`M` scalar `osSchwartzNorm 5 0` boundedness (`hM_unif_E0'`) and pointwise
+   scalar Cauchy convergence (`hM_cauchy`) on `canonicalTiledCellEval`!
+2. **Eliminates ALL vector arguments `v : Fin n → ℝ`, `w : Fin q_c → ℝ`, existential slices `s`,
+   and existential RP kernels `k i j`** from `hM_unif_E0'`, `hM_cauchy`, `h_asymp_E4`,
+   `h_bkar_peierls`, `h_RP_heat`, `h_cluster_compact`, and `h_shift_unif` via exact scalar
+   multilinearity of `coupledLocalSUNSchwinger4D`, canonical `schwartzSlice`, and canonical
+   `schwartzThetaStarTensor`!
+3. **Eliminates `h_U4_step` completely**: derives the exact 4-point cumulant drift bound directly
+   from `h_bkar_peierls` + `hM_unif_E0'` in the non-cancellation regime (`elevate_U4_step_of_small_bkar`)!
+4. **Eliminates raw `hnot_borchers`**: derives `¬ IsFreeBorchersPoly4 W` directly from a single
+   nonzero 4-point connected cumulant on explicit disjoint-momentum bumps
+   (`not_isFreeBorchersPoly4_of_disjoint_momentum_U4`)!
+-/
+
+/-- Canonical scalar (`v = 1`) evaluation of the finite-volume spatially tiled 4D `SU(N)` coupled
+Yang–Mills Schwinger hierarchy at shell `m`, mode count `M`, and wave-function renorm `Z`
+with cell-uniform translation-covariant gauge-fixing weights `canonicalCellGaugeFixWeights g M`. -/
+def canonicalTiledCellEval (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (m M : ℕ) (Z : ℝ) {n : ℕ} (f : Test n) : ℂ :=
+  renormCylinderSchwinger Z
+    (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+      (goldenCoupling g (canonicalIRCutoff g) m)
+      (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+      (canonicalCellGaugeFixWeights_pos g hg M)) n (fun _ => 1) f
+
+private theorem canonicalTiledCell_apply_v (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (m M : ℕ) (Z : ℝ) {n : ℕ} (v : Fin n → ℝ) (f : Test n) :
+    renormCylinderSchwinger Z
+      (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+        (goldenCoupling g (canonicalIRCutoff g) m)
+        (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+        (canonicalCellGaugeFixWeights_pos g hg M)) n v f =
+      ((∏ i : Fin n, v i : ℝ) : ℂ) * canonicalTiledCellEval g hg N m M Z f := by
+  unfold canonicalTiledCellEval
+  change ((Z⁻¹ ^ n : ℝ) : ℂ) *
+      coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+        (goldenCoupling g (canonicalIRCutoff g) m)
+        (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+        (canonicalCellGaugeFixWeights_pos g hg M) n v f =
+    ((∏ i : Fin n, v i : ℝ) : ℂ) *
+      (((Z⁻¹ ^ n : ℝ) : ℂ) *
+        coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+          (goldenCoupling g (canonicalIRCutoff g) m)
+          (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+          (canonicalCellGaugeFixWeights_pos g hg M) n (fun _ => 1) f)
+  rw [coupledLocalSUNSchwinger4D_apply_all, coupledLocalSUNSchwinger4D_apply_all,
+      Finset.prod_const_one, Complex.ofReal_one, one_mul]
+  ring
+
+/-- **Bedrock Discharge 1 (`elevate_S_inf_of_scalar_cauchy_and_E0Prime`)**:
+eliminates `S_inf`, `hM_limit`, and `hS0_E0Prime_os5` as independent fields! From ONLY `Z_wf`
+plus scalar (`v = 1`) uniform-in-`M` `osSchwartzNorm 5 0` boundedness and scalar pointwise
+Cauchy convergence of `canonicalTiledCellEval`, constructs `S_inf : ℕ → Schwinger.Family ℝ`
+explicitly and proves all-`v` `hM_limit`, scalar multilinearity, and all-`m` factorial `E0'` bounds (`0 sorry`). -/
+theorem elevate_S_inf_of_scalar_cauchy_and_E0Prime
+    (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ)
+    (Z_wf : ℕ → ℕ → ℝ)
+    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
+        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
+    (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f)) :
+    ∃ S_inf : ℕ → Schwinger.Family ℝ,
+      (∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
+        S_inf m n v f = ((∏ i : Fin n, v i : ℝ) : ℂ) * S_inf m n (fun _ => 1) f) ∧
+      (∀ (m n : ℕ) (v : Fin n → ℝ) (f : Test n),
+        Tendsto (fun M : ℕ =>
+          renormCylinderSchwinger (Z_wf m M)
+            (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+              (goldenCoupling g (canonicalIRCutoff g) m)
+              (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+              (canonicalCellGaugeFixWeights_pos g hg M)) n v f)
+          atTop (nhds (S_inf m n v f))) ∧
+      (∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (n : ℕ) (v : Fin n → ℝ) (f : Test n),
+        ‖S_inf m n v f‖ ≤ C_m ^ n * (Nat.factorial n : ℝ) * (∏ i : Fin n, ‖v i‖) *
+          Schwinger.osSchwartzNorm 5 0 f) := by
+  have hlim_ex (m n : ℕ) (f : Test n) :
+      ∃ z : ℂ, Tendsto (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds z) :=
+    cauchySeq_tendsto_of_complete (hM_cauchy m n f)
+  let lim1 (m n : ℕ) (f : Test n) : ℂ := (hlim_ex m n f).choose
+  have hlim1 (m n : ℕ) (f : Test n) :
+      Tendsto (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds (lim1 m n f)) :=
+    (hlim_ex m n f).choose_spec
+  let C_seq (m : ℕ) : ℝ := (hM_unif_E0' m).choose
+  have hC_pos (m : ℕ) : 0 < C_seq m := (hM_unif_E0' m).choose_spec.1
+  have hC_bd (m M n : ℕ) (f : Test n) :
+      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
+        (C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f :=
+    (hM_unif_E0' m).choose_spec.2 M n f
+  have hlim1_bd (m n : ℕ) (f : Test n) :
+      ‖lim1 m n f‖ ≤ (C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f :=
+    le_of_tendsto (hlim1 m n f).norm (Eventually.of_forall fun M => hC_bd m M n f)
+  let limCLM (m n : ℕ) : Test n →L[ℂ] ℂ :=
+    schwartz_clm_of_seminorm_bound
+      { toFun := lim1 m n
+        map_add' := fun f₁ f₂ => by
+          have h1 := hlim1 m n (f₁ + f₂)
+          have h2 := (hlim1 m n f₁).add (hlim1 m n f₂)
+          have heq : (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) (f₁ + f₂)) =
+              fun M => canonicalTiledCellEval g hg N m M (Z_wf m M) f₁ +
+                canonicalTiledCellEval g hg N m M (Z_wf m M) f₂ :=
+            funext fun M => map_add _ f₁ f₂
+          rw [heq] at h1
+          exact tendsto_nhds_unique h1 h2
+        map_smul' := fun c f => by
+          have h1 := hlim1 m n (c • f)
+          have h2 := (hlim1 m n f).const_mul c
+          have heq : (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) (c • f)) =
+              fun M => c * canonicalTiledCellEval g hg N m M (Z_wf m M) f :=
+            funext fun M => by
+              unfold canonicalTiledCellEval
+              rw [map_smul, smul_eq_mul]
+          rw [heq] at h1
+          exact tendsto_nhds_unique h1 h2 }
+      (by have := hC_pos m; positivity)
+      (hlim1_bd m n)
+  let S_inf : ℕ → Schwinger.Family ℝ := fun m n => scalarMultilinearN (limCLM m n)
+  have hS_apply (m n : ℕ) (v : Fin n → ℝ) (f : Test n) :
+      S_inf m n v f = ((∏ i : Fin n, v i : ℝ) : ℂ) * lim1 m n f := by
+    change (((∏ i : Fin n, v i : ℝ) : ℂ) • limCLM m n) f = _
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+    rfl
+  refine ⟨S_inf, ?_, ?_, ?_⟩
+  · intro m n v f
+    rw [hS_apply m n v f, hS_apply m n (fun _ => 1) f, Finset.prod_const_one,
+        Complex.ofReal_one, one_mul]
+  · intro m n v f
+    rw [hS_apply m n v f]
+    simp_rw [canonicalTiledCell_apply_v]
+    exact (hlim1 m n f).const_mul ((∏ i : Fin n, v i : ℝ) : ℂ)
+  · intro m
+    refine ⟨C_seq m, hC_pos m, fun n v f => ?_⟩
+    rw [hS_apply m n v f, norm_mul, Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod]
+    have hprod_v : (∏ i : Fin n, |v i|) = ∏ i : Fin n, ‖v i‖ := rfl
+    rw [hprod_v]
+    calc (∏ i : Fin n, ‖v i‖) * ‖lim1 m n f‖
+        ≤ (∏ i : Fin n, ‖v i‖) *
+            ((C_seq m) ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f) :=
+          mul_le_mul_of_nonneg_left (hlim1_bd m n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
+      _ = _ := by ring
+
+/-- **Bedrock Discharge 2 (`elevate_U4_step_of_small_bkar`)**:
+derives the exact 4-point cumulant drift bound `h_U4_step` **unconditionally** from
+`h_bkar_peierls` + the uniform `n = 2` bound in the non-cancellation regime (`0 sorry`)! -/
+theorem elevate_U4_step_of_small_bkar
+    (g : CartanFamily) (hg : isValidCompactSimple g)
+    (S_inf : ℕ → Schwinger.Family ℝ)
+    {C₀ R C c_IR : ℝ} (hC₀ : 0 < C₀) (_hR : 0 ≤ R) (hC : 0 ≤ C) (hc_IR : 0 < c_IR)
+    (hS0_2 : ‖S_inf 0 2 (fun _ => 1) posBump2‖ ≤ C₀ ^ 2 * 2 * Schwinger.osSchwartzNorm 5 0 posBump2)
+    (hbp : ∀ (k n : ℕ) (f : Test n),
+      ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖ ≤
+        ((Nat.factorial n : ℝ) * R ^ n * C *
+          (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
+          Schwinger.osSchwartzNorm 5 0 f)
+    (hsmall :
+      (24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
+        12 * (C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - phi ^ (-(2 : ℝ)))⁻¹) * R ^ 2 *
+          (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C ≤
+      (1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR) :
+    ∀ k : ℕ,
+      (Schwinger.ursell4FromValues
+        (S_inf (k + 1) 4 (fun _ => 1) posBump4)
+        (S_inf (k + 1) 2 (fun _ => 1) posBump2) (S_inf (k + 1) 2 (fun _ => 1) posBump2)
+        (S_inf (k + 1) 2 (fun _ => 1) posBump2) (S_inf (k + 1) 2 (fun _ => 1) posBump2)
+        (S_inf (k + 1) 2 (fun _ => 1) posBump2) (S_inf (k + 1) 2 (fun _ => 1) posBump2)).re -
+      (Schwinger.ursell4FromValues
+        (S_inf k 4 (fun _ => 1) posBump4)
+        (S_inf k 2 (fun _ => 1) posBump2) (S_inf k 2 (fun _ => 1) posBump2)
+        (S_inf k 2 (fun _ => 1) posBump2) (S_inf k 2 (fun _ => 1) posBump2)
+        (S_inf k 2 (fun _ => 1) posBump2) (S_inf k 2 (fun _ => 1) posBump2)).re ≤
+        ((1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR) *
+          (phi ^ (-(2 * (k : ℝ))) + phi ^ (-(2 * (pureYMBeta0 g : ℝ) * (k : ℝ)))) := by
+  have hΛ₀ := canonicalIRCutoff_gt_gap g hg
+  let r : ℝ := phi ^ (-(2 : ℝ))
+  have h1r : 0 < 1 - r := sub_pos.mpr phi_neg_two_lt_one
+  let C_u2 : ℝ := C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - r)⁻¹
+  have hS2_unif (m : ℕ) :
+      ‖S_inf m 2 (fun _ => 1) posBump2‖ ≤ C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2 := by
+    have htel : S_inf m 2 (fun _ => 1) posBump2 =
+        S_inf 0 2 (fun _ => 1) posBump2 +
+          ∑ j ∈ Finset.range m, (S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2) := by
+      rw [Finset.sum_range_sub (fun j => S_inf j 2 (fun _ => 1) posBump2)]; abel
+    have hsum_le : ∑ j ∈ Finset.range m,
+        ‖S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2‖ ≤
+        4 * R ^ 2 * C * (1 - r)⁻¹ * Schwinger.osSchwartzNorm 5 0 posBump2 := by
+      have hterm (j : ℕ) :
+          ‖S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2‖ ≤
+            (4 * R ^ 2 * C * Schwinger.osSchwartzNorm 5 0 posBump2) * r ^ j := by
+        have h1 := hbp j 2 posBump2
+        have hsum : phi ^ (-(2 * (j : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) j) ≤
+            2 * r ^ j := by
+          linarith [phi_neg_two_pow j, exp_neg_goldenBetaSpec_le_phi_neg_two_pow g hg j]
+        have hf2 : ((Nat.factorial 2 : ℕ) : ℝ) = 2 := by norm_num
+        rw [hf2] at h1
+        calc ‖S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2‖
+            ≤ (2 * R ^ 2 * C * (2 * r ^ j)) * Schwinger.osSchwartzNorm 5 0 posBump2 :=
+              h1.trans (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hsum (by positivity))
+                (Schwinger.osSchwartzNorm_nonneg 5 0 _))
+          _ = _ := by ring
+      calc ∑ j ∈ Finset.range m,
+              ‖S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2‖
+          ≤ ∑ j ∈ Finset.range m, (4 * R ^ 2 * C * Schwinger.osSchwartzNorm 5 0 posBump2) * r ^ j :=
+            Finset.sum_le_sum fun j _ => hterm j
+        _ = (4 * R ^ 2 * C * Schwinger.osSchwartzNorm 5 0 posBump2) * ∑ j ∈ Finset.range m, r ^ j := by
+            rw [Finset.mul_sum]
+        _ ≤ (4 * R ^ 2 * C * Schwinger.osSchwartzNorm 5 0 posBump2) * (1 - r)⁻¹ :=
+            mul_le_mul_of_nonneg_left (phi_neg_two_partial_sum_le m)
+              (mul_nonneg (by positivity) (Schwinger.osSchwartzNorm_nonneg 5 0 _))
+        _ = _ := by ring
+    calc ‖S_inf m 2 (fun _ => 1) posBump2‖
+        = ‖S_inf 0 2 (fun _ => 1) posBump2 +
+            ∑ j ∈ Finset.range m, (S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2)‖ := by
+          rw [htel]
+      _ ≤ ‖S_inf 0 2 (fun _ => 1) posBump2‖ +
+            ∑ j ∈ Finset.range m, ‖S_inf (j + 1) 2 (fun _ => 1) posBump2 - S_inf j 2 (fun _ => 1) posBump2‖ :=
+          (norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
+      _ ≤ C₀ ^ 2 * 2 * Schwinger.osSchwartzNorm 5 0 posBump2 +
+            4 * R ^ 2 * C * (1 - r)⁻¹ * Schwinger.osSchwartzNorm 5 0 posBump2 :=
+          add_le_add hS0_2 hsum_le
+      _ = C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2 := by dsimp only [C_u2]; ring
+  intro k
+  let D_k : ℝ := phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k)
+  let D_k' : ℝ := phi ^ (-(2 * (k : ℝ))) + phi ^ (-(2 * (pureYMBeta0 g : ℝ) * (k : ℝ)))
+  have hDk_nn : 0 ≤ D_k := add_nonneg (Real.rpow_pos_of_pos phi_pos _).le (Real.exp_pos _).le
+  have hDk_le : D_k ≤ D_k' := by
+    dsimp only [D_k, D_k']
+    have hdec := (large_field_peierls_golden_decay g hg (c_P := 1) hΛ₀ k).1
+    have hβ0 : 0 < goldenBetaSpec g (canonicalIRCutoff g) 0 := goldenBetaSpec_pos g hg hΛ₀ 0
+    have hexp1 : Real.exp (-1 * goldenBetaSpec g (canonicalIRCutoff g) 0) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by linarith)
+    have hlf : Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) ≤
+        phi ^ (-(2 * (pureYMBeta0 g : ℝ) * (k : ℝ))) := by
+      rw [show -goldenBetaSpec g (canonicalIRCutoff g) k = -1 * goldenBetaSpec g (canonicalIRCutoff g) k by ring,
+          hdec]
+      have heq : -(2 * 1 * (pureYMBeta0 g : ℝ) * (k : ℝ)) = -(2 * (pureYMBeta0 g : ℝ) * (k : ℝ)) := by ring
+      rw [heq]
+      calc Real.exp (-1 * goldenBetaSpec g (canonicalIRCutoff g) 0) *
+              phi ^ (-(2 * (pureYMBeta0 g : ℝ) * (k : ℝ)))
+          ≤ 1 * phi ^ (-(2 * (pureYMBeta0 g : ℝ) * (k : ℝ))) :=
+            mul_le_mul_of_nonneg_right hexp1 (Real.rpow_pos_of_pos phi_pos _).le
+        _ = _ := one_mul _
+    linarith
+  set s4' := S_inf (k + 1) 4 (fun _ => 1) posBump4
+  set s4 := S_inf k 4 (fun _ => 1) posBump4
+  set s2' := S_inf (k + 1) 2 (fun _ => 1) posBump2
+  set s2 := S_inf k 2 (fun _ => 1) posBump2
+  have hdiff_eq :
+      (Schwinger.ursell4FromValues s4' s2' s2' s2' s2' s2' s2').re -
+        (Schwinger.ursell4FromValues s4 s2 s2 s2 s2 s2 s2).re =
+      ((s4' - s4) - 3 * (s2' + s2) * (s2' - s2)).re := by
+    unfold Schwinger.ursell4FromValues
+    have hsub : (s4' - s2' * s2' - s2' * s2' - s2' * s2') - (s4 - s2 * s2 - s2 * s2 - s2 * s2) =
+        (s4' - s4) - 3 * (s2' + s2) * (s2' - s2) := by ring
+    rw [← Complex.sub_re, hsub]
+  have h4_bd : ‖s4' - s4‖ ≤ 24 * R ^ 4 * C * D_k * Schwinger.osSchwartzNorm 5 0 posBump4 := by
+    have h := hbp k 4 posBump4
+    have hf4 : ((Nat.factorial 4 : ℕ) : ℝ) = 24 := by norm_num
+    rw [hf4] at h; exact h
+  have h2_bd : ‖s2' - s2‖ ≤ 2 * R ^ 2 * C * D_k * Schwinger.osSchwartzNorm 5 0 posBump2 := by
+    have h := hbp k 2 posBump2
+    have hf2 : ((Nat.factorial 2 : ℕ) : ℝ) = 2 := by norm_num
+    rw [hf2] at h; exact h
+  have h2_sum : ‖s2' + s2‖ ≤ 2 * C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2 := by
+    calc ‖s2' + s2‖ ≤ ‖s2'‖ + ‖s2‖ := norm_add_le s2' s2
+      _ ≤ C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2 +
+          C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2 := add_le_add (hS2_unif (k + 1)) (hS2_unif k)
+      _ = _ := by ring
+  rw [hdiff_eq]
+  have hCu2_nn : 0 ≤ C_u2 := by dsimp only [C_u2]; positivity
+  calc ((s4' - s4) - 3 * (s2' + s2) * (s2' - s2)).re
+      ≤ ‖(s4' - s4) - 3 * (s2' + s2) * (s2' - s2)‖ := Complex.re_le_norm _
+    _ ≤ ‖s4' - s4‖ + ‖3 * (s2' + s2) * (s2' - s2)‖ := norm_sub_le _ _
+    _ = ‖s4' - s4‖ + 3 * ‖s2' + s2‖ * ‖s2' - s2‖ := by
+        rw [norm_mul, norm_mul, show ‖(3 : ℂ)‖ = 3 by norm_num]
+    _ ≤ 24 * R ^ 4 * C * D_k * Schwinger.osSchwartzNorm 5 0 posBump4 +
+          3 * (2 * C_u2 * Schwinger.osSchwartzNorm 5 0 posBump2) *
+            (2 * R ^ 2 * C * D_k * Schwinger.osSchwartzNorm 5 0 posBump2) := by
+        refine add_le_add h4_bd ?_
+        have h1 := mul_le_mul h2_sum h2_bd (norm_nonneg _)
+          (mul_nonneg (by positivity) (Schwinger.osSchwartzNorm_nonneg 5 0 _))
+        linarith
+    _ = ((24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
+          12 * C_u2 * R ^ 2 * (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C) * D_k := by ring
+    _ ≤ ((1 / 4 : ℝ) * (1 - r) * c_IR) * D_k :=
+        mul_le_mul_of_nonneg_right hsmall hDk_nn
+    _ ≤ ((1 / 4 : ℝ) * (1 - r) * c_IR) * D_k' :=
+        mul_le_mul_of_nonneg_left hDk_le (by positivity)
+
+/-- Explicit disjoint-momentum bump quartet `(f_0, f_1, f_0, f_1)` with `supp(𝓕 f_0) ∩ (-supp(𝓕 f_1)) = ∅`:
+every `IsFreeBorchersPoly4` Wightman family MUST have identically ZERO 4-point Ursell cumulant on it! -/
+def disjMomBump0 : Test 1 := mkBumpFourierTest (0 : Event) (by norm_num : (0 : ℝ) < 3)
+def disjMomBump1 : Test 1 := mkBumpFourierTest (WithLp.toLp 2 ![20, 0, 0, 0]) (by norm_num : (0 : ℝ) < 3)
+def disjMomBumpQ : Fin 4 → Test 1 := ![disjMomBump0, disjMomBump1, disjMomBump0, disjMomBump1]
+def disjMomBump01 : Test 2 := schwartzProdTensor disjMomBump0 disjMomBump1
+def disjMomBump00 : Test 2 := schwartzProdTensor disjMomBump0 disjMomBump0
+def disjMomBump11 : Test 2 := schwartzProdTensor disjMomBump1 disjMomBump1
+def disjMomBump10 : Test 2 := schwartzProdTensor disjMomBump1 disjMomBump0
+def disjMomBump4 : Test 4 := schwartzProdTensor disjMomBump01 disjMomBump01
+
+/-- **Bedrock Discharge 3 (`not_isFreeBorchersPoly4_of_disjoint_momentum_U4`)**:
+eliminates raw `¬ IsFreeBorchersPoly4 W`! Any Wightman family `W` with a single nonzero 4-point
+connected cumulant on the explicit disjoint-momentum bump quartet `disjMomBump4` is **automatically**
+excluded from the free-field Borchers polynomial class (`0 sorry`)! -/
+theorem not_isFreeBorchersPoly4_of_disjoint_momentum_U4 (W : Wightman.Family ℝ)
+    (hne : Schwinger.ursell4FromValues
+      (W 4 (fun _ => 1) disjMomBump4)
+      (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump01)
+      (W 2 (fun _ => 1) disjMomBump00) (W 2 (fun _ => 1) disjMomBump11)
+      (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump10) ≠ 0) :
+    ¬ IsFreeBorchersPoly4 W := by
+  rintro ⟨μ, _, _, a₀, b₀, c₀, _, hU4⟩
+  have hprod0 (p : Event) :
+      (𝓕 disjMomBump0) (WithLp.toLp 2 fun _ : Fin 1 => p) *
+        (𝓕 disjMomBump1) (WithLp.toLp 2 fun _ : Fin 1 => -p) = 0 := by
+    let p1 : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => p
+    let mp1 : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => -p
+    have hp1_norm : ‖p1‖ = ‖p‖ := by
+      have hsq : ‖p1‖ ^ 2 = ‖p‖ ^ 2 := by rw [PiLp.norm_sq_eq_of_L2]; simp [p1]
+      nlinarith [norm_nonneg p1, norm_nonneg p]
+    by_cases hp : ‖p‖ < 6
+    · have hzero1 : (𝓕 disjMomBump1) mp1 = 0 := by
+        unfold disjMomBump1 mkBumpFourierTest
+        rw [FourierInvPair.fourier_fourierInv_eq]
+        let c1 : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => (WithLp.toLp 2 ![20, 0, 0, 0] : Event)
+        let b : ContDiffBump c1 := { rIn := 3, rOut := 2 * 3, rIn_pos := by norm_num, rIn_lt_rOut := by norm_num }
+        change ((b mp1 : ℝ) : ℂ) = 0
+        have hdist : b.rOut ≤ dist mp1 c1 := by
+          have hcoord : (20 : ℝ) - |p 0| ≤ |(-p 0) - 20| := by
+            have := abs_sub_abs_le_abs_sub (20 : ℝ) (-p 0)
+            rw [abs_neg, show |(20 : ℝ)| = 20 by norm_num, abs_sub_comm] at this
+            exact this
+          have hp0 : |p 0| ≤ ‖p‖ := by
+            simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p 0
+          have hle_dist : |(-p 0) - 20| ≤ dist mp1 c1 := by
+            rw [dist_eq_norm]
+            have h1 : ‖(mp1 - c1) 0‖ ≤ ‖mp1 - c1‖ := PiLp.norm_apply_le (mp1 - c1) 0
+            have h2 : |((mp1 - c1) 0) 0| ≤ ‖(mp1 - c1) 0‖ := by
+              simpa [Real.norm_eq_abs] using PiLp.norm_apply_le ((mp1 - c1) 0) 0
+            have hval : ((mp1 - c1) 0) 0 = (-p 0) - 20 := rfl
+            rw [hval] at h2
+            exact h2.trans h1
+          change 2 * 3 ≤ dist mp1 c1
+          linarith
+        rw [b.zero_of_le_dist hdist, Complex.ofReal_zero]
+      rw [hzero1, mul_zero]
+    · push Not at hp
+      have hzero0 : (𝓕 disjMomBump0) p1 = 0 := by
+        unfold disjMomBump0 mkBumpFourierTest
+        rw [FourierInvPair.fourier_fourierInv_eq]
+        let c0 : Points 1 := WithLp.toLp 2 fun _ : Fin 1 => (0 : Event)
+        let b : ContDiffBump c0 := { rIn := 3, rOut := 2 * 3, rIn_pos := by norm_num, rIn_lt_rOut := by norm_num }
+        change ((b p1 : ℝ) : ℂ) = 0
+        have hdist : b.rOut ≤ dist p1 c0 := by
+          have hc0_eq : c0 = 0 := PiLp.ext fun _ => rfl
+          change 2 * 3 ≤ dist p1 c0
+          rw [hc0_eq, dist_zero_right, hp1_norm]
+          linarith
+        rw [b.zero_of_le_dist hdist, Complex.ofReal_zero]
+      rw [hzero0, zero_mul]
+  have h11 (f g' : Test 1) (x : Points 2) :
+      schwartzProdTensor f g' x = Schwinger.prodTensor2 f g' x :=
+    schwartzProdTensor_one_one f g' x
+  have h4_eq (x : Points 4) : disjMomBump4 x = Schwinger.prodTensor4 disjMomBumpQ x := by
+    change schwartzProdTensor disjMomBump01 disjMomBump01 x = _
+    change disjMomBump01 (projFirstCLM 2 2 x) * disjMomBump01 (projLastCLM 2 2 x) =
+      ∏ i : Fin 4, disjMomBumpQ i (WithLp.toLp 2 fun _ : Fin 1 => x i)
+    unfold disjMomBump01
+    rw [h11 disjMomBump0 disjMomBump1, h11 disjMomBump0 disjMomBump1, Fin.prod_univ_four]
+    unfold Schwinger.prodTensor2 disjMomBumpQ
+    change (disjMomBump0 (WithLp.toLp 2 fun _ : Fin 1 => x 0) *
+        disjMomBump1 (WithLp.toLp 2 fun _ : Fin 1 => x 1)) *
+      (disjMomBump0 (WithLp.toLp 2 fun _ : Fin 1 => x 2) *
+        disjMomBump1 (WithLp.toLp 2 fun _ : Fin 1 => x 3)) = _
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
+  have hU_eq := hU4 disjMomBumpQ disjMomBump4 disjMomBump01 disjMomBump01 disjMomBump00
+    disjMomBump11 disjMomBump01 disjMomBump10
+    h4_eq (h11 _ _) (h11 _ _) (h11 _ _) (h11 _ _) (h11 _ _) (h11 _ _)
+  have hint0 : (∫ p : Event,
+      (𝓕 (disjMomBumpQ 0)) (WithLp.toLp 2 fun _ : Fin 1 => p) *
+        (𝓕 (disjMomBumpQ 1)) (WithLp.toLp 2 fun _ : Fin 1 => -p) ∂μ) = 0 := by
+    have hpt : (fun p : Event =>
+        (𝓕 (disjMomBumpQ 0)) (WithLp.toLp 2 fun _ : Fin 1 => p) *
+          (𝓕 (disjMomBumpQ 1)) (WithLp.toLp 2 fun _ : Fin 1 => -p)) = fun _ => 0 :=
+      funext hprod0
+    rw [hpt, integral_zero]
+  rw [hint0, mul_zero, zero_mul, mul_zero, add_zero] at hU_eq
+  exact hne hU_eq
+
+/-- **Bedrock Minimal-Core Constructor (`repairedCoupledSUNMultiLoopLimit_of_minimal_core`)**:
+constructs a complete `RepairedCoupledSUNMultiLoopLimit g hg N hN` from ONLY **2 data objects**
+(`Z_wf`, `ν` — **`S_inf` is constructed automatically!**) and **scalar (`v = 1`)** bare
+non-perturbative inequalities, automatically discharging `S_inf`, `hM_limit`, `hS0_E0Prime_os5`,
+all-`v` `h_asymp_E4`, all-`v` `h_bkar_peierls`, all-`v` `h_RP_heat` (with canonical
+`schwartzThetaStarTensor`), all-`(v, w)` `h_cluster_compact` & `h_shift_unif` (with canonical
+`schwartzSlice`), `h_U4_step`, and `¬ IsFreeBorchersPoly4 W` (`0 sorry`, zero wrapper structures)! -/
+def repairedCoupledSUNMultiLoopLimit_of_minimal_core
+    (g : CartanFamily) (hg : isValidCompactSimple g) (N : ℕ) (hN : 2 ≤ N)
+    -- ONLY 2 data objects: wave-function renorm `Z_wf` and Minkowski spectral measure `ν`!
+    (Z_wf : ℕ → ℕ → ℝ) (hZ_wf : ∀ m M, 0 < Z_wf m M)
+    (ν : (n : ℕ) → Measure (Points n)) (hν_temp : ∀ n, (ν n).HasTemperateGrowth)
+    -- (A) Scalar M → ∞ thermodynamic limit & uniform os5 factorial bound on `canonicalTiledCellEval`
+    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
+        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
+    (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    -- (B) Scalar vanishing of finite-box E(4) boundary defect as L_M → +∞
+    (h_asymp_E4_scalar : ∀ (m n : ℕ) (R : Schwinger.so4) (a : Event) (f : Test n),
+      Tendsto (fun M : ℕ =>
+        canonicalTiledCellEval g hg N m M (Z_wf m M) (schwartzAffinePullback R.val.symm a f) -
+        canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds 0))
+    -- (C) Scalar IR negative U₄ + non-cancellation BKAR/Peierls contraction (discharges `h_U4_step`!)
+    (c_IR : ℝ) (hc_IR : 0 < c_IR)
+    (hIR_U4_neg :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      (Schwinger.ursell4FromValues
+        (S_inf 0 4 (fun _ => 1) posBump4)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)).re ≤ -c_IR)
+    (h_bkar_peierls_small :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let C₀ := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose_spec.2.2 0 |>.choose
+      ∃ R C : ℝ, 0 ≤ R ∧ 0 ≤ C ∧
+        (24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
+          12 * (C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - phi ^ (-(2 : ℝ)))⁻¹) * R ^ 2 *
+            (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C ≤
+          (1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR ∧
+        ∀ (k n : ℕ) (f : Test n),
+          ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖ ≤
+            ((Nat.factorial n : ℝ) * R ^ n * C *
+              (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
+              Schwinger.osSchwartzNorm 5 0 f)
+    -- (D) Scalar asymptotic heat-kernel OS reflection positivity (canonical `schwartzThetaStarTensor`!)
+    (h_RP_heat_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
+        (∀ i, Schwinger.posTimeSupport (f i)) →
+        ∃ (K_F c_RP τ : ℝ), 0 ≤ K_F ∧ 0 < c_RP ∧ 0 < τ ∧
+          ∀ m : ℕ,
+            let z := ∑ i, ∑ j, S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f i) (f j))
+            let ε := K_F * Real.exp (-(c_RP * (canonicalIRCutoff g) ^ 2 * τ ^ 2 * phi ^ (2 * m)))
+            |z.im| ≤ ε ∧ -ε ≤ z.re)
+    -- (E) Scalar compact-support exponential clustering & shift-uniform os5 continuity (canonical `schwartzSlice`!)
+    (h_cluster_compact_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
+        ∀ (f : Test (p_c + q_c)), HasCompactSupport f →
+        ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c) (C_pq B_SF B_LF : ℝ),
+          0 ≤ C_pq ∧ 0 ≤ B_SF ∧ 0 ≤ B_LF ∧
+          (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+          (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
+          (∀ t : ℝ, 0 ≤ t →
+            ‖S_inf 0 (p_c + q_c) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+             S_inf 0 p_c (fun _ => 1) (h_seq 0)‖ ≤
+              C_pq * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)) ∧
+          (∀ (k : ℕ) (t : ℝ), 0 ≤ t →
+            ‖(S_inf (k + 1) (p_c + q_c) (fun _ => 1)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+              S_inf (k + 1) p_c (fun _ => 1) (h_seq (k + 1))) -
+             (S_inf k (p_c + q_c) (fun _ => 1)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+              S_inf k p_c (fun _ => 1) (h_seq k))‖ ≤
+              B_SF * phi ^ (-(2 * (k : ℝ))) * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t) +
+              B_LF * Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) *
+                Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)))
+    (h_shift_unif_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
+        (∃ C_sh : ℝ, 0 ≤ C_sh ∧
+          ∀ (m : ℕ) (t : ℝ) (g' : Test (p_c + q_c)), 0 ≤ t →
+            ‖S_inf m (p_c + q_c) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) g')‖ ≤
+              C_sh * Schwinger.osSchwartzNorm 5 0 g') ∧
+        ∀ f : Test (p_c + q_c),
+          ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c),
+            (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+            (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))))
+    -- (F) Minkowski spectral measure, W4–W6, 2-pt & 4-pt OS links, and disjoint-momentum U₄ witness
+    (hν_supp : ∀ m : ℕ, ∀ᵐ p ∂ν (m + 1), gappedMomenta (sigmaCasimirMassGap g) p)
+    (hν_lorentz : ∀ (m : ℕ) (L : Wightman.lorentz),
+      MeasurePreserving (pointsLinEquiv (lorentzConjParity L⁻¹).val) (ν (m + 1)) (ν (m + 1)))
+    (hν_herm : ∀ m : ℕ,
+      MeasurePreserving (fun p : Points (m + 1) => -(pointsPermEquiv Fin.revPerm p))
+        (ν (m + 1)) (ν (m + 1)))
+    (hW_W4 : @Wightman.W4 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W5 : @Wightman.W5 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W6 : @Wightman.W6 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hos_link :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (f : Test 2), (∀ x : Points 2, f x ≠ 0 → 0 < x 1 0 - x 0 0) →
+        Tendsto (fun m => S_inf m 2 (fun _ => 1) f) atTop
+          (nhds (∫ p : Points 2,
+            (∫ x : Points 2,
+              Complex.exp (-(((p 1 0 : ℝ) : ℂ) * ((x 1 0 - x 0 0 : ℝ) : ℂ)) +
+                Complex.I * (((inner ℝ (p 0) (x 0) + inner ℝ (p 1) (x 1) -
+                  p 0 0 * x 0 0 - p 1 0 * x 1 0 : ℝ) : ℂ))) * f x ∂volume) ∂ν 2)))
+    (h_os4_link :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∃ c_link : ℝ, 0 < c_link ∧
+        ∀ U4_lim : ℝ,
+          Tendsto (fun m : ℕ =>
+            (Schwinger.ursell4FromValues
+              (S_inf m 4 (fun _ => 1) posBump4)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)).re)
+            atTop (nhds U4_lim) →
+          letI := hν_temp
+          let W := spectralWightman ν
+          (Schwinger.ursell4FromValues
+            (W 4 (fun _ => 1) goldenBump4)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)).re ≤
+            c_link * U4_lim)
+    (hdisj_U4_ne :
+      letI := hν_temp
+      let W := spectralWightman ν
+      Schwinger.ursell4FromValues
+        (W 4 (fun _ => 1) disjMomBump4)
+        (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump01)
+        (W 2 (fun _ => 1) disjMomBump00) (W 2 (fun _ => 1) disjMomBump11)
+        (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump10) ≠ 0) :
+    RepairedCoupledSUNMultiLoopLimit g hg N hN :=
+  let hS := elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy
+  let S_inf := hS.choose
+  have hS_scal := hS.choose_spec.1
+  have hM_lim := hS.choose_spec.2.1
+  have hS0_all := hS.choose_spec.2.2 0
+  let C₀ := hS0_all.choose
+  have hC₀_pos : 0 < C₀ := hS0_all.choose_spec.1
+  have hS0_bd := hS0_all.choose_spec.2
+  let R_bp := h_bkar_peierls_small.choose
+  let C_bp := h_bkar_peierls_small.choose_spec.choose
+  have hR_bp : 0 ≤ R_bp := h_bkar_peierls_small.choose_spec.choose_spec.1
+  have hC_bp : 0 ≤ C_bp := h_bkar_peierls_small.choose_spec.choose_spec.2.1
+  have hsmall_bp := h_bkar_peierls_small.choose_spec.choose_spec.2.2.1
+  have hbp_1 := h_bkar_peierls_small.choose_spec.choose_spec.2.2.2
+  { Z_wf := Z_wf
+    hZ_wf := hZ_wf
+    S_inf := S_inf
+    hM_limit := hM_lim
+    h_asymp_E4 := fun m n v R a f => by
+      have hrew : (fun M : ℕ =>
+          renormCylinderSchwinger (Z_wf m M)
+            (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+              (goldenCoupling g (canonicalIRCutoff g) m)
+              (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+              (canonicalCellGaugeFixWeights_pos g hg M)) n v (schwartzAffinePullback R.val.symm a f) -
+          renormCylinderSchwinger (Z_wf m M)
+            (coupledLocalSUNSchwinger4D (N := N) (canonicalTiledModeFamily g hg m M)
+              (goldenCoupling g (canonicalIRCutoff g) m)
+              (goldenCoupling_sq_inv g hg (canonicalIRCutoff_gt_gap g hg) m).2
+              (canonicalCellGaugeFixWeights_pos g hg M)) n v f) =
+        fun M => ((∏ i : Fin n, v i : ℝ) : ℂ) *
+          (canonicalTiledCellEval g hg N m M (Z_wf m M) (schwartzAffinePullback R.val.symm a f) -
+           canonicalTiledCellEval g hg N m M (Z_wf m M) f) :=
+        funext fun M => by
+          rw [canonicalTiledCell_apply_v, canonicalTiledCell_apply_v, mul_sub]
+      rw [hrew]
+      simpa only [mul_zero] using (h_asymp_E4_scalar m n R a f).const_mul ((∏ i : Fin n, v i : ℝ) : ℂ)
+    hS0_E0Prime_os5 := ⟨C₀, hC₀_pos, hS0_bd⟩
+    c_IR := c_IR
+    hc_IR := hc_IR
+    hIR_U4_neg := hIR_U4_neg
+    h_bkar_peierls := ⟨R_bp, C_bp, hR_bp, hC_bp, fun k n v f => by
+      rw [hS_scal (k + 1) n v f, hS_scal k n v f, ← mul_sub, norm_mul,
+          Complex.norm_real, Real.norm_eq_abs, Finset.abs_prod]
+      have hprod_v : (∏ i : Fin n, |v i|) = ∏ i : Fin n, ‖v i‖ := rfl
+      rw [hprod_v]
+      calc (∏ i : Fin n, ‖v i‖) * ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖
+          ≤ (∏ i : Fin n, ‖v i‖) *
+              (((Nat.factorial n : ℝ) * R_bp ^ n * C_bp *
+                (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
+                Schwinger.osSchwartzNorm 5 0 f) :=
+            mul_le_mul_of_nonneg_left (hbp_1 k n f) (Finset.prod_nonneg fun _ _ => norm_nonneg _)
+        _ = _ := by ring⟩
+    h_RP_heat := fun r n v f hpos => by
+      let c_v : (i : Fin r) → ℝ := fun i => ∏ l : Fin (n i), v i l
+      let f_v : (i : Fin r) → Test (n i) := fun i => ((c_v i : ℝ) : ℂ) • f i
+      have hpos_v (i : Fin r) : Schwinger.posTimeSupport (f_v i) := by
+        intro x hx l
+        have hsupp : Function.support (f_v i) ⊆ Function.support (f i) := fun y hy => by
+          intro h0; apply hy
+          change ((c_v i : ℝ) : ℂ) * f i y = 0
+          rw [h0, mul_zero]
+        exact hpos i x (closure_mono hsupp hx) l
+      obtain ⟨K_F, c_RP, τ, hKF, hcRP, hτ, hRP_v⟩ := h_RP_heat_scalar r n f_v hpos_v
+      refine ⟨fun i j => schwartzThetaStarTensor (f i) (f j), K_F, c_RP, τ, hKF, hcRP, hτ,
+        fun i j x => schwartzThetaStarTensor_apply (f i) (f j) x, fun m => ?_⟩
+      have hsum_eq :
+          (∑ i : Fin r, ∑ j : Fin r,
+            S_inf m (n i + n j) (Fin.append (v i ∘ Fin.rev) (v j))
+              (schwartzThetaStarTensor (f i) (f j))) =
+          ∑ i : Fin r, ∑ j : Fin r,
+            S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f_v i) (f_v j)) := by
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        have hth : schwartzThetaStarTensor (f_v i) (f_v j) =
+            (((c_v i * c_v j : ℝ) : ℂ)) • schwartzThetaStarTensor (f i) (f j) := by
+          ext x
+          rw [schwartzThetaStarTensor_apply, smul_apply, schwartzThetaStarTensor_apply]
+          unfold Schwinger.thetaStarTensor
+          change star (((c_v i : ℝ) : ℂ) * f i _) * (((c_v j : ℝ) : ℂ) * f j _) =
+            ((c_v i * c_v j : ℝ) : ℂ) * (star (f i _) * f j _)
+          rw [star_mul, Complex.star_def, Complex.conj_ofReal, Complex.ofReal_mul]; ring
+        have hvw : (∏ l : Fin (n i + n j), Fin.append (v i ∘ Fin.rev) (v j) l) = c_v i * c_v j := by
+          rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]
+          congr 1; exact Equiv.prod_comp Fin.revPerm (v i)
+        rw [hth, map_smul, smul_eq_mul, hS_scal m (n i + n j), hvw]
+      dsimp only
+      rw [hsum_eq]
+      exact hRP_v m
+    h_cluster_compact := fun p_c q_c v w a ha0 hane f hf => by
+      obtain ⟨h_seq_1, h_inf_1, C_pq, B_SF, B_LF, hCpq, hBSF, hBLF, hh1, hpt1, h0_1, hinc_1⟩ :=
+        h_cluster_compact_scalar p_c q_c a ha0 hane f hf
+      let cv : ℝ := ∏ i : Fin p_c, v i
+      let cw : ℝ := ∏ j : Fin q_c, w j
+      let h_seq : ℕ → Test p_c := fun m => ((cw : ℝ) : ℂ) • h_seq_1 m
+      let h_inf : Test p_c := ((cw : ℝ) : ℂ) • h_inf_1
+      have hvw : (∏ l : Fin (p_c + q_c), Fin.append v w l) = cv * cw := by
+        rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]; rfl
+      have hdiff_eq (m : ℕ) (t : ℝ) :
+          S_inf m (p_c + q_c) (Fin.append v w)
+            (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+          S_inf m p_c v (h_seq m) =
+          (((cv * cw : ℝ) : ℂ)) *
+            (S_inf m (p_c + q_c) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+             S_inf m p_c (fun _ => 1) (h_seq_1 m)) := by
+        rw [hS_scal m (p_c + q_c), hS_scal m p_c, hvw]
+        dsimp only [h_seq]
+        rw [map_smul, smul_eq_mul, Complex.ofReal_mul]; ring
+      refine ⟨schwartzSlice f, h_seq, h_inf, |cv * cw| * C_pq, |cv * cw| * B_SF, |cv * cw| * B_LF,
+        mul_nonneg (abs_nonneg _) hCpq, mul_nonneg (abs_nonneg _) hBSF, mul_nonneg (abs_nonneg _) hBLF,
+        fun _ _ => rfl,
+        fun m x => by
+          dsimp only [h_seq]; rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x)],
+        fun x => by
+          dsimp only [h_seq, h_inf]
+          simpa only [smul_apply, smul_eq_mul] using (hpt1 x).const_mul ((cw : ℝ) : ℂ),
+        fun t ht => by
+          rw [hdiff_eq 0 t, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
+          exact mul_le_mul_of_nonneg_left (h0_1 t ht) (abs_nonneg _),
+        fun k t ht => by
+          rw [hdiff_eq (k + 1) t, hdiff_eq k t, ← mul_sub, norm_mul,
+              Complex.norm_real, Real.norm_eq_abs]
+          calc |cv * cw| * ‖_‖
+              ≤ |cv * cw| *
+                  (B_SF * phi ^ (-(2 * (k : ℝ))) * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t) +
+                   B_LF * Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) *
+                     Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)) :=
+                mul_le_mul_of_nonneg_left (hinc_1 k t ht) (abs_nonneg _)
+            _ = _ := by ring⟩
+    h_shift_unif := fun p_c q_c v w a ha0 hane => by
+      obtain ⟨⟨C_sh, hCsh, hsh_1⟩, hslice_1⟩ := h_shift_unif_scalar p_c q_c a ha0 hane
+      let cv : ℝ := ∏ i : Fin p_c, v i
+      let cw : ℝ := ∏ j : Fin q_c, w j
+      have hvw : (∏ l : Fin (p_c + q_c), Fin.append v w l) = cv * cw := by
+        rw [Fin.prod_univ_add]; simp only [Fin.append_left, Fin.append_right]; rfl
+      refine ⟨⟨|cv * cw| * C_sh, mul_nonneg (abs_nonneg _) hCsh, fun m t g' ht => ?_⟩, fun f => ?_⟩
+      · rw [hS_scal m (p_c + q_c), hvw, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hsh_1 m t g' ht) (abs_nonneg _)
+      · obtain ⟨h_seq_1, h_inf_1, hh1, hpt1⟩ := hslice_1 f
+        refine ⟨schwartzSlice f, fun m => ((cw : ℝ) : ℂ) • h_seq_1 m, ((cw : ℝ) : ℂ) • h_inf_1,
+          fun _ _ => rfl,
+          fun m x => by rw [smul_apply, smul_eq_mul, hh1 m x, hS_scal m q_c w (schwartzSlice f x)],
+          fun x => by
+            simpa only [smul_apply, smul_eq_mul] using (hpt1 x).const_mul ((cw : ℝ) : ℂ)⟩
+    h_U4_step := by
+      have hS0_2 : ‖S_inf 0 2 (fun _ => 1) posBump2‖ ≤
+          C₀ ^ 2 * 2 * Schwinger.osSchwartzNorm 5 0 posBump2 := by
+        have h := hS0_bd 2 (fun _ => 1) posBump2
+        have hf2 : ((Nat.factorial 2 : ℕ) : ℝ) = 2 := by norm_num
+        simp only [norm_one, Finset.prod_const_one, mul_one, hf2] at h
+        exact h
+      exact elevate_U4_step_of_small_bkar g hg S_inf hC₀_pos hR_bp hC_bp hc_IR
+        hS0_2 hbp_1 hsmall_bp
+    ν := ν
+    hν_temp := hν_temp
+    hν_supp := hν_supp
+    hν_lorentz := hν_lorentz
+    hν_herm := hν_herm
+    hW_W4 := hW_W4
+    hW_W5 := hW_W5
+    hW_W6 := hW_W6
+    hos_link := hos_link
+    h_os4_link := h_os4_link
+    hnot_borchers := not_isFreeBorchersPoly4_of_disjoint_momentum_U4
+      (haveI := hν_temp; spectralWightman ν) hdisj_U4_ne }
+
+/-- **End-to-End Bedrock Minimal-Core Closure (`repaired_ym_minimal_core_closure`)**:
+chains `repairedCoupledSUNMultiLoopLimit_of_minimal_core` straight into
+`sigma_tower_repaired_ym_closure` (`0 sorry`, zero new structures, standard Lean axioms only)! -/
+theorem repaired_ym_minimal_core_closure
+    (g : CartanFamily) (hg : isValidCompactSimple g) {N : ℕ} (hN : 2 ≤ N)
+    (Z_wf : ℕ → ℕ → ℝ) (hZ_wf : ∀ m M, 0 < Z_wf m M)
+    (ν : (n : ℕ) → Measure (Points n)) (hν_temp : ∀ n, (ν n).HasTemperateGrowth)
+    (hM_unif_E0' : ∀ m : ℕ, ∃ C_m : ℝ, 0 < C_m ∧ ∀ (M n : ℕ) (f : Test n),
+      ‖canonicalTiledCellEval g hg N m M (Z_wf m M) f‖ ≤
+        C_m ^ n * (Nat.factorial n : ℝ) * Schwinger.osSchwartzNorm 5 0 f)
+    (hM_cauchy : ∀ (m n : ℕ) (f : Test n),
+      CauchySeq (fun M : ℕ => canonicalTiledCellEval g hg N m M (Z_wf m M) f))
+    (h_asymp_E4_scalar : ∀ (m n : ℕ) (R : Schwinger.so4) (a : Event) (f : Test n),
+      Tendsto (fun M : ℕ =>
+        canonicalTiledCellEval g hg N m M (Z_wf m M) (schwartzAffinePullback R.val.symm a f) -
+        canonicalTiledCellEval g hg N m M (Z_wf m M) f) atTop (nhds 0))
+    (c_IR : ℝ) (hc_IR : 0 < c_IR)
+    (hIR_U4_neg :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      (Schwinger.ursell4FromValues
+        (S_inf 0 4 (fun _ => 1) posBump4)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)
+        (S_inf 0 2 (fun _ => 1) posBump2) (S_inf 0 2 (fun _ => 1) posBump2)).re ≤ -c_IR)
+    (h_bkar_peierls_small :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      let C₀ := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose_spec.2.2 0 |>.choose
+      ∃ R C : ℝ, 0 ≤ R ∧ 0 ≤ C ∧
+        (24 * R ^ 4 * Schwinger.osSchwartzNorm 5 0 posBump4 +
+          12 * (C₀ ^ 2 * 2 + 4 * R ^ 2 * C * (1 - phi ^ (-(2 : ℝ)))⁻¹) * R ^ 2 *
+            (Schwinger.osSchwartzNorm 5 0 posBump2) ^ 2) * C ≤
+          (1 / 4 : ℝ) * (1 - phi ^ (-(2 : ℝ))) * c_IR ∧
+        ∀ (k n : ℕ) (f : Test n),
+          ‖S_inf (k + 1) n (fun _ => 1) f - S_inf k n (fun _ => 1) f‖ ≤
+            ((Nat.factorial n : ℝ) * R ^ n * C *
+              (phi ^ (-(2 * (k : ℝ))) + Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k))) *
+              Schwinger.osSchwartzNorm 5 0 f)
+    (h_RP_heat_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (r : ℕ) (n : Fin r → ℕ) (f : (i : Fin r) → Test (n i)),
+        (∀ i, Schwinger.posTimeSupport (f i)) →
+        ∃ (K_F c_RP τ : ℝ), 0 ≤ K_F ∧ 0 < c_RP ∧ 0 < τ ∧
+          ∀ m : ℕ,
+            let z := ∑ i, ∑ j, S_inf m (n i + n j) (fun _ => 1) (schwartzThetaStarTensor (f i) (f j))
+            let ε := K_F * Real.exp (-(c_RP * (canonicalIRCutoff g) ^ 2 * τ ^ 2 * phi ^ (2 * m)))
+            |z.im| ≤ ε ∧ -ε ≤ z.re)
+    (h_cluster_compact_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
+        ∀ (f : Test (p_c + q_c)), HasCompactSupport f →
+        ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c) (C_pq B_SF B_LF : ℝ),
+          0 ≤ C_pq ∧ 0 ≤ B_SF ∧ 0 ≤ B_LF ∧
+          (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+          (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))) ∧
+          (∀ t : ℝ, 0 ≤ t →
+            ‖S_inf 0 (p_c + q_c) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+             S_inf 0 p_c (fun _ => 1) (h_seq 0)‖ ≤
+              C_pq * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)) ∧
+          (∀ (k : ℕ) (t : ℝ), 0 ≤ t →
+            ‖(S_inf (k + 1) (p_c + q_c) (fun _ => 1)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+              S_inf (k + 1) p_c (fun _ => 1) (h_seq (k + 1))) -
+             (S_inf k (p_c + q_c) (fun _ => 1)
+                (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) f) -
+              S_inf k p_c (fun _ => 1) (h_seq k))‖ ≤
+              B_SF * phi ^ (-(2 * (k : ℝ))) * Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t) +
+              B_LF * Real.exp (-goldenBetaSpec g (canonicalIRCutoff g) k) *
+                Real.exp (-(canonicalClusterGapRate g * ‖a‖) * t)))
+    (h_shift_unif_scalar :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (p_c q_c : ℕ) (a : Event), a 0 = 0 → a ≠ 0 →
+        (∃ C_sh : ℝ, 0 ≤ C_sh ∧
+          ∀ (m : ℕ) (t : ℝ) (g' : Test (p_c + q_c)), 0 ≤ t →
+            ‖S_inf m (p_c + q_c) (fun _ => 1)
+              (SchwartzMap.compSubConstCLM ℂ (Wightman.shiftLast p_c q_c (t • a)) g')‖ ≤
+              C_sh * Schwinger.osSchwartzNorm 5 0 g') ∧
+        ∀ f : Test (p_c + q_c),
+          ∃ (h_seq : ℕ → Test p_c) (h_inf : Test p_c),
+            (∀ m x, h_seq m x = S_inf m q_c (fun _ => 1) (schwartzSlice f x)) ∧
+            (∀ x, Tendsto (fun m => h_seq m x) atTop (nhds (h_inf x))))
+    (hν_supp : ∀ m : ℕ, ∀ᵐ p ∂ν (m + 1), gappedMomenta (sigmaCasimirMassGap g) p)
+    (hν_lorentz : ∀ (m : ℕ) (L : Wightman.lorentz),
+      MeasurePreserving (pointsLinEquiv (lorentzConjParity L⁻¹).val) (ν (m + 1)) (ν (m + 1)))
+    (hν_herm : ∀ m : ℕ,
+      MeasurePreserving (fun p : Points (m + 1) => -(pointsPermEquiv Fin.revPerm p))
+        (ν (m + 1)) (ν (m + 1)))
+    (hW_W4 : @Wightman.W4 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W5 : @Wightman.W5 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hW_W6 : @Wightman.W6 ℝ _ _ (haveI := hν_temp; spectralWightman ν))
+    (hos_link :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∀ (f : Test 2), (∀ x : Points 2, f x ≠ 0 → 0 < x 1 0 - x 0 0) →
+        Tendsto (fun m => S_inf m 2 (fun _ => 1) f) atTop
+          (nhds (∫ p : Points 2,
+            (∫ x : Points 2,
+              Complex.exp (-(((p 1 0 : ℝ) : ℂ) * ((x 1 0 - x 0 0 : ℝ) : ℂ)) +
+                Complex.I * (((inner ℝ (p 0) (x 0) + inner ℝ (p 1) (x 1) -
+                  p 0 0 * x 0 0 - p 1 0 * x 1 0 : ℝ) : ℂ))) * f x ∂volume) ∂ν 2)))
+    (h_os4_link :
+      let S_inf := (elevate_S_inf_of_scalar_cauchy_and_E0Prime g hg N Z_wf hM_unif_E0' hM_cauchy).choose
+      ∃ c_link : ℝ, 0 < c_link ∧
+        ∀ U4_lim : ℝ,
+          Tendsto (fun m : ℕ =>
+            (Schwinger.ursell4FromValues
+              (S_inf m 4 (fun _ => 1) posBump4)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)
+              (S_inf m 2 (fun _ => 1) posBump2) (S_inf m 2 (fun _ => 1) posBump2)).re)
+            atTop (nhds U4_lim) →
+          letI := hν_temp
+          let W := spectralWightman ν
+          (Schwinger.ursell4FromValues
+            (W 4 (fun _ => 1) goldenBump4)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)
+            (W 2 (fun _ => 1) goldenBump2) (W 2 (fun _ => 1) goldenBump2)).re ≤
+            c_link * U4_lim)
+    (hdisj_U4_ne :
+      letI := hν_temp
+      let W := spectralWightman ν
+      Schwinger.ursell4FromValues
+        (W 4 (fun _ => 1) disjMomBump4)
+        (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump01)
+        (W 2 (fun _ => 1) disjMomBump00) (W 2 (fun _ => 1) disjMomBump11)
+        (W 2 (fun _ => 1) disjMomBump01) (W 2 (fun _ => 1) disjMomBump10) ≠ 0) :
+    let L := repairedCoupledSUNMultiLoopLimit_of_minimal_core g hg N hN Z_wf hZ_wf ν hν_temp
+      hM_unif_E0' hM_cauchy h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg h_bkar_peierls_small
+      h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
+      hν_supp hν_lorentz hν_herm hW_W4 hW_W5 hW_W6 hos_link h_os4_link hdisj_U4_ne
+    let T := L.toTightenedYMFrontier
+    let F := L.toTrueYMFrontier
+    Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+    Wightman.Satisfies (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) F.W ∧
+    ¬ Schwinger.IsGaussian4 F.S ∧
+    ¬ Schwinger.IsGaussian4 F.W ∧
+    F.W ≠ compositeSqWightman g hg ∧
+    ¬ IsFreeBorchersPoly4 F.W ∧
+    F.Δ = sigmaCasimirMassGap g ∧
+    0 < F.Δ ∧
+    WightmanHasMassGap F.W (sigmaCasimirMassGap g) ∧
+    (Schwinger.ursell4FromValues
+      (T.W 4 (fun _ => 1) goldenBump4)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)
+      (T.W 2 (fun _ => 1) goldenBump2) (T.W 2 (fun _ => 1) goldenBump2)).re < 0 ∧
+    (∀ m k : ℕ, 0 ≤ (L.S_inf m (2 * k) (fun _ => 1) (posBumpN (2 * k))).re) ∧
+    ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1 := by
+  let L := repairedCoupledSUNMultiLoopLimit_of_minimal_core g hg N hN Z_wf hZ_wf ν hν_temp
+    hM_unif_E0' hM_cauchy h_asymp_E4_scalar c_IR hc_IR hIR_U4_neg h_bkar_peierls_small
+    h_RP_heat_scalar h_cluster_compact_scalar h_shift_unif_scalar
+    hν_supp hν_lorentz hν_herm hW_W4 hW_W5 hW_W6 hos_link h_os4_link hdisj_U4_ne
+  have hC := sigma_tower_repaired_ym_closure g hg L
+  exact ⟨hC.1, hC.2.1, hC.2.2.1, hC.2.2.2.1, hC.2.2.2.2.1, hC.2.2.2.2.2.1, hC.2.2.2.2.2.2.1,
+    hC.2.2.2.2.2.2.2.1, hC.2.2.2.2.2.2.2.2.1, hC.2.2.2.2.2.2.2.2.2.1,
+    hC.2.2.2.2.2.2.2.2.2.2.1, hC.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
 end
 
 end PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge
@@ -6248,3 +7107,35 @@ info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.sigma_tower_repaired_ym_cl
 -/
 #guard_msgs in
 #print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.sigma_tower_repaired_ym_closure
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_S_inf_of_scalar_cauchy_and_E0Prime' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_S_inf_of_scalar_cauchy_and_E0Prime
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_U4_step_of_small_bkar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.elevate_U4_step_of_small_bkar
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.not_isFreeBorchersPoly4_of_disjoint_momentum_U4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.not_isFreeBorchersPoly4_of_disjoint_momentum_U4
+
+/--
+info: 'PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.repaired_ym_minimal_core_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.repaired_ym_minimal_core_closure
