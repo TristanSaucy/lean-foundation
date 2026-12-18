@@ -53,6 +53,7 @@ import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
 import PhysicsTree.Gauge.GoldenShellYMSequence4D
 import PhysicsTree.Gauge.GoldenShellRGClosure
 import PhysicsTree.Gauge.SUNPathIntegral4D
+import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree

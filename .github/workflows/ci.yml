@@ -240,6 +240,9 @@ jobs:
           replay_one PhysicsTree.Gauge.SUNPathIntegral4D \
             PhysicsTree.Gauge.SUNPathIntegral4D.sun_path_integral_4d_master \
             sun-path-integral.ndjson
+          replay_one PhysicsTree.Gauge.SUNCylinderThermodynamicLimit \
+            PhysicsTree.Gauge.SUNCylinderThermodynamicLimit.sun_cylinder_thermodynamic_limit_master \
+            sun-cylinder-thermodynamic-limit.ndjson
 
       - name: Replay the super-clay record
         timeout-minutes: 20

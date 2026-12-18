@@ -22,6 +22,7 @@ import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
 import PhysicsTree.Gauge.GoldenShellYMSequence4D
 import PhysicsTree.Gauge.GoldenShellRGClosure
 import PhysicsTree.Gauge.SUNPathIntegral4D
+import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -732,6 +733,47 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  sun_cylinder_thermodynamic_limit :
+    ((∀ {N : ℕ} (B : SUNPathIntegral4D.SUNMode4 N),
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat (B μ)) ≤ ‖B‖ ^ 4) ∧
+     (∀ {N : ℕ} (c : ℝ) (B : SUNPathIntegral4D.SUNMode4 N),
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat ((c • B) μ)) =
+          c ^ 4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (fun μ => SUNPathIntegral4D.suToMat (B μ)))) ∧
+    (∀ {N : ℕ} (_hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ) (r : ℝ),
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S_cyl_inf :=
+        SUNCylinderThermodynamicLimit.sunModeLimitCylinderSchwinger4D (N := N) g hg hΛ₀ m r
+      (∀ (n : ℕ) (v : Fin n → ℝ) (f : Wightman.Test n),
+        CauchySeq (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (ConstructiveQFTResummation.ballMeasure4D r) n v f) ∧
+        Filter.Tendsto (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (ConstructiveQFTResummation.ballMeasure4D r) n v f)
+          Filter.atTop (nhds (S_cyl_inf n v f))) ∧
+      Schwinger.E0 S_cyl_inf ∧ Schwinger.E0Prime S_cyl_inf ∧
+      Schwinger.E2 S_cyl_inf ∧ Wightman.W4 S_cyl_inf ∧
+      Schwinger.E3 S_cyl_inf ∧ Wightman.W3 S_cyl_inf ∧ Wightman.W5 S_cyl_inf) ∧
+    (∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S_e4 := SUNCylinderThermodynamicLimit.sunModeLimitSchwinger4D g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S_e4 ∧ Schwinger.E0Prime S_e4 ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S_e4 ∧ Schwinger.E3 S_e4 ∧
+      0 < GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m ∧
+      Schwinger.IsInteracting4 S_e4 ∧ ¬ Schwinger.IsGaussian4 S_e4) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (L : SUNCylinderThermodynamicLimit.SUNShellContinuumLimit g hg N hN),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -861,6 +903,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     GoldenShellRGClosure.golden_shell_rg_closure_master g hg
   sun_path_integral_4d :=
     SUNPathIntegral4D.sun_path_integral_4d_master g hg
+  sun_cylinder_thermodynamic_limit :=
+    SUNCylinderThermodynamicLimit.sun_cylinder_thermodynamic_limit_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
