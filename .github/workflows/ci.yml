@@ -252,6 +252,9 @@ jobs:
           replay_one PhysicsTree.Gauge.CoupledSUNMultiLoopBridge \
             PhysicsTree.Gauge.CoupledSUNMultiLoopBridge.coupled_sun_multiloop_bridge_master \
             coupled-sun-multiloop-bridge.ndjson
+          replay_one PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge \
+            PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge.coupled_sun_multiloop_discharge_master \
+            coupled-sun-multiloop-discharge.ndjson
 
       - name: Replay the super-clay record
         timeout-minutes: 20

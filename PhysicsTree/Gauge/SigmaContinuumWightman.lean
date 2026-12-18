@@ -26,6 +26,7 @@ import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
 import PhysicsTree.Gauge.SUNSpacetimeField4D
 import PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D
 import PhysicsTree.Gauge.CoupledSUNMultiLoopBridge
+import PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -990,6 +991,65 @@ structure SigmaContinuumFacts : Prop where
         (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
         (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re < 0 ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  coupled_sun_multiloop_discharge :
+    (sigmaCasimirMassGap g < CoupledSUNMultiLoopDischarge.canonicalIRCutoff g ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalClusterGapRate g ∧
+     GoldenShellYM.effectiveContractionRate g 2 1 = 2 ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalU4MarginSF g ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalU4MarginLF g ∧
+     (CoupledSUNMultiLoopDischarge.canonicalU4MarginSF g +
+        CoupledSUNMultiLoopDischarge.canonicalU4MarginLF g *
+          Real.exp (-1 * GoldenShellYM.goldenBetaSpec g
+            (CoupledSUNMultiLoopDischarge.canonicalIRCutoff g) 0)) /
+        (1 - phi ^ (-(GoldenShellYM.effectiveContractionRate g 2 1))) <
+      -ContinuumNonAbelianSpectral4D.commUrsell4
+        (GoldenShellYM.goldenCommCoupling g
+          (CoupledSUNMultiLoopDischarge.canonicalIRCutoff g) 0) ∧
+     (∀ m : ℕ, CoupledSUNMultiLoopDischarge.canonicalGoldenLadder g m *
+       Real.exp (-((pureYMBeta0 g : ℝ) *
+         ContinuumNonAbelianSpectral4D.ymRunningCoupling g
+           (CoupledSUNMultiLoopDischarge.canonicalGoldenLadder g m))⁻¹) =
+       sigmaCasimirMassGap g)) ∧
+    (∀ {N M : ℕ} (_hN : 2 ≤ N) (_hM : 2 ≤ M) (m : ℕ),
+      let μ := CoupledSUNMultiLoopDischarge.canonicalCoupledShellMeasure N M g hg m
+      let S := CoupledSUNMultiLoopDischarge.canonicalCoupledShellSchwinger N M g hg m
+      MeasureTheory.IsProbabilityMeasure μ ∧
+      (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U) μ μ) ∧
+      (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR) μ μ) ∧
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧
+      Schwinger.E3 S ∧ Schwinger.E2 S ∧
+      Wightman.W4 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+      0 < ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ4
+          (CoupledSUNSpacetimeAction4D.sunGaussianModeFamily
+            (SUNSpacetimeField4D.sunModeScale g)
+            (SUNSpacetimeField4D.sunModeScale_pos g hg) M).ψ A ∂μ) ∧
+    (∀ (N : ℕ) (ν : (n : ℕ) → MeasureTheory.Measure (Wightman.Points n))
+      (hν_temp : ∀ n, (ν n).HasTemperateGrowth),
+      (∀ m : ℕ, ∀ᵐ p ∂ν (m + 1),
+        ContinuumClay.gappedMomenta (sigmaCasimirMassGap g) p) →
+      (∀ (m : ℕ) (L : Wightman.lorentz),
+        MeasureTheory.MeasurePreserving
+          (ContinuumClay.pointsLinEquiv
+            (ContinuumClay.lorentzConjParity L⁻¹).val)
+          (ν (m + 1)) (ν (m + 1))) →
+      (∀ m : ℕ, MeasureTheory.MeasurePreserving
+        (fun p : Wightman.Points (m + 1) =>
+          -(ContinuumClay.pointsPermEquiv Fin.revPerm p))
+        (ν (m + 1)) (ν (m + 1))) →
+      letI := hν_temp
+      let W := ContinuumNonAbelianSpectral4D.spectralWightman ν
+      Wightman.W0 W ∧
+      Wightman.W1 (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) W ∧
+      Wightman.W2 W ∧ Wightman.W3 W ∧
+      ContinuumClay.WightmanHasMassGap W (sigmaCasimirMassGap g) ∧
+      (sigmaContinuumWightmanClosure g hg N).massGap = sigmaCasimirMassGap g ∧
+      0 < (sigmaContinuumWightmanClosure g hg N).massGap)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -1127,6 +1187,9 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     CoupledSUNSpacetimeAction4D.coupled_sun_spacetime_action_4d_master g hg
   coupled_sun_multiloop_bridge :=
     CoupledSUNMultiLoopBridge.coupled_sun_multiloop_bridge_master g hg
+  coupled_sun_multiloop_discharge :=
+    let h := CoupledSUNMultiLoopDischarge.coupled_sun_multiloop_discharge_master g hg
+    ⟨h.1, h.2.1, h.2.2.1⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
