@@ -23,6 +23,7 @@ import PhysicsTree.Gauge.GoldenShellYMSequence4D
 import PhysicsTree.Gauge.GoldenShellRGClosure
 import PhysicsTree.Gauge.SUNPathIntegral4D
 import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
+import PhysicsTree.Gauge.SUNSpacetimeField4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -774,6 +775,70 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  sun_spacetime_field_4d :
+    ((∀ {N M : ℕ} (E : ℕ → ℝ) (U : Matrix.specialUnitaryGroup (Fin N) ℂ)
+        (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val)
+            (SUNPathIntegral4D.sunCylinderAdjointIsometry U A) x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A x) ∧
+     (∀ {N M : ℕ} (E : ℕ → ℝ) (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1)
+        (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val)
+            (SUNPathIntegral4D.sunCylinderO4Isometry R hR A) x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A
+            (SUNSpacetimeField4D.o4EventMap R.transpose x)) ∧
+     (∀ {N M : ℕ} (E : ℕ → ℝ) (A : SUNPathIntegral4D.SUNCylinderConfig N M) (a x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun (k : Fin M) (y : Wightman.Event) =>
+              SUNSpacetimeField4D.sunGaussianModeProfile E k.val (y - a)) A x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A (x - a)) ∧
+     (∀ {N M : ℕ} (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        (SUNSpacetimeField4D.sunLocalGlueballObs4D (fun _ _ => 1) A x).re =
+          -4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (fun μ => ∑ k : Fin M, SUNPathIntegral4D.suToMat (A (k, μ))))) ∧
+    (∀ {N : ℕ} {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      letI : MeasureTheory.IsFiniteMeasure (SUNSpacetimeField4D.sunProfileMeasure4D g) :=
+        SUNSpacetimeField4D.sunProfileMeasure4D_isFinite g hg
+      let S := SUNSpacetimeField4D.sunSpacetimeProfileCylinderSchwinger4D (N := N) g hg hΛ₀ m
+      (∀ (n : ℕ) (v : Fin n → ℝ) (f : Wightman.Test n),
+        CauchySeq (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (SUNSpacetimeField4D.sunProfileMeasure4D g) n v f) ∧
+        Filter.Tendsto (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (SUNSpacetimeField4D.sunProfileMeasure4D g) n v f)
+          Filter.atTop (nhds (S n v f))) ∧
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S) ∧
+    ((∀ {N : ℕ} (hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S := SUNSpacetimeField4D.sunSpacetimeShellSchwinger4D g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧
+      Schwinger.E3 S ∧ Schwinger.E4 S ∧
+      ContinuumNonAbelianSpectral4D.commUrsell4 (GoldenShellYM.goldenCommCoupling g Λ₀ 0) < 0 ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S ∧
+      (∀ u v : ℝ, ContinuumNonAbelianSpectral4D.ymQuarticPotential
+        (fun μ => SUNPathIntegral4D.suToMat (SUNPathIntegral4D.su2TwoAxisInSUN hN u v μ)) =
+        4 * u ^ 2 * v ^ 2)) ∧
+     (∀ {Λ : ℝ}, sigmaCasimirMassGap g ≤ Λ →
+      (Real.pi ^ 2 / 4 * Real.exp (-2)) * Λ ^ 2 ≤
+        SUNSpacetimeField4D.heatKernelPosProp g Λ 0)) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (R : SUNSpacetimeField4D.SUNMultiLoopShellRenormClosure g hg N hN),
+      let F := R.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -905,6 +970,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     SUNPathIntegral4D.sun_path_integral_4d_master g hg
   sun_cylinder_thermodynamic_limit :=
     SUNCylinderThermodynamicLimit.sun_cylinder_thermodynamic_limit_master g hg
+  sun_spacetime_field_4d :=
+    SUNSpacetimeField4D.sun_spacetime_field_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
