@@ -20,6 +20,7 @@ import PhysicsTree.Gauge.CellCoupledPolymer4D
 import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
 import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
 import PhysicsTree.Gauge.GoldenShellYMSequence4D
+import PhysicsTree.Gauge.GoldenShellRGClosure
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -610,6 +611,78 @@ structure SigmaContinuumFacts : Prop where
       0 < F.Δ ∧
       ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
       ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_shell_rg_closure :
+    ((∀ {Λ : ℝ} (m : ℕ) (t : Fin m → ℝ), (∀ i, 0 < t i) → ∀ c : Fin m → ℝ,
+        0 ≤ ∑ i : Fin m, ∑ j : Fin m, c i * c j *
+          GoldenSpectralBridge.heatKernelAFKernel g Λ (t i + t j)) ∧
+     (∀ {Λ₀ t : ℝ}, 0 < Λ₀ → 0 < t → ∀ k : ℕ,
+        0 ≤ GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ (k + 1)) t -
+          GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ k) t ∧
+        GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ (k + 1)) t -
+          GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ k) t ≤
+          ((1 - phi ^ (-(2 : ℝ))) / Λ₀ ^ 2) * ((8 / t ^ 2) * SigmaTower.klAFKernel g (t / 2)) *
+            phi ^ (-((2 : ℝ) * (k : ℝ))))) ∧
+    ((∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (k : ℕ) (v : Fin 2 → ℝ) (f : Wightman.Test 2),
+        ‖GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ (k + 1) 2 v f -
+          GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ k 2 v f‖ ≤
+          ‖v 0‖ * ‖v 1‖ * ((1 - phi ^ (-(2 : ℝ))) / Λ₀ ^ 2) *
+            (∫ p : Wightman.Event,
+              ‖(FourierTransform.fourier f : Wightman.Test 2) (WithLp.toLp 2 ![p, -p])‖
+                ∂MeasureTheory.volume) *
+            phi ^ (-((2 : ℝ) * (k : ℝ)))) ∧
+     (∀ {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ → ∀ k : ℕ,
+        ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ k) -
+          ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ (k + 1)) =
+          Real.log phi /
+            ((pureYMBeta0 g : ℝ) * Real.log (Λ₀ * phi ^ k / sigmaCasimirMassGap g) *
+              Real.log (Λ₀ * phi ^ (k + 1) / sigmaCasimirMassGap g)) ∧
+        0 < ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ k) -
+          ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ (k + 1)))) ∧
+    ((∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀),
+        Filter.Tendsto (fun m : ℕ => GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m)
+          Filter.atTop (nhds 0)) ∧
+     (∀ {Λ₀ α : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀), 0 < α →
+        let S := GoldenShellRGClosure.goldenTransmutedYMSequence g hg Λ₀ hΛ₀ α
+        let c_IR := GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ 0
+        0 < c_IR ∧
+        (∀ m, (Schwinger.ursell4FromValues
+          (S m 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re ≤
+          -(3 / 4 : ℝ) * c_IR) ∧
+        (∃ B₄ : ℝ, 0 ≤ B₄ ∧ B₄ / (1 - phi ^ (-α)) < c_IR ∧
+          ∀ k : ℕ,
+            (Schwinger.ursell4FromValues
+              (S (k + 1) 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re -
+            (Schwinger.ursell4FromValues
+              (S k 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re ≤
+              B₄ * phi ^ (-(α * (k : ℝ)))))) ∧
+    ((∀ R : GoldenShellYM.GoldenShellRGContractionStep g hg,
+        let F := R.toTrueYMFrontier
+        ¬ Schwinger.IsGaussian4 F.S ∧ ¬ Schwinger.IsGaussian4 F.W ∧
+        F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+        F.W ≠ ContinuumClay.vacFamily ∧
+        F.W ≠ ContinuumClay.klAFGaussianWightman g hg) ∧
+     (∀ D : GoldenShellRGClosure.FullSUNMeasureToRGStep g hg,
+        let B := D.rgContraction.toGoldenSpectralContinuumBridge
+        let F := D.rgContraction.toTrueYMFrontier
+        B.β = 1 ∧ (∀ (n m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+        Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+        0 < F.Δ ∧ ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+        ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1))
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -735,6 +808,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     GoldenSpectralBridge.golden_spectral_continuum_bridge_master g hg
   golden_shell_ym_sequence_4d :=
     GoldenShellYM.golden_shell_ym_sequence_4d_master g hg
+  golden_shell_rg_closure :=
+    GoldenShellRGClosure.golden_shell_rg_closure_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
