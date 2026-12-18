@@ -21,6 +21,7 @@ import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
 import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
 import PhysicsTree.Gauge.GoldenShellYMSequence4D
 import PhysicsTree.Gauge.GoldenShellRGClosure
+import PhysicsTree.Gauge.SUNPathIntegral4D
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -683,6 +684,54 @@ structure SigmaContinuumFacts : Prop where
         Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
         0 < F.Δ ∧ ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
         ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1))
+  sun_path_integral_4d :
+    (∀ {N M : ℕ} {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ →
+      ∀ {E : Fin M → ℝ}, (∀ k, 0 < E k) → ∀ m : ℕ,
+        MeasureTheory.Integrable (SUNPathIntegral4D.sunCylinderWeight (N := N) g Λ₀ E m)
+          MeasureTheory.volume ∧
+        0 < SUNPathIntegral4D.sunCylinderPartition (N := N) g Λ₀ E m ∧
+        MeasureTheory.IsProbabilityMeasure
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure (N := N) g Λ₀ E m)) ∧
+    (∀ {N M : ℕ} (Λ₀ : ℝ) (E : Fin M → ℝ) (m : ℕ),
+      (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+        MeasureTheory.MeasurePreserving (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)) ∧
+      (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m))) ∧
+    (∀ {N M : ℕ} (hN : 2 ≤ N) {Λ₀ : ℝ} (_hΛ₀ : sigmaCasimirMassGap g < Λ₀)
+      {E : Fin M → ℝ} (_hE : ∀ k, 0 < E k) (m : ℕ) (r : ℝ),
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S := SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀ E m
+        (ConstructiveQFTResummation.ballMeasure4D r)
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧ Schwinger.E3 S ∧
+      (∀ (r' : ℕ) (n : Fin r' → ℕ) (c : Fin r' → ℂ),
+        let z : ℂ := ∑ i : Fin r', ∑ j : Fin r',
+          star (c i) * c j *
+            (SUNPathIntegral4D.sunCylinderCompositeMoment (N := N) g Λ₀ E m (n i + n j) : ℂ)
+        z.im = 0 ∧ 0 ≤ z.re) ∧
+      (∀ u v : ℝ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat (SUNPathIntegral4D.su2TwoAxisInSUN hN u v μ)) =
+          4 * u ^ 2 * v ^ 2) ∧
+      (∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+        ContinuumNonAbelianSpectral4D.commUrsell4 lam < 0)) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N} (P : SUNPathIntegral4D.SUNPathIntegralContinuumLimit g hg N hN),
+      let D := P.toFullSUNMeasureToRGStep
+      let B := D.rgContraction.toGoldenSpectralContinuumBridge
+      let F := P.toTrueYMFrontier
+      B.β = 1 ∧ (∀ (n m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -810,6 +859,8 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
     GoldenShellYM.golden_shell_ym_sequence_4d_master g hg
   golden_shell_rg_closure :=
     GoldenShellRGClosure.golden_shell_rg_closure_master g hg
+  sun_path_integral_4d :=
+    SUNPathIntegral4D.sun_path_integral_4d_master g hg
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

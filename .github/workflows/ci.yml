@@ -237,6 +237,9 @@ jobs:
           replay_one PhysicsTree.Gauge.GoldenShellRGClosure \
             PhysicsTree.Gauge.GoldenShellRGClosure.golden_shell_rg_closure_master \
             golden-rg-closure.ndjson
+          replay_one PhysicsTree.Gauge.SUNPathIntegral4D \
+            PhysicsTree.Gauge.SUNPathIntegral4D.sun_path_integral_4d_master \
+            sun-path-integral.ndjson
 
       - name: Replay the super-clay record
         timeout-minutes: 20
