@@ -44,6 +44,20 @@ import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
+import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
+import PhysicsTree.Gauge.YangMillsMasterClosure
+import PhysicsTree.Gauge.ConstructiveQFTResummation
+import PhysicsTree.Gauge.CellCoupledPolymer4D
+import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
+import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
+import PhysicsTree.Gauge.GoldenShellYMSequence4D
+import PhysicsTree.Gauge.GoldenShellRGClosure
+import PhysicsTree.Gauge.SUNPathIntegral4D
+import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
+import PhysicsTree.Gauge.SUNSpacetimeField4D
+import PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D
+import PhysicsTree.Gauge.CoupledSUNMultiLoopBridge
+import PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge
 import PhysicsTree.Gauge.DimensionalSeparation4Plus1
 
 namespace PhysicsTree

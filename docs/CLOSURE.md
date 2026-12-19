@@ -103,18 +103,18 @@ That is the Jaffe–Witten core. `ClayFinalStatement` is still existence of this
 
 ## Clay specifications — which file?
 
-**Human-readable final statement:** [`docs/CLAY.md`](./CLAY.md) · **Lean:** `ClayFinalStatement`, `clay_final_statement`, `clay_millennium_reduction_theorem`.
-
-**Entry point:** [`PhysicsTree/Gauge/ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean)
+**Human-readable guide:** [`docs/CLAY.md`](./CLAY.md) & [`docs/SIGMA_CONTINUUM_WIGHTMAN.md`](./SIGMA_CONTINUUM_WIGHTMAN.md).
 
 | You want… | File | Name in Lean |
-|-----------|------|----------------|
-| The **tower existence proof** | `SigmaTowerYmEquivalence.lean` | `sigma_tower_closes_official_clay` / `sigma_tower_closes_clay_final` |
-| The **repository package type** | `ClayContinuumClosure.lean` | `OfficialJaffeWittenClayAt g` from `ContinuumYangMillsOSData g` |
-| **Shared types** (`Θ`, OS/Wightman structs, Wilson RP, `b₀`) | `ClaySpecification.lean` | `WightmanYangMillsMassGap`, `ContinuumYangMillsExistence` (legacy, weaker) |
-| **Closure sentence** (proved physics return) | `FrameworkFourSpecifications.lean` | `fourSpecifications` — **not** Clay |
+|---|---|---|
+| **4D Continuum & Lattice Master Closure (all 7 pillars + quartic dressing)** | `YangMillsMasterClosure.lean` | `YangMillsMasterClosure.yang_mills_master_closure`, `UnifiedSigmaYMArchitecture` |
+| **Open 4D Continuum Clay Millennium Frontier** | `ContinuumCompositeNonGaussian4D.lean`, `YangMillsMasterClosure.lean` | `TrueYMContinuumClayFrontier`, `QuarticDressedFrontierExtension` (**open**) |
+| **Legacy $N = 0$ tower existence witness (`ClayFinalStatement`)** | `SigmaTowerYmEquivalence.lean` | `sigma_tower_closes_official_clay` / `sigma_tower_closes_clay_final` (**not** 4D QFT) |
+| **Legacy repository package type** | `ClayContinuumClosure.lean` | `OfficialJaffeWittenClayAt g` from `ContinuumYangMillsOSData g` |
+| **Shared types ($\Theta$, OS/Wightman structs, Wilson RP, $b_0$)** | `ClaySpecification.lean` | `WightmanYangMillsMassGap`, `ContinuumYangMillsExistence` (legacy, weaker) |
+| **Closure sentence (proved physics return)** | `FrameworkFourSpecifications.lean` | `fourSpecifications` — **not** Clay |
 
-`clay_specifications_closure_implications` sends any `ContinuumYangMillsOSData` to `OfficialJaffeWittenClayAt`. The σ-tower supplies that input.
+`clay_specifications_closure_implications` sends any `ContinuumYangMillsOSData` to `OfficialJaffeWittenClayAt` (the legacy $N = 0$ witness), while `QuarticDressedFrontierExtension.toTrueYMFrontier` and `trueYM_reconstructFullQFT_and_separate` send any top-down continuum non-perturbative closure through `TrueYMContinuumClayFrontier` $\to$ `ContinuumClayFrontier` $\to$ full Streater–Wightman QFT reconstruction (`WightmanReconstruction.lean`).
 
 ## The four specifications (corollary)
 

@@ -696,6 +696,7 @@ theorem vacFamily_satisfiesOS :
   normalized := fun f => schwartzEval0_apply f
   linear_growth := by
     refine ⟨1, 0, 0, 0, zero_lt_one, le_rfl, fun n v f => ?_⟩
+    rw [Schwinger.osSchwartzNorm_zero_zero]
     by_cases hn : n = 0
     · rw [vacFamily_apply_zero hn]
       subst hn
@@ -965,7 +966,7 @@ private theorem lintegral_pi_fin_prod (μ : Measure Event) [SigmaFinite μ] :
     rw [lintegral_pi_fin_prod μ k g hg, pow_succ']
 
 /-- Product `lintegral` Fubini identity on any `Fintype ι → Event`. -/
-private theorem lintegral_pi_fintype_prod {ι : Type*} [Fintype ι]
+theorem lintegral_pi_fintype_prod {ι : Type*} [Fintype ι]
     (μ : Measure Event) [SigmaFinite μ] (g : Event → ENNReal) (hg : Measurable g) :
     (∫⁻ p : ι → Event, ∏ i : ι, g (p i) ∂Measure.pi fun _ : ι => μ) =
     (∫⁻ x : Event, g x ∂μ) ^ Fintype.card ι := by
@@ -1175,7 +1176,7 @@ private theorem measurePreserving_pointsLinEquiv {n : ℕ} (A : Event ≃ₗ[ℝ
 
 /-- Exact Fourier transform of an affine pullback `x ↦ f (A⁻¹(x - a))` when `det A = 1` and
 `∀ x y, inner ℝ (A x) y = inner ℝ x (B y)` (e.g. `B = A⁻¹` for `SO(4)`, `B = η A⁻¹ η` for `SO⁺(1,3)`). -/
-private theorem fourier_schwartzAffinePullback {n : ℕ}
+theorem fourier_schwartzAffinePullback {n : ℕ}
     (A B : Event ≃ₗ[ℝ] Event) (hdet : LinearEquiv.det A = 1)
     (hadj : ∀ x y : Event, inner ℝ (A x) y = inner ℝ x (B y))
     (a : Event) (f : Test n) (q : Points n) (hsum : (∑ i : Fin n, q i) = 0) :
@@ -1268,7 +1269,7 @@ private def pointsPermIsometry {n : ℕ} (σ : Equiv.Perm (Fin n)) : Points n �
       exact Equiv.sum_comp σ fun i => ‖x i‖ ^ 2
     nlinarith [norm_nonneg (pointsPermEquiv σ x), norm_nonneg x]
 
-private theorem fourier_schwartzPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) (q : Points n) :
+theorem fourier_schwartzPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) (q : Points n) :
     (𝓕 (schwartzPerm σ f)) q = (𝓕 f) (pointsPermEquiv σ q) := by
   rw [SchwartzMap.fourier_coe, SchwartzMap.fourier_coe, Real.fourier_eq, Real.fourier_eq]
   have h1 : ∀ x : Points n, (schwartzPerm σ f) x = f (pointsPermEquiv σ x) := fun _ => rfl
@@ -1458,7 +1459,7 @@ theorem wickGaussianFamily_E3 (μ : Measure Event) [μ.HasTemperateGrowth] [Sigm
 
 /-- Fourier transform of reversal + conjugation `schwartzRevStar f`:
 `(𝓕 (schwartzRevStar f)) q = star ((𝓕 f) (-(pointsPermEquiv Fin.revPerm q)))`. -/
-private theorem fourier_schwartzRevStar {n : ℕ} (f : Test n) (q : Points n) :
+theorem fourier_schwartzRevStar {n : ℕ} (f : Test n) (q : Points n) :
     (𝓕 (schwartzRevStar f)) q = star ((𝓕 f) (-(pointsPermEquiv Fin.revPerm q))) := by
   rw [SchwartzMap.fourier_coe, SchwartzMap.fourier_coe, Real.fourier_eq, Real.fourier_eq]
   have h1 : ∀ x : Points n, (schwartzRevStar f) x = star (f (pointsPermEquiv Fin.revPerm x)) :=
@@ -1828,7 +1829,7 @@ private theorem points_volume_eq_map_pi : ∀ n : ℕ,
     · exact (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => Event) 0).measurable
 
 /-- Exact Fourier factorization of an `n`-fold product test `∏ i, f i (x i)` on `Points n`! -/
-private theorem fourier_prod_fin {n : ℕ} (f : Fin n → Test 1) (F : Test n)
+theorem fourier_prod_fin {n : ℕ} (f : Fin n → Test 1) (F : Test n)
     (hF : ∀ x : Points n, F x = ∏ i : Fin n, f i (WithLp.toLp 2 fun _ : Fin 1 => x i))
     (q : Points n) :
     (𝓕 F) q = ∏ i : Fin n, (𝓕 (f i)) (WithLp.toLp 2 fun _ : Fin 1 => q i) := by
@@ -2364,7 +2365,7 @@ private theorem sigmaFinite_of_hasTemperateGrowth (μ : Measure Event) [hμ : μ
       exact ⟨n, hn⟩
   }⟩⟩
 
-private theorem measure_ball_lt_top_of_hasTemperateGrowth (μ : Measure Event)
+theorem measure_ball_lt_top_of_hasTemperateGrowth (μ : Measure Event)
     [hμ : μ.HasTemperateGrowth] (p₀ : Event) {r : ℝ} (hr : 0 < r) :
     μ (Metric.ball p₀ r) < ⊤ := by
   have : SigmaFinite μ := sigmaFinite_of_hasTemperateGrowth μ
@@ -2808,7 +2809,7 @@ private theorem spatialParity_det : LinearMap.det (spatialParity : Event →ₗ[
   norm_num
 
 /-- Conjugating any `L ∈ lorentz` by spatial parity `η` stays inside `Wightman.lorentz`! -/
-private def lorentzConjParity (L : Wightman.lorentz) : Wightman.lorentz :=
+def lorentzConjParity (L : Wightman.lorentz) : Wightman.lorentz :=
   ⟨spatialParity.trans (L.val.trans spatialParity), by
     have hq_eta (x : Event) : Wightman.q (spatialParity x) = Wightman.q x := by
       unfold Wightman.q Spacetime.minkowskiSq spatialParity
@@ -2836,7 +2837,7 @@ private def lorentzConjParity (L : Wightman.lorentz) : Wightman.lorentz :=
       change Wightman.future (spatialParity (L.val (spatialParity x))) ↔ Wightman.future x
       rw [hf_eta, L.property.2.2, hf_eta]⟩
 
-private theorem lorentz_euclidean_adjoint (L : Wightman.lorentz) (x y : Event) :
+theorem lorentz_euclidean_adjoint (L : Wightman.lorentz) (x y : Event) :
     inner ℝ (L.val x) y = inner ℝ x ((lorentzConjParity L⁻¹).val y) := by
   have hpol (u v : Event) : inner ℝ (L.val u) (spatialParity (L.val v)) = inner ℝ u (spatialParity v) := by
     have hq_add : Wightman.q (L.val (u + v)) = Wightman.q (u + v) := L.property.2.1 (u + v)

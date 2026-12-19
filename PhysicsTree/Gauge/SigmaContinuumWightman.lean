@@ -13,6 +13,20 @@ import PhysicsTree.Gauge.YangMills4DUVIRBridge
 import PhysicsTree.Gauge.OSAnalyticContinuation
 import PhysicsTree.Gauge.YangMills4DNonAbelianEdge
 import PhysicsTree.Gauge.RouteAgnosticClayFrontier
+import PhysicsTree.Gauge.ContinuumCompositeNonGaussian4D
+import PhysicsTree.Gauge.YangMillsMasterClosure
+import PhysicsTree.Gauge.ConstructiveQFTResummation
+import PhysicsTree.Gauge.CellCoupledPolymer4D
+import PhysicsTree.Gauge.ContinuumNonAbelianSpectral4D
+import PhysicsTree.Gauge.GoldenSpectralContinuumBridge
+import PhysicsTree.Gauge.GoldenShellYMSequence4D
+import PhysicsTree.Gauge.GoldenShellRGClosure
+import PhysicsTree.Gauge.SUNPathIntegral4D
+import PhysicsTree.Gauge.SUNCylinderThermodynamicLimit
+import PhysicsTree.Gauge.SUNSpacetimeField4D
+import PhysicsTree.Gauge.CoupledSUNSpacetimeAction4D
+import PhysicsTree.Gauge.CoupledSUNMultiLoopBridge
+import PhysicsTree.Gauge.CoupledSUNMultiLoopDischarge
 
 /-!
 # σ continuum, Yang–Mills and Wightman: proof entry point
@@ -346,6 +360,696 @@ structure SigmaContinuumFacts : Prop where
      Wightman.W2 W ∧ ContinuumClay.WightmanHasMassGap W (sigmaCasimirMassGap g) ∧ Wightman.W3 W ∧
      (∃ f : Wightman.Test 1, 0 < (W 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
      Schwinger.IsGaussian4 W ∧ ¬ Schwinger.IsInteracting4 W)
+  continuum_nongaussian_and_ym_geometry :
+    (let W := ContinuumNonGaussian.compositeSqWightman g hg
+     Wightman.W0 W ∧
+     Wightman.W1 (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) W ∧
+     Wightman.W2 W ∧
+     ContinuumClay.WightmanHasMassGap W (2 * sigmaCasimirMassGap g) ∧
+     Wightman.W3 W ∧
+     (∀ v f, W 1 v f = 0) ∧
+     (∃ f : Wightman.Test 1, 0 < (W 2 (fun _ => 1) (ContinuumClay.schwartzStarTensor f f)).re) ∧
+     Schwinger.IsInteracting4 W ∧
+     ¬ Schwinger.IsGaussian4 W) ∧
+    (∀ (f : Fin 4 → Wightman.Test 1) (f4 : Wightman.Test 4)
+      (f01 f23 f02 f13 f03 f12 : Wightman.Test 2),
+      (∀ x, f4 x = Schwinger.prodTensor4 f x) →
+      (∀ x, f01 x = Schwinger.prodTensor2 (f 0) (f 1) x) →
+      (∀ x, f23 x = Schwinger.prodTensor2 (f 2) (f 3) x) →
+      (∀ x, f02 x = Schwinger.prodTensor2 (f 0) (f 2) x) →
+      (∀ x, f13 x = Schwinger.prodTensor2 (f 1) (f 3) x) →
+      (∀ x, f03 x = Schwinger.prodTensor2 (f 0) (f 3) x) →
+      (∀ x, f12 x = Schwinger.prodTensor2 (f 1) (f 2) x) →
+      (∀ (j : Fin 4) (q : Wightman.Points 1),
+        ((FourierTransform.fourier (f j)) q).im = 0 ∧
+        0 ≤ ((FourierTransform.fourier (f j)) q).re) →
+      0 ≤ (Schwinger.ursell4FromValues
+        (ContinuumNonGaussian.compositeSqWightman g hg 4 (fun _ => 1) f4)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f01)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f23)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f02)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f13)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f03)
+        (ContinuumNonGaussian.compositeSqWightman g hg 2 (fun _ => 1) f12)).re) ∧
+    (∀ {M : ℕ} (gMap gInv : Wightman.Event → Matrix (Fin M) (Fin M) ℂ),
+      ContinuumNonGaussian.MatrixContDiff2 gMap →
+      (∀ x, ContinuumNonGaussian.MatrixDiffAt gInv x) →
+      (∀ x, gInv x * gMap x = 1) →
+      (∀ x, gMap x * gInv x = 1) →
+      ∀ (A : ContinuumNonGaussian.Conn4D M),
+      (∀ μ x, ContinuumNonGaussian.MatrixDiffAt (A μ) x) →
+      ∀ (μ ν : Fin 4) (x : Wightman.Event),
+        ContinuumNonGaussian.ymCurvature
+          (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x =
+          gMap x * ContinuumNonGaussian.ymCurvature A μ ν x * gInv x ∧
+        Matrix.trace (ContinuumNonGaussian.ymCurvature
+          (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x *
+          ContinuumNonGaussian.ymCurvature
+            (ContinuumNonGaussian.gaugeTransformConn gMap gInv A) μ ν x) =
+        Matrix.trace (ContinuumNonGaussian.ymCurvature A μ ν x *
+          ContinuumNonGaussian.ymCurvature A μ ν x)) ∧
+    (∀ {M : ℕ} (A : ContinuumNonGaussian.Conn4D M),
+      (∀ μ, ContinuumNonGaussian.MatrixContDiff2 (A μ)) →
+      ∀ (lam μ ν : Fin 4) (x : Wightman.Event),
+        ContinuumNonGaussian.covDeriv A lam (ContinuumNonGaussian.ymCurvature A μ ν) x +
+        ContinuumNonGaussian.covDeriv A μ (ContinuumNonGaussian.ymCurvature A ν lam) x +
+        ContinuumNonGaussian.covDeriv A ν (ContinuumNonGaussian.ymCurvature A lam μ) x = 0)
+  master_ym_closure : YangMillsMasterClosure.UnifiedSigmaYMArchitecture g hg
+  constructive_qft_resummation :
+    (∀ {lam : ℝ}, 0 < lam →
+      ∃ (r : ℝ) (_hr : 0 < r),
+        letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+          ConstructiveQFTResummation.ballMeasure4D_isFinite r
+        let S := ConstructiveQFTResummation.nonPerturbativeQuarticField4D lam
+          (ConstructiveQFTResummation.ballMeasure4D r)
+        Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+        Schwinger.E2 S ∧ Wightman.W4 S ∧
+        Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+        Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ (u : ℕ → ℝ) {R : ℝ}, 0 ≤ R → (∀ k, 0 ≤ u k) →
+      (∀ k : ℕ, 1 ≤ k → u k ≤ (Nat.factorial (k - 1) : ℝ) * R ^ k) →
+      ∀ n : ℕ, ConstructiveQFTResummation.schwingerFromCumulants u n ≤
+        (Nat.factorial n : ℝ) * (2 * R) ^ n) ∧
+    (∀ {lamMin lamMax : ℝ}, 0 < lamMin → lamMin ≤ lamMax →
+      ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ lam ∈ Set.Icc lamMin lamMax, quarticYMUrsell4 lam ≤ -c₀) ∧
+    (∀ (B : ConstructiveQFTResummation.PolymerResummedFrontierBridge g hg),
+      let F := B.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  cell_coupled_polymer_4d :
+    (∀ {ι : Type} [Fintype ι] [DecidableEq ι] (z : ι → Wightman.Event) {κ lam : ℝ},
+      0 ≤ κ → 0 ≤ lam →
+      (∀ a : ι, κ * ∑ b ∈ Finset.univ.erase a,
+        Real.exp (-(sigmaCasimirMassGap g) * ‖z a - z b‖) ≤ 1 / 2) →
+      ∀ (μs : ι → MeasureTheory.Measure Wightman.Event) [∀ a, MeasureTheory.IsFiniteMeasure (μs a)],
+      (∀ a, MeasureTheory.MeasurePreserving Schwinger.eucReflEvent (μs a) (μs a)) →
+      let S := CellCoupledPolymer4D.cellCoupledSchwinger4D
+        (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S) ∧
+    (∀ b : ℝ, (Real.sqrt (2 * Real.pi))⁻¹ * ∫ s : ℝ, Real.exp (-(1 / 2 : ℝ) * s ^ 2 + b * s) =
+      Real.exp ((1 / 2 : ℝ) * b ^ 2)) ∧
+    (∀ {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] (z : ι → Wightman.Event) {lam : ℝ}, 0 < lam →
+      ∀ (μs : ι → MeasureTheory.Measure Wightman.Event) [∀ a, MeasureTheory.IsFiniteMeasure (μs a)],
+      (∀ a : ι, (CellCoupledPolymer4D.piIndexedIntegralCLM μs (fun _ : Fin 1 => a)
+        ConstructiveQFTResummation.evenBumpTest).im = 0) →
+      (∃ a₀ : ι, (CellCoupledPolymer4D.piIndexedIntegralCLM μs (fun _ : Fin 1 => a₀)
+        ConstructiveQFTResummation.evenBumpTest).re ≠ 0) →
+      ∃ κ₀ : ℝ, 0 < κ₀ ∧ ∀ κ : ℝ, 0 ≤ κ → κ < κ₀ →
+        Schwinger.IsInteracting4 (CellCoupledPolymer4D.cellCoupledSchwinger4D
+          (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs) ∧
+        ¬ Schwinger.IsGaussian4 (CellCoupledPolymer4D.cellCoupledSchwinger4D
+          (CellCoupledPolymer4D.massiveCellMatrix g z κ) lam μs)) ∧
+    (∀ {lam : ℝ}, 0 < lam →
+      ∃ C : ℝ, 0 < C ∧ ∀ (z₀ z₁ : Wightman.Event) {κ : ℝ}, 0 ≤ κ → κ ≤ 1 / 2 →
+        0 ≤ CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁] κ) lam (fun x => x 0 * x 1) ∧
+        CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁] κ) lam (fun x => x 0 * x 1) ≤
+          C * κ * Real.exp (-(sigmaCasimirMassGap g) * ‖z₀ - z₁‖)) ∧
+    (∀ {lam : ℝ}, 0 < lam → ∀ (z₀ z₁ a : Wightman.Event), a ≠ 0 → ∀ {κ : ℝ}, 0 ≤ κ → κ ≤ 1 / 2 →
+      Filter.Tendsto (fun t : ℝ =>
+        (CellCoupledPolymer4D.cellQuarticExpectation
+          (CellCoupledPolymer4D.massiveCellMatrix g ![z₀, z₁ + t • a] κ) lam
+          (fun x => x 0 * x 1) : ℂ)) Filter.atTop (nhds 0)) ∧
+    (∀ (L : CellCoupledPolymer4D.CellRefinementContinuumLimit g hg),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  continuum_nonabelian_spectral_4d :
+    ((∀ {N : ℕ} (U : Matrix.specialUnitaryGroup (Fin N) ℂ) (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ),
+        0 ≤ ContinuumNonAbelianSpectral4D.ymQuarticPotential A ∧
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential (fun μ => U.1 * A μ * U.1.conjTranspose) =
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ {N : ℕ} (R : Matrix (Fin 4) (Fin 4) ℝ), R.transpose * R = 1 →
+        ∀ A : Fin 4 → Matrix (Fin N) (Fin N) ℂ,
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (ContinuumNonAbelianSpectral4D.o4RotateGauge R A) =
+          ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ A : Fin 4 → Matrix (Fin 1) (Fin 1) ℂ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential A = 0) ∧
+     (∀ {N : ℕ}, 2 ≤ N → ∃ A : Fin 4 → Matrix (Fin N) (Fin N) ℂ,
+        (∀ μ, (A μ).conjTranspose = -A μ ∧ Matrix.trace (A μ) = 0) ∧
+        0 < ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ A : Fin 4 → Fin 3 → ℝ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => ContinuumNonAbelianSpectral4D.pauliEmbed (A μ)) =
+          (1 / 8 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ c : Fin 3,
+            (ContinuumNonAbelianSpectral4D.cross3 (A μ) (A ν) c) ^ 2)) ∧
+    (ContinuumNonAbelianSpectral4D.commUrsell4 0 = 0 ∧
+     Filter.Tendsto (fun lam : ℝ => ContinuumNonAbelianSpectral4D.commUrsell4 lam / lam)
+       (nhdsWithin 0 (Set.Ioi 0)) (nhds (-(3 / 2 : ℝ))) ∧
+     ∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+       ContinuumNonAbelianSpectral4D.commUrsell4 lam < 0) ∧
+    ((∀ Λ : ℝ, sigmaCasimirMassGap g < Λ →
+        0 < ContinuumNonAbelianSpectral4D.ymRunningCoupling g Λ) ∧
+     Filter.Tendsto (ContinuumNonAbelianSpectral4D.ymRunningCoupling g) Filter.atTop (nhds 0)) ∧
+    (∃ (r : ℝ) (_hr : 0 < r) (lam₀ : ℝ) (_hlam₀ : 0 < lam₀), ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S := ContinuumNonAbelianSpectral4D.continuumCommutatorField4D lam
+        (ConstructiveQFTResummation.ballMeasure4D r)
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ (L : ContinuumNonAbelianSpectral4D.PureContinuumSpectralYMLimit g hg),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_spectral_continuum_bridge :
+    (∀ {α C_n : ℝ}, 0 ≤ C_n → ∀ (p : ℕ → ℤ) (q : ℕ → ℕ),
+      (∀ k, 1 ≤ q k) → (∀ k, (q k : ℝ) ≤ phi ^ ((2 - α) * (k : ℝ))) → ∀ k : ℕ,
+      C_n * (psi ^ 2) ^ k / |(p k : ℝ) - (q k : ℝ) * phi| ≤
+        ((Real.sqrt 5 + 1) * C_n) * phi ^ (-(α * (k : ℝ)))) ∧
+    (∀ {K_F c_RP Λ₀ τ : ℝ}, 0 < c_RP → 0 < Λ₀ → 0 < τ →
+      Filter.Tendsto (fun m : ℕ => K_F * Real.exp (-(c_RP * Λ₀ ^ 2 * τ ^ 2 * phi ^ (2 * m))))
+        Filter.atTop (nhds 0)) ∧
+    ((∀ {Λ : ℝ} (m : ℕ) (t : Fin m → ℝ), (∀ i, 0 < t i) → ∀ c : Fin m → ℝ,
+        0 ≤ ∑ i : Fin m, ∑ j : Fin m, c i * c j *
+          GoldenSpectralBridge.heatKernelAFKernel g Λ (t i + t j)) ∧
+     (∀ {Λ₀ t : ℝ}, 0 < Λ₀ → 0 < t →
+        Filter.Tendsto (fun m : ℕ => GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ m) t)
+          Filter.atTop (nhds (SigmaTower.klAFKernel g t)))) ∧
+    (∀ {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ →
+      (∀ m : ℕ, (Λ₀ * phi ^ m) * Real.exp (-((pureYMBeta0 g : ℝ) *
+        ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m))⁻¹) =
+        sigmaCasimirMassGap g) ∧
+      Filter.Tendsto (fun m : ℕ => ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m))
+        Filter.atTop (nhds 0)) ∧
+    (∀ (R : ℝ) (n : ℕ),
+      ConstructiveQFTResummation.schwingerFromCumulants
+        (fun k => (Nat.factorial (k - 1) : ℝ) * R ^ k) n =
+        (Nat.factorial n : ℝ) * R ^ n) ∧
+    (∀ (B : GoldenSpectralBridge.GoldenSpectralContinuumBridge g hg),
+      let F := B.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      (∀ (n : ℕ) (f : Wightman.Test n), Filter.Tendsto (fun m => B.W_BRST m f) Filter.atTop (nhds 0)) ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_shell_ym_sequence_4d :
+    ((∀ {K : ℕ} (Λ₀ : ℝ) (M m : ℕ) (U H : Matrix (Fin K) (Fin K) ℂ),
+        U.conjTranspose * U = 1 →
+        GoldenShellYM.heatKernelSpectralPoly (Λ₀ * phi ^ m) M (U * H * U.conjTranspose) =
+          GoldenShellYM.heatKernelSpectralPoly (Λ₀ * phi ^ m) M H) ∧
+     (∀ {N : ℕ} (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ), (∀ μ, (A μ).conjTranspose = -A μ) →
+        ∀ x : Wightman.Event,
+          (GoldenShellYM.ymCompositeObs (fun μ _ => A μ) x).re =
+            -4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ∧
+     (∀ (Λ₀ : ℝ) (r₀ s₀ n : ℕ),
+        ∃ C_B : ℝ, 0 ≤ C_B ∧ ∀ (m : ℕ) (f : Wightman.Test n),
+          ‖GoldenShellYM.goldenW_BRST m f‖ ≤
+            C_B * ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m) *
+              (Λ₀ * phi ^ m)⁻¹ * Schwinger.osSchwartzNorm r₀ s₀ f)) ∧
+    (∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S := GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧ Schwinger.E3 S ∧
+      0 < GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m ∧
+      (Schwinger.ursell4FromValues
+        (S 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (S 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re =
+        -(GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m) ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S) ∧
+    (∀ {Λ₀ c_P : ℝ} (_hΛ₀ : sigmaCasimirMassGap g < Λ₀) (k : ℕ),
+      GoldenShellYM.goldenBetaSpec g Λ₀ (k + 1) =
+        GoldenShellYM.goldenBetaSpec g Λ₀ k + sigmaCasimirMassGap g ∧
+      Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ k) =
+        Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ 0) *
+          phi ^ (-(2 * c_P * (pureYMBeta0 g : ℝ) * (k : ℝ))) ∧
+      ∀ {N : ℕ} (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ),
+        c_P ≤ ContinuumNonAbelianSpectral4D.ymQuarticPotential A →
+        Real.exp (-GoldenShellYM.goldenBetaSpec g Λ₀ k *
+            ContinuumNonAbelianSpectral4D.ymQuarticPotential A) ≤
+          Real.exp (-c_P * GoldenShellYM.goldenBetaSpec g Λ₀ 0) *
+            phi ^ (-(2 * c_P * (pureYMBeta0 g : ℝ) * (k : ℝ)))) ∧
+    (∀ (R : GoldenShellYM.GoldenShellRGContractionStep g hg),
+      let B := R.toGoldenSpectralContinuumBridge
+      let F := R.toTrueYMFrontier
+      B.β = 1 ∧
+      (∀ (n : ℕ) (m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  golden_shell_rg_closure :
+    ((∀ {Λ : ℝ} (m : ℕ) (t : Fin m → ℝ), (∀ i, 0 < t i) → ∀ c : Fin m → ℝ,
+        0 ≤ ∑ i : Fin m, ∑ j : Fin m, c i * c j *
+          GoldenSpectralBridge.heatKernelAFKernel g Λ (t i + t j)) ∧
+     (∀ {Λ₀ t : ℝ}, 0 < Λ₀ → 0 < t → ∀ k : ℕ,
+        0 ≤ GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ (k + 1)) t -
+          GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ k) t ∧
+        GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ (k + 1)) t -
+          GoldenSpectralBridge.heatKernelAFKernel g (Λ₀ * phi ^ k) t ≤
+          ((1 - phi ^ (-(2 : ℝ))) / Λ₀ ^ 2) * ((8 / t ^ 2) * SigmaTower.klAFKernel g (t / 2)) *
+            phi ^ (-((2 : ℝ) * (k : ℝ))))) ∧
+    ((∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (k : ℕ) (v : Fin 2 → ℝ) (f : Wightman.Test 2),
+        ‖GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ (k + 1) 2 v f -
+          GoldenShellYM.goldenSpectralYMSequence g hg Λ₀ hΛ₀ k 2 v f‖ ≤
+          ‖v 0‖ * ‖v 1‖ * ((1 - phi ^ (-(2 : ℝ))) / Λ₀ ^ 2) *
+            (∫ p : Wightman.Event,
+              ‖(FourierTransform.fourier f : Wightman.Test 2) (WithLp.toLp 2 ![p, -p])‖
+                ∂MeasureTheory.volume) *
+            phi ^ (-((2 : ℝ) * (k : ℝ)))) ∧
+     (∀ {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ → ∀ k : ℕ,
+        ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ k) -
+          ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ (k + 1)) =
+          Real.log phi /
+            ((pureYMBeta0 g : ℝ) * Real.log (Λ₀ * phi ^ k / sigmaCasimirMassGap g) *
+              Real.log (Λ₀ * phi ^ (k + 1) / sigmaCasimirMassGap g)) ∧
+        0 < ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ k) -
+          ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ (k + 1)))) ∧
+    ((∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀),
+        Filter.Tendsto (fun m : ℕ => GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m)
+          Filter.atTop (nhds 0)) ∧
+     (∀ {Λ₀ α : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀), 0 < α →
+        let S := GoldenShellRGClosure.goldenTransmutedYMSequence g hg Λ₀ hΛ₀ α
+        let c_IR := GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ 0
+        0 < c_IR ∧
+        (∀ m, (Schwinger.ursell4FromValues
+          (S m 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+          (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2) (S m 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re ≤
+          -(3 / 4 : ℝ) * c_IR) ∧
+        (∃ B₄ : ℝ, 0 ≤ B₄ ∧ B₄ / (1 - phi ^ (-α)) < c_IR ∧
+          ∀ k : ℕ,
+            (Schwinger.ursell4FromValues
+              (S (k + 1) 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S (k + 1) 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re -
+            (Schwinger.ursell4FromValues
+              (S k 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+              (S k 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re ≤
+              B₄ * phi ^ (-(α * (k : ℝ)))))) ∧
+    ((∀ R : GoldenShellYM.GoldenShellRGContractionStep g hg,
+        let F := R.toTrueYMFrontier
+        ¬ Schwinger.IsGaussian4 F.S ∧ ¬ Schwinger.IsGaussian4 F.W ∧
+        F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+        F.W ≠ ContinuumClay.vacFamily ∧
+        F.W ≠ ContinuumClay.klAFGaussianWightman g hg) ∧
+     (∀ D : GoldenShellRGClosure.FullSUNMeasureToRGStep g hg,
+        let B := D.rgContraction.toGoldenSpectralContinuumBridge
+        let F := D.rgContraction.toTrueYMFrontier
+        B.β = 1 ∧ (∀ (n m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+        Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+        0 < F.Δ ∧ ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+        ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1))
+  sun_path_integral_4d :
+    (∀ {N M : ℕ} {Λ₀ : ℝ}, sigmaCasimirMassGap g < Λ₀ →
+      ∀ {E : Fin M → ℝ}, (∀ k, 0 < E k) → ∀ m : ℕ,
+        MeasureTheory.Integrable (SUNPathIntegral4D.sunCylinderWeight (N := N) g Λ₀ E m)
+          MeasureTheory.volume ∧
+        0 < SUNPathIntegral4D.sunCylinderPartition (N := N) g Λ₀ E m ∧
+        MeasureTheory.IsProbabilityMeasure
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure (N := N) g Λ₀ E m)) ∧
+    (∀ {N M : ℕ} (Λ₀ : ℝ) (E : Fin M → ℝ) (m : ℕ),
+      (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+        MeasureTheory.MeasurePreserving (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)) ∧
+      (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m)
+          (SUNPathIntegral4D.sunSpectralCylinderMeasure g Λ₀ E m))) ∧
+    (∀ {N M : ℕ} (hN : 2 ≤ N) {Λ₀ : ℝ} (_hΛ₀ : sigmaCasimirMassGap g < Λ₀)
+      {E : Fin M → ℝ} (_hE : ∀ k, 0 < E k) (m : ℕ) (r : ℝ),
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S := SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀ E m
+        (ConstructiveQFTResummation.ballMeasure4D r)
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧ Schwinger.E3 S ∧
+      (∀ (r' : ℕ) (n : Fin r' → ℕ) (c : Fin r' → ℂ),
+        let z : ℂ := ∑ i : Fin r', ∑ j : Fin r',
+          star (c i) * c j *
+            (SUNPathIntegral4D.sunCylinderCompositeMoment (N := N) g Λ₀ E m (n i + n j) : ℂ)
+        z.im = 0 ∧ 0 ≤ z.re) ∧
+      (∀ u v : ℝ,
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat (SUNPathIntegral4D.su2TwoAxisInSUN hN u v μ)) =
+          4 * u ^ 2 * v ^ 2) ∧
+      (∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ lam : ℝ, 0 < lam → lam < lam₀ →
+        ContinuumNonAbelianSpectral4D.commUrsell4 lam < 0)) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N} (P : SUNPathIntegral4D.SUNPathIntegralContinuumLimit g hg N hN),
+      let D := P.toFullSUNMeasureToRGStep
+      let B := D.rgContraction.toGoldenSpectralContinuumBridge
+      let F := P.toTrueYMFrontier
+      B.β = 1 ∧ (∀ (n m : ℕ) (f : Wightman.Test n), B.W_BRST m f = 0) ∧
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  sun_cylinder_thermodynamic_limit :
+    ((∀ {N : ℕ} (B : SUNPathIntegral4D.SUNMode4 N),
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat (B μ)) ≤ ‖B‖ ^ 4) ∧
+     (∀ {N : ℕ} (c : ℝ) (B : SUNPathIntegral4D.SUNMode4 N),
+        ContinuumNonAbelianSpectral4D.ymQuarticPotential
+          (fun μ => SUNPathIntegral4D.suToMat ((c • B) μ)) =
+          c ^ 4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (fun μ => SUNPathIntegral4D.suToMat (B μ)))) ∧
+    (∀ {N : ℕ} (_hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ) (r : ℝ),
+      letI : MeasureTheory.IsFiniteMeasure (ConstructiveQFTResummation.ballMeasure4D r) :=
+        ConstructiveQFTResummation.ballMeasure4D_isFinite r
+      let S_cyl_inf :=
+        SUNCylinderThermodynamicLimit.sunModeLimitCylinderSchwinger4D (N := N) g hg hΛ₀ m r
+      (∀ (n : ℕ) (v : Fin n → ℝ) (f : Wightman.Test n),
+        CauchySeq (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (ConstructiveQFTResummation.ballMeasure4D r) n v f) ∧
+        Filter.Tendsto (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (ConstructiveQFTResummation.ballMeasure4D r) n v f)
+          Filter.atTop (nhds (S_cyl_inf n v f))) ∧
+      Schwinger.E0 S_cyl_inf ∧ Schwinger.E0Prime S_cyl_inf ∧
+      Schwinger.E2 S_cyl_inf ∧ Wightman.W4 S_cyl_inf ∧
+      Schwinger.E3 S_cyl_inf ∧ Wightman.W3 S_cyl_inf ∧ Wightman.W5 S_cyl_inf) ∧
+    (∀ {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S_e4 := SUNCylinderThermodynamicLimit.sunModeLimitSchwinger4D g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S_e4 ∧ Schwinger.E0Prime S_e4 ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S_e4 ∧ Schwinger.E3 S_e4 ∧
+      0 < GoldenShellYM.goldenShellMargin g hg Λ₀ hΛ₀ m ∧
+      Schwinger.IsInteracting4 S_e4 ∧ ¬ Schwinger.IsGaussian4 S_e4) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (L : SUNCylinderThermodynamicLimit.SUNShellContinuumLimit g hg N hN),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  sun_spacetime_field_4d :
+    ((∀ {N M : ℕ} (E : ℕ → ℝ) (U : Matrix.specialUnitaryGroup (Fin N) ℂ)
+        (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val)
+            (SUNPathIntegral4D.sunCylinderAdjointIsometry U A) x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A x) ∧
+     (∀ {N M : ℕ} (E : ℕ → ℝ) (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1)
+        (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val)
+            (SUNPathIntegral4D.sunCylinderO4Isometry R hR A) x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A
+            (SUNSpacetimeField4D.o4EventMap R.transpose x)) ∧
+     (∀ {N M : ℕ} (E : ℕ → ℝ) (A : SUNPathIntegral4D.SUNCylinderConfig N M) (a x : Wightman.Event),
+        SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun (k : Fin M) (y : Wightman.Event) =>
+              SUNSpacetimeField4D.sunGaussianModeProfile E k.val (y - a)) A x =
+          SUNSpacetimeField4D.sunLocalGlueballObs4D
+            (fun k : Fin M => SUNSpacetimeField4D.sunGaussianModeProfile E k.val) A (x - a)) ∧
+     (∀ {N M : ℕ} (A : SUNPathIntegral4D.SUNCylinderConfig N M) (x : Wightman.Event),
+        (SUNSpacetimeField4D.sunLocalGlueballObs4D (fun _ _ => 1) A x).re =
+          -4 * ContinuumNonAbelianSpectral4D.ymQuarticPotential
+            (fun μ => ∑ k : Fin M, SUNPathIntegral4D.suToMat (A (k, μ))))) ∧
+    (∀ {N : ℕ} {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      letI : MeasureTheory.IsFiniteMeasure (SUNSpacetimeField4D.sunProfileMeasure4D g) :=
+        SUNSpacetimeField4D.sunProfileMeasure4D_isFinite g hg
+      let S := SUNSpacetimeField4D.sunSpacetimeProfileCylinderSchwinger4D (N := N) g hg hΛ₀ m
+      (∀ (n : ℕ) (v : Fin n → ℝ) (f : Wightman.Test n),
+        CauchySeq (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (SUNSpacetimeField4D.sunProfileMeasure4D g) n v f) ∧
+        Filter.Tendsto (fun M => SUNPathIntegral4D.sunCylinderCompositeSchwinger (N := N) g Λ₀
+            (SUNCylinderThermodynamicLimit.sunSuperExpEigenvalues Λ₀ m M) m
+            (SUNSpacetimeField4D.sunProfileMeasure4D g) n v f)
+          Filter.atTop (nhds (S n v f))) ∧
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E2 S ∧ Wightman.W4 S ∧
+      Schwinger.E3 S ∧ Wightman.W3 S ∧ Wightman.W5 S) ∧
+    ((∀ {N : ℕ} (hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S := SUNSpacetimeField4D.sunSpacetimeShellSchwinger4D g hg Λ₀ hΛ₀ m
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧
+      Schwinger.E3 S ∧ Schwinger.E4 S ∧
+      ContinuumNonAbelianSpectral4D.commUrsell4 (GoldenShellYM.goldenCommCoupling g Λ₀ 0) < 0 ∧
+      Schwinger.IsInteracting4 S ∧ ¬ Schwinger.IsGaussian4 S ∧
+      (∀ u v : ℝ, ContinuumNonAbelianSpectral4D.ymQuarticPotential
+        (fun μ => SUNPathIntegral4D.suToMat (SUNPathIntegral4D.su2TwoAxisInSUN hN u v μ)) =
+        4 * u ^ 2 * v ^ 2)) ∧
+     (∀ {Λ : ℝ}, sigmaCasimirMassGap g ≤ Λ →
+      (Real.pi ^ 2 / 4 * Real.exp (-2)) * Λ ^ 2 ≤
+        SUNSpacetimeField4D.heatKernelPosProp g Λ 0)) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (R : SUNSpacetimeField4D.SUNMultiLoopShellRenormClosure g hg N hN),
+      let F := R.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  coupled_sun_spacetime_action_4d :
+    (∀ (N : ℕ) (hN : 2 ≤ N),
+      IsEmpty (SUNCylinderThermodynamicLimit.SUNShellContinuumLimit g hg N hN) ∧
+      IsEmpty (SUNSpacetimeField4D.SUNMultiLoopShellRenormClosure g hg N hN)) ∧
+    (∀ {N : ℕ} (_hN : 2 ≤ N) {Λ₀ : ℝ} (hΛ₀ : sigmaCasimirMassGap g < Λ₀),
+      let S₀ := SUNSpacetimeField4D.sunSpacetimeShellSchwinger4D g hg Λ₀ hΛ₀ 0
+      Schwinger.E0 S₀ ∧ Schwinger.E0Prime S₀ ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S₀ ∧
+      Schwinger.E3 S₀ ∧ Schwinger.E4 S₀ ∧
+      (Schwinger.ursell4FromValues
+        (S₀ 4 (fun _ => 1) SUNSpacetimeField4D.posBump4)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)
+        (S₀ 2 (fun _ => 1) SUNSpacetimeField4D.posBump2)).re < 0) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (L : CoupledSUNSpacetimeAction4D.RepairedSUNShellContinuumLimit g hg N hN),
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1) ∧
+    (∀ {N M : ℕ} (hN : 2 ≤ N) (hM : 2 ≤ M) (g_ym : ℝ) {ξ : ℝ} (_hξ : 0 < ξ)
+      (E : ℕ → ℝ) (hE : ∀ k, 0 < E k),
+      let D := CoupledSUNSpacetimeAction4D.sunGaussianModeFamily E hE M
+      let E_gf : Fin M → ℝ := fun k => E k.val
+      (∀ c : ℝ, ∀ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMActionUnit4D D.ψ (c • A) =
+          c ^ 2 * CoupledSUNSpacetimeAction4D.coupledYMQ2 D.ψ A +
+          c ^ 3 * CoupledSUNSpacetimeAction4D.coupledYMQ3 D.ψ A +
+          c ^ 4 * CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A ∧
+        0 ≤ CoupledSUNSpacetimeAction4D.coupledYMActionUnit4D D.ψ A) ∧
+      Continuous (CoupledSUNSpacetimeAction4D.coupledYMAction4D (N := N) g_ym D.ψ) ∧
+      (∃ A₀ A₁ : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A₀ = 0 ∧
+        CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ A₁ = 0 ∧
+        0 < CoupledSUNSpacetimeAction4D.coupledYMQ4 D.ψ (A₀ + A₁)) ∧
+      (∃ A_cub : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ3
+          (CoupledSUNSpacetimeAction4D.gaussianHermiteModeFamily M).ψ A_cub ≠ 0 ∧
+        0 < CoupledSUNSpacetimeAction4D.coupledYMQ3
+          (CoupledSUNSpacetimeAction4D.gaussianHermiteModeFamily M).ψ A_cub) ∧
+      (0 < CoupledSUNSpacetimeAction4D.coupledSUNPartition4D (N := N) g_ym ξ E_gf D.ψ ∧
+       MeasureTheory.IsProbabilityMeasure
+         (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D (N := N) g_ym ξ E_gf D.ψ) ∧
+       (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+         MeasureTheory.MeasurePreserving
+           (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)) ∧
+       (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+         MeasureTheory.MeasurePreserving
+           (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)
+           (CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ))) ∧
+      (∀ (U : ℝ → Matrix.specialUnitaryGroup (Fin N) ℂ)
+         (F : SUNPathIntegral4D.SUNCylinderConfig N M → ℝ) (t : ℝ),
+        deriv (fun s : ℝ => ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+          F (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A)
+          ∂(CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ)) t = 0) ∧
+      (let i0 : Fin N := ⟨0, by omega⟩
+       let i1 : Fin N := ⟨1, by omega⟩
+       let k0 : Fin M := ⟨0, by omega⟩
+       let δF : SUNPathIntegral4D.SUNCylinderConfig N M → ℝ := fun A =>
+         -2 * Real.exp (-‖A‖ ^ 2) * (SUNPathIntegral4D.suToMat (A (k0, 0)) i0 i1).im
+       (∃ A_w : SUNPathIntegral4D.SUNCylinderConfig N M, δF A_w ≠ 0) ∧
+       ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M, δF A
+         ∂(CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D.ψ) = 0))
+  coupled_sun_multiloop_bridge :
+    (∀ {N M : ℕ} (_hN : 2 ≤ N) (_hM : 2 ≤ M) (g_ym : ℝ) {ξ : ℝ} (_hξ : 0 < ξ)
+      (E : ℕ → ℝ) (hE : ∀ k, 0 < E k),
+      let E_gf : Fin M → ℝ := fun k => E k.val
+      let D_gauss := CoupledSUNSpacetimeAction4D.sunGaussianModeFamily E hE M
+      let D_herm := CoupledSUNSpacetimeAction4D.gaussianHermiteModeFamily M
+      let μ_h := CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D (N := N) g_ym ξ E_gf D_herm.ψ
+      (3 * (∫ A, CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ A ∂μ_h) =
+        2 * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ)
+              (CoupledSUNMultiLoopBridge.coupledQuadAction4D g_ym ξ E_gf D_herm.ψ) +
+        3 * (1 / g_ym ^ 2) * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ)
+              (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ) +
+        4 * (1 / g_ym ^ 2) * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ)
+              (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ)) ∧
+      (4 * (∫ A, CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ A ∂μ_h) =
+        2 * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ)
+              (CoupledSUNMultiLoopBridge.coupledQuadAction4D g_ym ξ E_gf D_herm.ψ) +
+        3 * (1 / g_ym ^ 2) * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ)
+              (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ) +
+        4 * (1 / g_ym ^ 2) * CoupledSUNMultiLoopBridge.coupledCov μ_h
+              (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ)
+              (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ)) ∧
+      (∀ (U : ℝ → Matrix.specialUnitaryGroup (Fin N) ℂ) (P : ℝ → ℝ → ℝ → ℝ) (t : ℝ),
+        deriv (fun s : ℝ => ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+          P (CoupledSUNSpacetimeAction4D.coupledYMQ2 D_herm.ψ
+              (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A))
+            (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ
+              (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A))
+            (CoupledSUNSpacetimeAction4D.coupledYMQ4 D_herm.ψ
+              (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A)) ∂μ_h) t = 0) ∧
+      0 < ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+            CoupledSUNSpacetimeAction4D.coupledYMQ4 D_gauss.ψ A
+            ∂(CoupledSUNSpacetimeAction4D.coupledSUNMeasure4D g_ym ξ E_gf D_gauss.ψ) ∧
+      0 < ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+            (CoupledSUNSpacetimeAction4D.coupledYMQ3 D_herm.ψ A) ^ 2 ∂μ_h) ∧
+    (∀ (N M : ℕ) {Λ₀ : ℝ} (_hΛ₀ : sigmaCasimirMassGap g < Λ₀) (m : ℕ),
+      let S := CoupledSUNMultiLoopBridge.coupledSUNSchwinger4D N M g hg Λ₀ m
+      let μ := CoupledSUNMultiLoopBridge.coupledSUNGoldenMeasure4D N M g hg Λ₀ m
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧
+      Schwinger.E3 S ∧ Schwinger.E2 S ∧
+      Wightman.W4 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+      MeasureTheory.IsProbabilityMeasure μ ∧
+      (∀ (U : ℝ → Matrix.specialUnitaryGroup (Fin N) ℂ)
+         (F : SUNPathIntegral4D.SUNCylinderConfig N M → ℝ) (t : ℝ),
+        deriv (fun s : ℝ => ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+          F (SUNPathIntegral4D.sunCylinderAdjointIsometry (U s) A) ∂μ) t = 0) ∧
+      (Λ₀ * phi ^ m) * Real.exp (-((pureYMBeta0 g : ℝ) *
+        ContinuumNonAbelianSpectral4D.ymRunningCoupling g (Λ₀ * phi ^ m))⁻¹) =
+        sigmaCasimirMassGap g) ∧
+    (∀ {N : ℕ} {hN : 2 ≤ N}
+      (L : CoupledSUNMultiLoopBridge.CoupledSUNMultiLoopLimit g hg N hN),
+      let T := L.toTightenedYMFrontier
+      let F := L.toTrueYMFrontier
+      Schwinger.SatisfiesOS (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) F.S ∧
+      Wightman.Satisfies (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) F.W ∧
+      ¬ Schwinger.IsGaussian4 F.S ∧
+      ¬ Schwinger.IsGaussian4 F.W ∧
+      F.W ≠ ContinuumNonGaussian.compositeSqWightman g hg ∧
+      ¬ CoupledSUNSpacetimeAction4D.IsFreeBorchersPoly4 F.W ∧
+      0 < F.Δ ∧
+      ContinuumClay.WightmanHasMassGap F.W F.Δ ∧
+      (Schwinger.ursell4FromValues
+        (T.W 4 (fun _ => 1) GoldenShellYM.goldenBump4)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)
+        (T.W 2 (fun _ => 1) GoldenShellYM.goldenBump2)).re < 0 ∧
+      ‖Wightman.Reconstruction.wightmanVacuum F.wightman‖ = 1)
+  coupled_sun_multiloop_discharge :
+    (sigmaCasimirMassGap g < CoupledSUNMultiLoopDischarge.canonicalIRCutoff g ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalClusterGapRate g ∧
+     GoldenShellYM.effectiveContractionRate g 2 1 = 2 ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalU4MarginSF g ∧
+     0 < CoupledSUNMultiLoopDischarge.canonicalU4MarginLF g ∧
+     (CoupledSUNMultiLoopDischarge.canonicalU4MarginSF g +
+        CoupledSUNMultiLoopDischarge.canonicalU4MarginLF g *
+          Real.exp (-1 * GoldenShellYM.goldenBetaSpec g
+            (CoupledSUNMultiLoopDischarge.canonicalIRCutoff g) 0)) /
+        (1 - phi ^ (-(GoldenShellYM.effectiveContractionRate g 2 1))) <
+      -ContinuumNonAbelianSpectral4D.commUrsell4
+        (GoldenShellYM.goldenCommCoupling g
+          (CoupledSUNMultiLoopDischarge.canonicalIRCutoff g) 0) ∧
+     (∀ m : ℕ, CoupledSUNMultiLoopDischarge.canonicalGoldenLadder g m *
+       Real.exp (-((pureYMBeta0 g : ℝ) *
+         ContinuumNonAbelianSpectral4D.ymRunningCoupling g
+           (CoupledSUNMultiLoopDischarge.canonicalGoldenLadder g m))⁻¹) =
+       sigmaCasimirMassGap g)) ∧
+    (∀ {N M : ℕ} (_hN : 2 ≤ N) (_hM : 2 ≤ M) (m : ℕ),
+      let μ := CoupledSUNMultiLoopDischarge.canonicalCoupledShellMeasure N M g hg m
+      let S := CoupledSUNMultiLoopDischarge.canonicalCoupledShellSchwinger N M g hg m
+      MeasureTheory.IsProbabilityMeasure μ ∧
+      (∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderAdjointIsometry (M := M) U) μ μ) ∧
+      (∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (hR : R.transpose * R = 1),
+        MeasureTheory.MeasurePreserving
+          (SUNPathIntegral4D.sunCylinderO4Isometry (N := N) (M := M) R hR) μ μ) ∧
+      Schwinger.E0 S ∧ Schwinger.E0Prime S ∧
+      Schwinger.E1 (1 : Schwinger.so4 →* (ℝ ≃ₗ[ℝ] ℝ)) S ∧
+      Schwinger.E3 S ∧ Schwinger.E2 S ∧
+      Wightman.W4 S ∧ Wightman.W3 S ∧ Wightman.W5 S ∧
+      0 < ∫ A : SUNPathIntegral4D.SUNCylinderConfig N M,
+        CoupledSUNSpacetimeAction4D.coupledYMQ4
+          (CoupledSUNSpacetimeAction4D.sunGaussianModeFamily
+            (SUNSpacetimeField4D.sunModeScale g)
+            (SUNSpacetimeField4D.sunModeScale_pos g hg) M).ψ A ∂μ) ∧
+    (∀ (N : ℕ) (ν : (n : ℕ) → MeasureTheory.Measure (Wightman.Points n))
+      (hν_temp : ∀ n, (ν n).HasTemperateGrowth),
+      (∀ m : ℕ, ∀ᵐ p ∂ν (m + 1),
+        ContinuumClay.gappedMomenta (sigmaCasimirMassGap g) p) →
+      (∀ (m : ℕ) (L : Wightman.lorentz),
+        MeasureTheory.MeasurePreserving
+          (ContinuumClay.pointsLinEquiv
+            (ContinuumClay.lorentzConjParity L⁻¹).val)
+          (ν (m + 1)) (ν (m + 1))) →
+      (∀ m : ℕ, MeasureTheory.MeasurePreserving
+        (fun p : Wightman.Points (m + 1) =>
+          -(ContinuumClay.pointsPermEquiv Fin.revPerm p))
+        (ν (m + 1)) (ν (m + 1))) →
+      letI := hν_temp
+      let W := ContinuumNonAbelianSpectral4D.spectralWightman ν
+      Wightman.W0 W ∧
+      Wightman.W1 (1 : Wightman.lorentz →* (ℝ ≃ₗ[ℝ] ℝ)) W ∧
+      Wightman.W2 W ∧ Wightman.W3 W ∧
+      ContinuumClay.WightmanHasMassGap W (sigmaCasimirMassGap g) ∧
+      (sigmaContinuumWightmanClosure g hg N).massGap = sigmaCasimirMassGap g ∧
+      0 < (sigmaContinuumWightmanClosure g hg N).massGap)
 
 theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
   core := sigma_shell_binding
@@ -453,6 +1157,39 @@ theorem sigma_continuum_wightman_facts : SigmaContinuumFacts g hg N where
       ContinuumClay.vacFamily_isGaussian4.1⟩,
      ContinuumClay.gaussian4DMassiveSchwinger_benchmark (sigmaCasimirMassGap_pos g hg),
      ContinuumClay.klAFGaussianWightman_benchmark g hg⟩
+  continuum_nongaussian_and_ym_geometry :=
+    ⟨ContinuumNonGaussian.compositeSqWightman_master g hg,
+     ContinuumNonGaussian.compositeSqWightman_obstructs_negative_quartic g hg,
+     fun gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x =>
+       ⟨ContinuumNonGaussian.ymCurvature_gauge_covariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x,
+        ContinuumNonGaussian.ymActionDensity_gauge_invariant gMap gInv hg2 hgInv hinvL hinvR A hA μ ν x⟩,
+     fun A hA2 lam μ ν x => ContinuumNonGaussian.ymBianchi_identity A hA2 lam μ ν x⟩
+  master_ym_closure := YangMillsMasterClosure.yang_mills_master_closure g hg
+  constructive_qft_resummation :=
+    ConstructiveQFTResummation.constructive_qft_resummation_master g hg
+  cell_coupled_polymer_4d :=
+    CellCoupledPolymer4D.cell_coupled_polymer_4d_master g hg
+  continuum_nonabelian_spectral_4d :=
+    ContinuumNonAbelianSpectral4D.continuum_nonabelian_spectral_4d_master g hg
+  golden_spectral_continuum_bridge :=
+    GoldenSpectralBridge.golden_spectral_continuum_bridge_master g hg
+  golden_shell_ym_sequence_4d :=
+    GoldenShellYM.golden_shell_ym_sequence_4d_master g hg
+  golden_shell_rg_closure :=
+    GoldenShellRGClosure.golden_shell_rg_closure_master g hg
+  sun_path_integral_4d :=
+    SUNPathIntegral4D.sun_path_integral_4d_master g hg
+  sun_cylinder_thermodynamic_limit :=
+    SUNCylinderThermodynamicLimit.sun_cylinder_thermodynamic_limit_master g hg
+  sun_spacetime_field_4d :=
+    SUNSpacetimeField4D.sun_spacetime_field_4d_master g hg
+  coupled_sun_spacetime_action_4d :=
+    CoupledSUNSpacetimeAction4D.coupled_sun_spacetime_action_4d_master g hg
+  coupled_sun_multiloop_bridge :=
+    CoupledSUNMultiLoopBridge.coupled_sun_multiloop_bridge_master g hg
+  coupled_sun_multiloop_discharge :=
+    let h := CoupledSUNMultiLoopDischarge.coupled_sun_multiloop_discharge_master g hg
+    ⟨h.1, h.2.1, h.2.2.1⟩
 
 /-- info: 'PhysicsTree.Gauge.sigma_continuum_wightman_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

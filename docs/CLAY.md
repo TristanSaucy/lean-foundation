@@ -157,30 +157,31 @@ These are implications. They are not a second existence proof, and they are not 
 
 ---
 
-## σ-mode tower vs Clay
+## $\sigma$-mode tower vs. 4D Master Closure & Open Clay Frontier
 
-| Layer | What Lean proves | Name |
-|-------|------------------|------|
-| **σ OS pairing and energy bound** | Unconditional for every valid `g`, `N` | `sigma_amplitude_tower_master`, `sigmaContinuumOSPackage` |
-| **Tower record** | Term `sigmaTowerContinuumOSData`; OS package equality by `rfl` | `sigma_tower_ym_equivalence` |
-| **`ClayFinalStatement`** | Proved as defined here | `sigma_tower_closes_official_clay`, `sigma_tower_closes_clay_final` |
-| **Jaffe–Witten §4** | Open for the homogenized whole | [Full proof obligations](./SIGMA_CONTINUUM_WIGHTMAN.md) |
+| Layer | What Lean proves | Name & File |
+|---|---|---|
+| **Legacy $\sigma$ OS pairing & energy bound** | Unconditional for every valid $g, N$ | `sigma_amplitude_tower_master`, `sigmaContinuumOSPackage` |
+| **Legacy $N = 0$ tower discharge (`ClayFinalStatement`)** | Proved as defined in `ClaySpecifications.lean` (local shell witness, **not** 4D QFT) | `sigma_tower_closes_official_clay`, `sigma_tower_closes_clay_final` (`SigmaTowerYmEquivalence.lean`) |
+| **4D Continuum & Lattice Master Closure** | Unconditional unification of all 7 pillars (4D lattice OS/$\mathrm{SU}(2)$ $U_4 = -1/16$, 4D classical non-abelian curvature & Bianchi, 4D AF Källén–Lehmann $U_4 = 0$, 4D $:\!\phi^2\!:$ $\operatorname{Re}(U_4) > 0$, 4D quartic-dressed $\operatorname{Re}(U_4^{(\lambda)}) < 0$ at $n = 4$, trichotomy obstructions, and $W_0$–$W_6$ reconstruction) | `YangMillsMasterClosure.yang_mills_master_closure` (`YangMillsMasterClosure.lean`), wired into `sigma_continuum_wightman_facts` |
+| **Open 4D Continuum Clay Frontier (Jaffe–Witten §4)** | Open for compact simple non-abelian $G$ (e.g. $\mathrm{SU}(2)$, $\mathrm{SU}(3)$): all-order $n \ge 6$ resummation, uniform $E_0'$, all-$n$ $E_2$/$W_4$, $W_5$, $E_4$/$W_6$, and same-field $\operatorname{Re}(U_4) < 0$ persistence | `TrueYMContinuumClayFrontier` (`ContinuumCompositeNonGaussian4D.lean`) & `QuarticDressedFrontierExtension` (`YangMillsMasterClosure.lean`); [full guide](./SIGMA_CONTINUUM_WIGHTMAN.md) |
 
-Program entry: **`SigmaTowerYmEquivalence.lean`**. The field-by-field contents of the witness are in [`CLOSURE.md`](./CLOSURE.md).
+Program entries: **`SigmaTowerYmEquivalence.lean`** (legacy $N = 0$ witness) and **`YangMillsMasterClosure.lean`** (full 4D master unification & open Clay frontier). The field-by-field contents of the legacy witness are in [`CLOSURE.md`](./CLOSURE.md).
 
 ## What is *not* the Clay problem
 
-- **`framework_four_specifications` / `fourSpecifications`** — the closure *sentence* of the σ amplitude tower (empty word, `Θ`, σ-Wightman mass, fiber zero-mode). **Proved** for every valid `g`; not the CMI existence problem.
-- **`sigma_amplitude_tower_master`** — catalogue of proved physics on `SigmaObsSpace N`, the `ℝ⁴` return layer, the composite box, and continuum OS closure.
-- **`ContinuumYangMillsExistence`** — early abstract OS×Wightman phrase; superseded by `OfficialJaffeWittenClayProblem`.
+- **`framework_four_specifications` / `fourSpecifications`** — the closure *sentence* of the $\sigma$ amplitude tower (empty word, $\Theta$, $\sigma$-Wightman mass, fiber zero-mode). **Proved** for every valid $g$; not the CMI existence problem.
+- **`sigma_amplitude_tower_master`** — catalogue of proved physics on `SigmaObsSpace N`, the $\mathbb{R}^4$ return layer, the composite box, and continuum OS closure.
+- **`ClayFinalStatement` / `sigma_tower_closes_clay_final`** — the legacy $N = 0$ shell witness; explicitly distinct from the open 4D interacting continuum frontier `TrueYMContinuumClayFrontier`.
+- **`ContinuumYangMillsExistence`** — early abstract OS$\times$Wightman phrase; superseded by `OfficialJaffeWittenClayProblem` (legacy) and `TrueYMContinuumClayFrontier` (open 4D continuum target).
 
 ---
 
 ## Reading order
 
 1. This page  
-2. [`ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean) — `ClayFinalStatement`, `clay_final_statement`, `clay_millennium_reduction_theorem`  
-3. Structures: `ContinuumYangMillsOSData`, `OfficialJaffeWittenClayAt` (`ClayContinuumClosure.lean`)  
-4. Discharge: `sigma_tower_closes_clay_final` (`SigmaTowerYmEquivalence.lean`)
+2. [`YangMillsMasterClosure.lean`](../PhysicsTree/Gauge/YangMillsMasterClosure.lean) — `UnifiedSigmaYMArchitecture`, `yang_mills_master_closure`, `quarticDressedSchwinger4D_master`, `quarticDressedWightman4D_master`, `QuarticDressedFrontierExtension`  
+3. [`ContinuumCompositeNonGaussian4D.lean`](../PhysicsTree/Gauge/ContinuumCompositeNonGaussian4D.lean) — `compositeSqWightman_master`, classical 4D non-abelian geometry, `TrueYMContinuumClayFrontier`  
+4. [`ClaySpecifications.lean`](../PhysicsTree/Gauge/ClaySpecifications.lean) & [`SigmaTowerYmEquivalence.lean`](../PhysicsTree/Gauge/SigmaTowerYmEquivalence.lean) — legacy $N = 0$ `ClayFinalStatement` and `sigma_tower_closes_clay_final`
 
-Verification: Lean **v4.36.0**, no `sorry` on the reduction theorems; axioms `{propext, Classical.choice, Quot.sound}` only.
+Verification: Lean **v4.36.0**, `0 sorry`; axioms `[propext, Classical.choice, Quot.sound]` only.

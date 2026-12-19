@@ -137,16 +137,57 @@ variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
 `Test n →L[ℂ] ℂ`). -/
 def E0 : Prop := ∀ f : Test 0, S 0 0 f = f 0
 
+/-- Canonical Osterwalder–Schrader II (1975) `n`-point Schwartz seminorm on `Test n = 𝓢(ℝ^{4n}, ℂ)`:
+the finite supremum over polynomial weights `r ≤ k * n` and derivative orders `s ≤ l * n`.
+At `n = 0` or `(k, l) = (0, 0)`, this reduces identically to `SchwartzMap.seminorm ℝ 0 0` (`‖f‖_∞`);
+for `n ≥ 1`, it simultaneously dominates `‖f‖_∞` and `‖x‖^{k n} ‖D^{l n} f(x)‖`, which is the exact
+OS II projective tensor seminorm required for nontrivial translation-invariant (`E1`) distributions. -/
+def osSchwartzSeminorm (n k l : ℕ) : Seminorm ℝ (Test n) :=
+  (Finset.range (k * n + 1) ×ˢ Finset.range (l * n + 1)).sup
+    (schwartzSeminormFamily ℝ (Points n) ℂ)
+
+/-- Value of the canonical Osterwalder–Schrader II `n`-point Schwartz norm `osSchwartzSeminorm`. -/
+def osSchwartzNorm {n : ℕ} (k l : ℕ) (f : Test n) : ℝ :=
+  osSchwartzSeminorm n k l f
+
+theorem osSchwartzNorm_nonneg {n : ℕ} (k l : ℕ) (f : Test n) :
+    0 ≤ osSchwartzNorm k l f :=
+  apply_nonneg (osSchwartzSeminorm n k l) f
+
+theorem osSchwartzNorm_zero_zero {n : ℕ} (f : Test n) :
+    osSchwartzNorm 0 0 f = SchwartzMap.seminorm ℝ 0 0 f := by
+  unfold osSchwartzNorm osSchwartzSeminorm
+  have h1 : Finset.range (0 * n + 1) = ({0} : Finset ℕ) := by simp
+  rw [h1, Finset.singleton_product_singleton, Finset.sup_singleton]
+  rfl
+
+theorem seminorm_le_osSchwartzNorm {n k l r s : ℕ}
+    (hr : r ≤ k * n) (hs : s ≤ l * n) (f : Test n) :
+    SchwartzMap.seminorm ℝ r s f ≤ osSchwartzNorm k l f := by
+  unfold osSchwartzNorm osSchwartzSeminorm
+  have hmem : (r, s) ∈ Finset.range (k * n + 1) ×ˢ Finset.range (l * n + 1) :=
+    Finset.mem_product.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hr),
+      Finset.mem_range.mpr (Nat.lt_succ_of_le hs)⟩
+  exact (Finset.le_sup (f := schwartzSeminormFamily ℝ (Points n) ℂ) hmem :
+    schwartzSeminormFamily ℝ (Points n) ℂ (r, s) ≤
+      (Finset.range (k * n + 1) ×ˢ Finset.range (l * n + 1)).sup
+        (schwartzSeminormFamily ℝ (Points n) ℂ)) f
+
+theorem norm_le_osSchwartzNorm {n k l : ℕ} (f : Test n) (x : Points n) :
+    ‖f x‖ ≤ osSchwartzNorm k l f :=
+  (SchwartzMap.norm_le_seminorm ℝ f x).trans
+    (seminorm_le_osSchwartzNorm (Nat.zero_le _) (Nat.zero_le _) f)
+
 /-- **E0' (Osterwalder–Schrader II Linear/Factorial Growth Bound, OS 1975)**:
-there exist constants `C > 0`, `α ≥ 0`, and Schwartz seminorm indices `(k, l)` such that
+there exist constants `C > 0`, `α ≥ 0`, and OS Schwartz seminorm indices `(k, l)` such that
 every `n`-point Schwinger distribution grows at most like `C^n (n!)^α` against the
-`(k, l)`-Schwartz seminorm (necessary & sufficient with `E1–E4` for analytic
-continuation to tempered Minkowski Wightman distributions `W0–W6`). -/
+OS II projective `n`-point Schwartz norm `osSchwartzNorm k l f` (necessary & sufficient
+with `E1–E4` for analytic continuation to tempered Minkowski Wightman distributions `W0–W6`). -/
 def E0Prime : Prop :=
   ∃ (C α : ℝ) (k l : ℕ), 0 < C ∧ 0 ≤ α ∧
     ∀ (n : ℕ) (v : Fin n → V) (f : Test n),
       ‖S n v f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) *
-        (∏ i : Fin n, ‖v i‖) * (SchwartzMap.seminorm ℝ k l f)
+        (∏ i : Fin n, ‖v i‖) * (osSchwartzNorm k l f)
 
 /-- **E1 (Full 4D Euclidean `E(4) = ℝ⁴ ⋊ SO(4)` Covariance)**. -/
 def E1 : Prop :=
