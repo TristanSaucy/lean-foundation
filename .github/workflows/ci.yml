@@ -77,7 +77,7 @@ jobs:
   tier1-physicstree:
     name: Tier 1 PhysicsTree (Mathlib v4.36.0 & Kernel Replay)
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -187,7 +187,7 @@ jobs:
           df -h
 
       - name: Replay sigma continuum facts
-        timeout-minutes: 75
+        timeout-minutes: 240
         run: |
           TOOLCHAIN_BIN="$(lean --print-prefix)/bin"
           export PATH="$HOME/.elan/bin:$TOOLCHAIN_BIN:$PATH"
@@ -198,6 +198,11 @@ jobs:
           # process. Each master is replayed on its own, then the file is
           # deleted before the next export. The umbrella statement is still
           # compiled and axiom-checked by the build.
+          # con-leche --verified stays on the frozen 308 MB Tier 1 export.
+          # On these ~390 MB continuum files it fills the runner during the
+          # last few hundred declarations. scripts/replay-export.sh runs
+          # nanoda, leanchecker-paranoid, and lean4lean, then lake check
+          # runs Lean's kernel.
           if bwrap --ro-bind / / true 2>/dev/null; then
             SANDBOX=()
           else
@@ -216,6 +221,7 @@ jobs:
             lake check "${SANDBOX[@]}" --from-export="$out"
             rm -f "$out"
             sync
+            sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches' || true
             echo "finished $decl"
             free -h
           }

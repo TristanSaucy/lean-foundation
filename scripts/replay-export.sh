@@ -1,26 +1,25 @@
 #!/usr/bin/env bash
-# Replay one leanexport through the five checkers `lake check --paranoid` adds
-# ahead of Lean's own kernel. Lean's kernel and the axiom line stay with
-# `lake check` so this script does not parse the export a second time.
+# Replay one continuum leanexport through the checkers that stay inside the
+# 16 GB GitHub runner. Lean's kernel and the axiom line stay with `lake check`.
 #
-# con-leche and con-ron default to one worker per hardware thread, and each
-# worker reserves about 1 GiB of stack. On the GitHub runner that pushes the
-# continuum export into swap, and the step sits there until the job is
-# cancelled. `--jobs=1` is the plain loop: same verdict, folded in record
-# order, and it stays in RAM.
+# The frozen 308 MB Tier 1 export still goes through `lake check --paranoid`,
+# which runs con-leche --verified and con-ron --verified. Continuum masters
+# are ~390 MB. On those files con-leche --verified finishes the first ~50k
+# Mathlib declarations in about two minutes, then the last few hundred
+# PhysicsTree proofs drive RSS to 15 GB and the runner dies. --trusted still
+# climbed past 10 GB without finishing. nanoda, leanchecker-paranoid, and
+# lean4lean each accepted a 394 MB continuum-scale export in under 1 GB.
 set -euo pipefail
 
 FILE="${1:?usage: replay-export.sh FILE.ndjson}"
 BIN="$(lean --print-prefix)/bin"
-JOBS="${REPLAY_JOBS:-1}"
-PROGRESS="${REPLAY_PROGRESS:-2000}"
 
 if [[ ! -f "$FILE" ]]; then
   echo "replay-export: missing $FILE" >&2
   exit 2
 fi
 
-echo "replay $FILE ($(wc -c < "$FILE") bytes) jobs=$JOBS"
+echo "replay $FILE ($(wc -c < "$FILE") bytes)"
 ls -lh "$FILE"
 date -u
 free -h
@@ -44,11 +43,6 @@ run() {
   echo "=== $(date -u +%H:%M:%S) done: $1 ==="
 }
 
-run "$BIN/con-leche" --verified --jobs="$JOBS" --progress="$PROGRESS" "$FILE"
-run "$BIN/con-ron" --verified --jobs="$JOBS" --progress="$PROGRESS" "$FILE"
-run "$BIN/leanchecker-paranoid" --silent --from-export "$FILE"
-run "$BIN/lean4lean" --import "$FILE"
-
 CFG="$(mktemp)"
 python3 - "$CFG" "$FILE" <<'PY'
 import json, sys
@@ -66,5 +60,8 @@ with open(cfg, "w") as handle:
 PY
 run "$BIN/nanoda_bin" "$CFG"
 rm -f "$CFG"
+
+run "$BIN/leanchecker-paranoid" --silent --from-export "$FILE"
+run "$BIN/lean4lean" --import "$FILE"
 
 echo "external kernels accepted $FILE"
